@@ -7,7 +7,7 @@ It is a university project for two courses:
 - **IT Project: Advanced Concepts of Algorithmics and Software Development.** Topic: *Custom CMS with AI-Driven Content Generation*.
 - **Programming Web Applications Based on Microservices.** A Spring Boot microservice backend.
 
-**What is done and what comes next:** [docs/ROADMAP.md](docs/ROADMAP.md).
+**Documentation:** [requirements](docs/requirements.md) · [roadmap](docs/roadmap.md) · [architecture](docs/architecture.md) · [algorithms](docs/algorithms.md)
 
 ## Run the frontend
 
@@ -43,10 +43,11 @@ frontend/          Next.js 16 + React 19 + TypeScript + Tailwind CSS (all pages 
   src/app/         pages
   src/components/  shared components
   src/lib/api/     API client; its types are the contract for the backend
-docs/ROADMAP.md    current state, course requirements and the ordered list of next steps
+docs/              requirements, roadmap, architecture, algorithms
+docs/courses/      course instructions
 ```
 
-The backend (`services/`, Java 21 + Spring Boot) is not started yet; see ROADMAP Phase C.
+The backend (`services/`, Java 21 + Spring Boot) is not started yet; see Phase C of the roadmap.
 
 ## License
 
