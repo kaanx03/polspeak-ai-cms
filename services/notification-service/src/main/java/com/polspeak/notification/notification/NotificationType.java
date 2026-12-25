@@ -1,0 +1,16 @@
+package com.polspeak.notification.notification;
+
+/** The same names as in the API. */
+public enum NotificationType {
+  USER_REGISTERED,
+  LESSON_DRAFT_CREATED,
+  GENERATION_FAILED,
+  LESSON_ASSIGNED,
+  LESSON_UNASSIGNED,
+  HOMEWORK_ASSIGNED,
+  HOMEWORK_SUBMITTED,
+  HOMEWORK_GRADED,
+  HOMEWORK_DUE_SOON,
+  SCHEDULE_LESSON_CREATED,
+  SCHEDULE_LESSON_CANCELLED
+}

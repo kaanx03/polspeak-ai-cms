@@ -1,0 +1,30 @@
+meta {
+  name: List notifications
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{gateway}}/api/v1/notifications
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{teacher_token}}
+}
+
+
+assert {
+  res.status: eq 200
+}
+
+script:post-response {
+  if (res.body.items.length > 0) {
+    bru.setVar("notification_id", res.body.items[0].id);
+  }
+}
+
+tests {
+  test("counts unread notifications", () => expect(res.body.unread_count).to.be.a("number"));
+}

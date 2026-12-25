@@ -1,0 +1,21 @@
+meta {
+  name: Latest messages
+  type: http
+  seq: 10
+}
+
+get {
+  url: {{gateway}}/api/v1/messages/latest
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{teacher_token}}
+}
+
+
+assert {
+  res.status: eq 200
+}
+

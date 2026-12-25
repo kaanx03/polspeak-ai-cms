@@ -1,0 +1,27 @@
+meta {
+  name: Send an empty message
+  type: http
+  seq: 14
+}
+
+post {
+  url: {{gateway}}/api/v1/messages
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{teacher_token}}
+}
+
+body:json {
+  {
+    "student_id": "{{student_id}}",
+    "text": " "
+  }
+}
+
+assert {
+  res.status: eq 400
+}
+
