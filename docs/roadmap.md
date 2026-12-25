@@ -1,819 +1,382 @@
-# PolSpeak Roadmap
+# Roadmap
 
-PolSpeak is an English-only content management system for English teachers. Teachers build interactive, CEFR-levelled lessons (A1–C2) and manage learners, groups, homework, schedules and messages. The core feature is **AI-driven lesson generation**. One codebase is submitted to two courses.
-
-This document answers three questions:
-
-1. **What exists today?** See [Section 1](#1-current-state).
-2. **What does each course require, and what must PolSpeak do to meet it?** See [Section 2](#2-microservices-lab-requirements) for the Microservices lab and [Section 3](#3-it-project-requirements) for the IT Project. [Section 4](#4-work-that-counts-for-both-courses) lists the work that counts for both.
-3. **In what order is the work done?** See [Section 5](#5-linear-route), Steps 0–27.
-
-The design is in [architecture.md](architecture.md) and [algorithms.md](algorithms.md). Ground rules are in [Section 6](#6-ground-rules).
+The order in which PolSpeak is built, and what each step contributes to the two courses. What the system must do is in [product](product/concept.md), how it is designed in [architecture](architecture/overview.md), and what the courses ask for in [course requirements](courses/course-requirements.md).
 
 **Conventions**
 
-- The route is linear and has no dates. A step starts when the previous step's *Done when* gate is met.
-- `[x]` is done, `[ ]` is still to do, and *(optional)* marks voluntary or stretch work.
-- **Lab n** is concept *n* of the microservices laboratory.
-- **W1–W15** and **M1–M6** are the IT Project workshops and milestones. They are sequence labels, not deadlines.
+- Steps follow each other. A step starts when the previous one meets its *Done when*.
+- There are no dates. **W1–W15** and **M1–M6** are the workshops and milestones of the IT Project, and **Lab n** is concept *n* of the microservices lab.
+- `[x]` is done, `[ ]` is open, and *(optional)* marks work beyond the requirements.
 
-### Progress at a glance
+## Progress
 
-| Track | Status | Next action |
+| Track | Status | Next |
 |---|---|---|
-| Phase A: separation and cleanup (Steps 0–2) | ✅ done | Step 3: concept and requirements |
-| Microservices lab: required concepts 1–6 | 0 / 6 | Step 7 (user-service), after the design steps |
-| Microservices lab: voluntary concepts 7–17 | 0 / 11 | Planned in Steps 7–26 |
-| IT Project: weekly evidence W1–W15 | 0 / 15 | W1–W2: concept and requirements (Step 3) |
-| Deliverables: 2 reports, Postman collection, 2 presentations | 0 / 5 | Written alongside every step, finished in Step 27 |
+| Phase A: preparation (Steps 0–2) | ✅ done | |
+| Phase B: definition and design (Steps 3–5) | 2 of 3 | Step 4: algorithm note |
+| Lab, required concepts 1–6 | 0 of 6 | Step 6: skeleton |
+| Lab, voluntary concepts 7–17 | 0 of 11 | Steps 7–26 |
+| IT Project, evidence for W1–W15 | 3 of 15 | W3 |
+| Reports, API collection, presentations | 0 of 5 | Written along the way, finished in Step 27 |
 
----
-
-## 1. Current state
-
-### 1.1 Summary
+## Current state
 
 | Area | Today |
 |---|---|
-| Repository | `github.com/kaanx03/polspeak-ai-cms`, branch `main`. Started from a cleaned copy of an older app; no old history is included. |
-| Frontend | Complete teacher and student UI in `frontend/`, built with Next.js 16.4, React 19.2, TypeScript and Tailwind CSS 4. English only, branded PolSpeak. |
-| Data access | `frontend/src/lib/api/` has one client module per domain, all calling the future API gateway at `/api/v1/...`. `next dev` forwards `/api/*` to `API_GATEWAY_URL` (default `http://localhost:8080`). |
-| Backend | **Not started.** Every API call fails until it exists (`ECONNREFUSED` in the `next dev` log) and pages show empty states. This is expected until Step 9. |
-| Database | None yet. |
-| AI generation | **Not started.** The design is in [architecture.md](architecture.md#ai-generation). |
-| Automated tests | None yet. The checks today are typecheck, lint and build. |
-| Docker, CI/CD | None yet. `next.config.ts` already builds a `standalone` server for a future image. |
-| Documentation | `README.md` and `docs/`: requirements, roadmap, architecture and algorithms. |
+| Frontend | All teacher and student pages exist, see [screens](product/screens.md). They call the API at `/api/v1` and show empty pages until it exists. |
+| Backend, database, containers, CI | Not started |
+| Tests | None. Type check, lint and build of the frontend pass. |
 
-### 1.2 Repository layout
+**Known gaps in the frontend**
 
-```
-.
-├── frontend/                    Next.js app (the only code today)
-│   ├── src/app/                 pages (App Router), see 1.3
-│   ├── src/components/          AuthGuard, Sidebar, PdfViewer, WaveformPlayer
-│   ├── src/contexts/            LibraryContext, ToastContext
-│   ├── src/lib/api/             http.ts (fetch, error mapping, XSRF header, 401 redirect) and one module per
-│   │                            domain: auth, students, groups, schedule, content, media, homework,
-│   │                            assignments, messages
-│   ├── src/lib/                 format.ts, upload.ts, id.ts, async.ts
-│   ├── public/logo.svg
-│   └── .env.development         defaults for `npm run dev` (API_GATEWAY_URL, dev sign-in bypass)
-├── docs/                        requirements, roadmap, architecture, algorithms; course instructions in courses/
-├── README.md, LICENSE (MIT), .gitignore, .gitattributes
-└── planned: services/, libs/, infra/, config-repo/, postman/, docs/report/
-```
+| Gap | Solved in |
+|---|---|
+| The editor (5,329 lines) and the presentation page (1,604 lines) are single components with untyped data | Step 13 |
+| Blanks are recognised by a pattern in the text, and embedded links are stored as entered | Steps 8 and 13 |
+| Lesson files are plain addresses instead of file ids | Step 14 |
+| Messages and unread counts are fetched every minute | Steps 10 and 17 |
 
-### 1.3 Frontend features
+## Phase A: Preparation ✅
 
-All of these work as UI today. They show real data once the matching backend step is done.
+- [x] **Step 0:** new repository without the history of the original application
+- [x] **Step 1:** personal data removed, PolSpeak name and logo, English only
+- [x] **Step 2:** external vendors removed, one API client layer in the frontend, dependencies updated
 
-| Area | Route | What it does |
+## Phase B: Definition and design (M1–M2)
+
+### Step 3: Concept and requirements ✅
+
+IT: W1, W2
+
+- [x] [Concept](product/concept.md), [functional](product/functional-requirements.md) and [non-functional requirements](product/non-functional-requirements.md), acceptance criteria
+- [x] [User journeys](product/user-journeys.md), [use cases](product/use-cases.md) and [screens](product/screens.md)
+
+### Step 4: Algorithm note
+
+IT: W3, algorithms
+
+- [ ] Complete [algorithms](architecture/algorithms.md): data structures, a worked example and a test case for each algorithm
+- [ ] Choose and cite the data sets for level estimation, check their licences, and define the split between training and test data
+
+*Done when* every algorithm has a complexity analysis and an example test case.
+
+### Step 5: Architecture and decisions ✅
+
+IT: W4, system design, technologies · Lab: report
+
+- [x] [Architecture](architecture/overview.md) with diagrams, events, failure cases and security
+- [x] [Decision records](adr/README.md) for the technology choices
+
+## Phase C: Skeleton and first services (M3)
+
+### Step 6: Skeleton
+
+IT: W5, code quality · Lab: 6 (first part), 13
+
+- [ ] Gradle builds, the seven service folders and both libraries, see [backend structure](architecture/backend-structure.md)
+- [ ] `compose.yaml` with PostgreSQL, Redis and Kafka, with health checks
+- [ ] CI: build and tests for each service, formatting and static analysis, frontend checks, scan for secrets
+
+*Done when* one command starts the infrastructure, an empty service reports healthy, and CI is green.
+
+### Step 7: user-service
+
+Lab: 1, 8, 17
+
+*Lab 1 asks for* a REST service with create, read, update and delete for a "User", built in layers, on H2.
+
+- [ ] `openapi.yaml`, then accounts with roles and status, managed by an administrator
+- [ ] Registration with an invite code, sign-in, sign-out, sign-out on all devices, password change
+- [ ] RS256 tokens in a cookie and the public key address
+- [ ] Limits on failed sign-ins (A9)
+- [ ] H2 in the profile for the lab, PostgreSQL otherwise
+- [ ] Bruno requests with checks, including error cases; curl examples in the README
+
+*Done when* registering, signing in and `/auth/me` work from Bruno, and a wrong role gets 403.
+
+### Step 8: content-service
+
+Lab: 2 · IT: functional completeness
+
+*Lab 2 asks for* a second service on PostgreSQL, MySQL or MongoDB, and optionally a Redis or Caffeine cache.
+
+- [ ] Curriculum topics and lessons, filters by level, topic and status, manual order, publish and unpublish
+- [ ] Content model with explicit blanks and allowed embed addresses, and validation for all 19 module types
+- [ ] An outdated save gets 409
+- [ ] Redis cache for lessons and curriculum, tests for hits and for removal after an update
+- [ ] Seed data: a curriculum from A1 to C2 and several sample lessons
+
+*Done when* data survives a restart, and cache hits and misses show up in the metrics.
+
+### Step 9: Discovery and gateway
+
+Lab: 3, 4, 8
+
+- [ ] Eureka, with every service registered
+- [ ] Gateway routes for all paths in [backend structure](architecture/backend-structure.md#api-rules), found by service name
+- [ ] Session check, CSRF protection, request limits, request ids, readable answer when a service is down
+- [ ] `X-Instance-Id` response header that shows which copy answered
+
+*Done when* everything is reachable through port 8080 only, and Eureka shows every service as UP.
+
+### Step 10: Events and notification-service
+
+Lab: 5, 11 · IT: W8
+
+*Lab 5 asks for* a notification service connected to the user and order services, which prints each event.
+
+- [ ] Outbox and "already handled" check in `common-events`, dead-letter topics
+- [ ] `user.registered` creates a welcome notification and a console line, with the first event contract
+- [ ] List notifications, mark as read, live delivery over WebSocket
+
+*Done when* registering a user creates a notification, a broken event ends in the dead-letter topic, and an event survives a Kafka restart.
+
+### Step 11: ai-service
+
+Lab: 9 (first part), 11 · IT: W6, W7, A3, A7, innovation
+
+- [ ] `LessonModel` with the fake provider and one real provider
+- [ ] Generation jobs through the queue, structured output for the eight text-based module types
+- [ ] Quality gate with structure and level checks, repair and up to three attempts
+- [ ] Budget, job limit, cost log, timeout, circuit breaker
+- [ ] First contract with a generated client: ai → content
+- [ ] Editor actions: exercise from a text, easier, harder, simplify
+
+*Done when* a generated draft is saved in content-service and its teacher is notified, and AC-1 to AC-5 pass through the API.
+
+### Step 12: classroom-service
+
+Lab: 5 (orders) · IT: A6, functional completeness
+
+- [ ] Students, groups, topics covered, creating a login through user-service
+- [ ] Assigning and withdrawing lessons, with the access copy in content-service
+- [ ] Homework: assign, hand in, withdraw, grade, reminder before the due date
+- [ ] Schedule: single and weekly lessons, warning about overlaps, lesson history
+- [ ] Deleting a student in all services
+- [ ] *(optional)* Lesson rating
+
+*Done when* assigning homework notifies the student, another student's homework cannot be opened, and AC-6 passes through the API.
+
+## Phase D: Integrated system (M4)
+
+### Step 13: Frontend connection
+
+IT: W6, code quality
+
+- [ ] TypeScript types generated from the OpenAPI files
+- [ ] Every existing page connected; menus without a backend hidden by a setting
+- [ ] Editor and presentation page split into one component per module type, without untyped data
+- [ ] New parts: generate with AI, generation list, editor actions, estimated level, notifications
+
+*Done when* AC-1 to AC-7 pass in the browser, and a Playwright test covers the main path.
+
+### Step 14: Files
+
+IT: W8 · Lab: 17
+
+- [ ] Upload with size and type checks, folders, pinning, moving
+- [ ] Private downloads, including parts of audio and video files
+- [ ] File ids in lessons, homework and messages; a warning before deleting a used file
+- [ ] Free or self-made sample files
+
+*Done when* the tests pass, including a file that is too large (413) and one of the wrong type (415).
+
+### Step 15: Search and similar lessons
+
+IT: A1, A2, A8
+
+- [ ] Search index and ranking, search on the lesson and library pages
+- [ ] Similar lessons as context for generation, packed into a fixed size
+- [ ] Near-duplicate check in the quality gate
+
+*Done when* the tests for A1, A2 and A8 pass, and a labelled set of queries exists.
+
+### Step 16: Versions, workflow and curriculum order
+
+IT: A4, A5
+
+- [ ] Version history with comparison, and the share of an AI draft that was kept
+- [ ] Archive and restore
+- [ ] Prerequisites, refusal of cycles, suggestion of the next topic
+- [ ] *(optional)* Topic suggestions for generation, practice homework from a lesson
+
+*Done when* the tests for A4 and A5 pass, and the flow works in the browser.
+
+### Step 17: Messages
+
+Lab: 5
+
+- [ ] Conversations with files and voice messages, read marks, unread counts, clearing
+- [ ] Live delivery instead of polling
+
+*Done when* two browsers exchange messages at once, and nobody can follow another conversation.
+
+### Step 18: End-to-end review
+
+IT: W9
+
+- [ ] Record the path from generation to grading
+- [ ] Accessibility checks on the main pages, and fixes for serious findings
+- [ ] Review of all error messages, loading states and empty states
+- [ ] Two or three usability sessions
+
+*Done when* `docs/testing.md` lists the findings and fixes.
+
+### Step 19: Containers and integrated review
+
+Lab: 6 · IT: W10, bonus
+
+- [ ] A small image for each service and the frontend, run without root rights
+- [ ] All parts in Compose; only the gateway publishes a port
+- [ ] Architecture documents compared with the built system, and a status for each requirement
+
+*Done when* one command starts everything from a clean clone.
+
+### Step 20: Central configuration
+
+Lab: 7
+
+- [ ] Config server, and settings that change while the services run: AI model, budgets, level thresholds, limits
+
+*Done when* a changed value takes effect without a restart.
+
+### Step 21: Resilience
+
+Lab: 9, 12
+
+- [ ] Timeouts, retries, circuit breakers and limits on parallel calls for all direct calls
+- [ ] Demonstrations: a stopped copy, a slow service, an unavailable AI provider
+
+*Done when* each row of the [failure table](architecture/service-communication.md#when-something-is-down) has been shown.
+
+## Phase E: Testing and measurement (M5)
+
+### Step 22: Test consolidation
+
+Lab: 13 · IT: W11
+
+- [ ] `docs/testing.md` with test plan, test data and results
+- [ ] Contract, property, security and browser tests in CI, with published reports
+- [ ] A repeatable set of 1,000 generated lessons for measurements
+
+*Done when* the test plan links to the reports of a CI run.
+
+### Step 23: Observability
+
+Lab: 10, 14
+
+- [ ] Traces across HTTP and Kafka
+- [ ] Metrics and dashboards: response times, errors, cache, circuit breakers, waiting events, generation time and cost
+- [ ] Structured logs with trace ids
+
+*Done when* one trace shows the path from the gateway to the notification.
+
+### Step 24: Scaling, API versions and security
+
+Lab: 12, 15, 16, 17
+
+- [ ] Two copies of content-service and ai-service, with requests visibly spread
+- [ ] One address in two versions, with a notice on the old one
+- [ ] OWASP Top 10 checklist, security headers, image scan, dependency updates
+
+*Done when* stopping one copy does not interrupt users, and the checklist is complete.
+
+### Step 25: Measurement and validation
+
+IT: W12, W13, algorithms
+
+- [ ] Benchmarks of each algorithm against its simpler alternative
+- [ ] Search quality (P@5, nDCG@10) and accuracy of the level estimate
+- [ ] Before and after: lesson list with cache, throughput with one and two copies
+- [ ] About 20 real generations: success, attempts, level and cost, and a rating by a person
+- [ ] Recovery: a service stopped in the middle of a job, a Kafka restart, an AI outage
+
+*Done when* `docs/testing.md` contains method, results and limits, and `v1.0.0-rc1` is tagged.
+
+## Phase F: Delivery (M6)
+
+### Step 26: Delivery pipeline
+
+Lab: 16 · IT: bonus
+
+- [ ] Each change on `main` is tested, built into images and pushed to the registry
+
+### Step 27: Reports and release
+
+Lab: all deliverables · IT: W14, W15
+
+- [ ] `docs/report/microservices-lab.md`: architecture, flows, design choices, communication and failures, scaling, evidence for each concept
+- [ ] `docs/report/it-project.md`: problem, requirements, architecture, algorithms and measurements, technologies, tests, limitations, use of AI
+- [ ] Presentation, demonstration checklist and backup video for each course
+- [ ] Release `v1.0.0` with reports and API collection
+
+*Done when* both submissions are handed in.
+
+## Course coverage
+
+### Weekly evidence of the IT Project
+
+| Week | Evidence in this repository | Step | Status |
+|---|---|---|---|
+| W1 | [Concept](product/concept.md) | 3 | ✅ |
+| W2 | [Requirements and acceptance criteria](product/functional-requirements.md) | 3 | ✅ |
+| W3 | [Algorithms](architecture/algorithms.md) | 4 | ⬜ |
+| W4 | [Architecture](architecture/overview.md), [decision records](adr/README.md) | 5 | ✅ |
+| W5 | Skeleton, README, CI | 6 | ⬜ |
+| W6 | Sign-in, lesson, AI draft with level check | 7–13 | ⬜ |
+| W7 | `docs/testing.md`: demonstration, limits, revised backlog | 11 | ⬜ |
+| W8 | Seed data, invalid inputs, service failures | 10, 14 | ⬜ |
+| W9 | End-to-end scenario and findings | 18 | ⬜ |
+| W10 | Integrated build, updated architecture, requirement status | 19 | ⬜ |
+| W11 | Test plan, test data, CI reports | 22 | ⬜ |
+| W12 | Measurements before and after, recovery tests | 25 | ⬜ |
+| W13 | Validation report, release candidate | 25 | ⬜ |
+| W14 | Draft report, slides, demonstration checklist | 27 | ⬜ |
+| W15 | Release, report, presentation | 27 | ⬜ |
+
+### Grading criteria of the IT Project
+
+The weights are in [course requirements](courses/course-requirements.md#it-project).
+
+| Criterion | Shown by |
+|---|---|
+| Algorithmic complexity | A1–A9, Steps 4, 11, 12, 15, 16 and 25 |
+| System design and architecture | Step 5, reviewed in Step 19 |
+| Functional completeness | Steps 7–17 |
+| Code quality and documentation | Steps 6 and 13, checks in CI |
+| Appropriate technologies | Decision records |
+| Innovation and creativity | Level check, own material as context, duplicate detection, share of the AI draft kept |
+| Testing and validation | Tests in every step, Steps 22 and 25 |
+| Presentation and reporting | Step 27 |
+| Bonus | Steps 19 and 26 |
+
+### Minimum for each submission
+
+| Course | Required | Beyond the minimum |
 |---|---|---|
-| Sign-in | `/login` | One sign-in page for teachers and students; `/` redirects here. The development bypass (`NEXT_PUBLIC_DEV_AUTH_BYPASS=true`) opens the UI as a fake teacher or student. |
-| Dashboard | `/dashboard` | Counters (active learners, lessons), shortcuts, upcoming lessons, recent lessons. |
-| Lessons | `/lessons`, `/lessons/[level]` | CEFR levels A1–C2 and a lesson list per level with manual ordering. |
-| Lesson editor | `/lessons/[level]/[id]/edit` | 19 module types: section, text, fillblank, inlinechoice, quiz, truefalse, matching, vocabulary, imagechoice, image, audio, pdf, youtube, iframe, wordwall, miro, quizlet, genially, baamboozle. |
-| Presenter | `/lessons/[level]/[id]/present` | Full-screen lesson mode for the teacher and for students. |
-| Curriculum | `/curriculum` | Topics per level. |
-| Library | `/library` | Folders and files, pinning, moving and previews. |
-| Students and groups | `/students`, `/students/[id]`, `/students/groups/[id]` | Learner and group management, student sign-in accounts, sharing lessons with learners. |
-| Schedule | `/schedule` | Single and weekly recurring lessons, lesson history. |
-| Homework (teacher) | `/teacher/homework` | Assign homework, review submissions, grade. |
-| Messages | `/messages` | Teacher–student conversations. These are polled for now, not delivered in real time. |
-| Settings | `/settings` | Display name, password change, sign-out on all devices. |
-| Student portal | `/student`, `/student/homework/[id]` | Homework, assigned lessons and messages; homework submission and withdrawal. |
+| Microservices lab | Steps 6–10, 12 and 19, API collection, report, presentation | Steps 11, 20–24 and 26 |
+| IT Project | Steps 3–13, 15 and 16, the core of 22 and 25, Step 27 | Steps 14, 17, 20, 21, 23, 24 and 26 |
 
-### 1.4 API contract the frontend already expects
+### Differences from the lab sheet
 
-The backend must implement these paths with the snake_case DTO shapes defined in `frontend/src/lib/api/*.ts`. The existing pages then work without changes.
+The sheet allows other technologies (page 4).
 
-| Service | Paths |
-|---|---|
-| user | `POST /api/v1/auth/login`, `/auth/logout`, `/auth/logout-all`, `/auth/password`; `GET /api/v1/auth/me`; `PATCH /api/v1/users/me` |
-| classroom | `/api/v1/students` (CRUD), `/students/by-user/{userId}`, `/students/{id}/account`; `/api/v1/groups`; `/api/v1/schedule/lessons`; `/api/v1/lesson-history?studentId=&groupId=&lessonId=`; `/api/v1/homework` (+ `/{id}/submission`, `/{id}/grade`); `/api/v1/assignments?studentId=&lessonId=` |
-| content | `/api/v1/curriculum/topics`; `/api/v1/lessons?level=` (+ `PUT /lessons/order`) |
-| media | `POST/DELETE /api/v1/media/uploads`; `GET /api/v1/media/files/{key}` (`?download=true&filename=`); `/api/v1/media/folders`; `/api/v1/media/library` |
-| notification | `/api/v1/messages?studentId=` (+ `/latest`, `/read`, `/unread-counts`, `/unread-count`); later `/api/v1/notifications`, `/ws` |
-| ai (later) | `/api/v1/ai/generations`, `/ai/blocks`, `/ai/rewrite` |
-
-### 1.5 Removed from the original app (Phase A)
-
-- **Vendors:** Supabase (database, auth, storage, realtime), Cloudflare R2 with its upload and download routes, Vercel Speed Insights, the PWA layer, the Google Docs viewer and unused dependencies.
-- **Personal content:** personal photos, the personal-brand logo and icons, screenshots with real data, and the hard-coded teacher name.
-- **Languages:** the Ukrainian and Polish UI text and the language pickers. Turkish code comments were rewritten in English.
-- **Out-of-scope features:**
-  - payments and payment reminders
-  - sticky notes
-  - device and session tracking
-  - the legacy homework-notes checklist
-  - client-side TOTP 2FA
-  - live (synchronized) lessons
-
-### 1.6 Known gaps and technical debt
-
-| Gap | Planned in |
-|---|---|
-| No backend, database or seed data | Steps 6–17 |
-| The editor (5,329 lines) and the presenter (1,604 lines) are single components with `any` types. About 128 lint warnings come through a documented override in `frontend/eslint.config.mjs`. | Step 10 |
-| In the content model, fill-in blanks are detected by a "number followed by a period" pattern, and embeds are stored as entered. | Step 8 (content model v2) |
-| Lesson media are plain URLs | Step 12 (`mediaId`) |
-| Messages and unread counts are polled | Steps 13 and 17 (WebSocket/STOMP) |
-| No automated tests | Every step from Step 6, consolidated in Step 22 |
-| Security gaps of the original system: open row-level policies, an unauthenticated download proxy, client-side-only 2FA | Fixed by design in the backend and described in the report (Step 24) |
-
-### 1.7 Checks that pass today
-
-- [x] `npm run typecheck`
-- [x] `npm run lint` (0 errors)
-- [x] `npm run build`
-
----
-
-## 2. Microservices lab requirements
-
-**Course:** Programming Web Applications Based on Microservices [WTI.SME.IN.3002]. **Source:** the laboratory instructions (`courses/microservices-lab.pdf`).
-
-### 2.1 What the course asks
-
-The assignment, concepts, modules, deliverables and grading criteria are in [requirements.md](requirements.md#21-microservices-lab).
-
-### 2.2 Required concepts (1–6)
-
-#### Lab 1: Basic microservice creation (Step 7)
-
-*Lab asks:* a Spring Boot REST microservice with Create, Read, Update and Delete endpoints for a "User" entity. It is built in layers (entity, repository, service, controller), runs on H2 and is tested with curl and Postman.
-
-- [ ] `services/user-service`, generated with Spring Initializr (Maven, Spring Web, Spring Data JPA, Validation, Actuator).
-- [ ] A `User` entity (id, email, display name, role `TEACHER`/`STUDENT`/`ADMIN`, password hash, status), with the same repository → service → controller layering as the lab.
-- [ ] Admin-only CRUD at `/api/v1/users`, plus `POST /auth/register`, `/auth/login`, `/auth/logout` and `GET /auth/me`.
-- [ ] H2 in the `dev` profile (as in the lab) and PostgreSQL in the `docker` profile, configured in `application.yml`.
-- [ ] Bean Validation and RFC 9457 `ProblemDetail` errors (400, 404, 409).
-- [ ] A Postman folder `user-service` with a `pm.test` assertion on every request, and curl examples in the service README.
-
-*Done when:* every endpoint passes in Postman, including the error cases.
-
-#### Lab 2: Data persistence and caching (Step 8)
-
-*Lab asks:* a new "products" microservice on PostgreSQL, MySQL or MongoDB (the lab runs PostgreSQL in Docker). Optionally, a Caffeine or Redis cache for reads, with cache configuration and eviction, a cache manager, Postman tests, cache debugging and JUnit/Mockito tests of the cache.
-
-- [ ] `services/content-service`, the "Products" analogue, on PostgreSQL 17 (Docker) with Flyway migrations.
-- [ ] Entities `CurriculumTopic`, `Lesson` and `LessonVersion`, with CRUD and search by attributes (level, topic, status). This is the lab's "search based on product attributes".
-- [ ] A Caffeine cache on published-lesson and curriculum reads: `@EnableCaching`, `@Cacheable`, and `@CacheEvict` on update and delete. `recordStats` is exposed through Actuator metrics.
-- [ ] The cache is per instance (Caffeine, not Redis). That is fine while each service runs as a single instance. A short expiry (5–10 minutes) is the safety net, and the report states this limit.
-- [ ] JUnit/Mockito tests showing that the second read comes from the cache and that an update evicts it.
-- [ ] English seed data: an A1–C2 curriculum and 5–8 sample lessons.
-- [ ] A Postman folder `content-service`.
-
-*Done when:* data survives a restart, and cache hits and misses are visible in `/actuator/metrics`.
-
-#### Lab 3: Service discovery (Step 9)
-
-*Lab asks:* integrate Eureka (or Consul) and register the microservices so they can communicate.
-
-- [ ] `services/discovery-server` with `@EnableEurekaServer` on port 8761.
-- [ ] Every service is a Eureka client with a unique instance id (`${spring.application.name}:${random.uuid}`) and `prefer-ip-address`.
-- [ ] Services call each other by name (`lb://`, load-balanced `RestClient`), never by host and port.
-
-*Done when:* the Eureka dashboard shows every service as UP. Take a screenshot for the report.
-
-#### Lab 4: API gateway (Step 9)
-
-*Lab asks:* Spring Cloud Gateway (or Zuul) as the main entry point, routing each request to the right microservice through service discovery.
-
-- [ ] `services/api-gateway` (Spring Cloud Gateway, WebFlux) on port 8080, the only public port.
-- [ ] Routes resolved through discovery:
-
-  | Path | Service |
-  |---|---|
-  | `/api/v1/auth/**`, `/api/v1/users/**` | user |
-  | `/api/v1/lessons/**`, `/api/v1/curriculum/**` | content |
-  | `/api/v1/students/**`, `/groups/**`, `/schedule/**`, `/lesson-history/**`, `/homework/**`, `/assignments/**` | classroom |
-  | `/api/v1/media/**` | media |
-  | `/api/v1/messages/**`, `/api/v1/notifications/**`, `/ws` | notification |
-  | `/api/v1/ai/**` | ai |
-  | `/api/v1/search/**` | search |
-
-- [ ] `/` serves the frontend, so the browser and the API share one origin (no CORS outside development).
-- [ ] Cross-cutting gateway features: JWT check, CSRF protection, correlation id and an `X-Instance-Id` response header.
-- [ ] A Postman environment `gateway`, so every collection runs through port 8080.
-
-*Done when:* the frontend works through the gateway alone.
-
-#### Lab 5: Inter-service communication (Steps 13 and 16)
-
-*Lab asks:* a "Notification" microservice connected to the "User" and "Orders" services through REST or RabbitMQ. In the lab, the notification service consumes events from RabbitMQ queues and prints them to the console. PolSpeak uses Kafka instead of RabbitMQ (to confirm: that the lab PDF's concept 5 allows another broker).
-
-- [ ] Kafka (KRaft mode, one container in Docker), with one topic per event type (for example `user.registered`) and one consumer group per consuming service.
-- [ ] **User → Notification:** user-service publishes `user.registered`. notification-service prints it to the console (as in the lab) and stores a welcome notification.
-- [ ] **Orders → Notification:** classroom-service publishes these events, and notification-service turns them into notifications:
-  - `lesson.assigned`
-  - `homework.assigned`, `homework.submitted` and `homework.graded`
-  - `schedule.*`
-- [ ] At least one synchronous REST call: classroom-service → user-service to create a student sign-in account.
-- [ ] Error handling, which is graded explicitly: timeouts, retries with backoff, dead-letter topics, idempotent consumers and a transactional outbox. No event may be lost or processed twice.
-
-*Done when:* registering a user and assigning homework both produce notifications, and a poison message ends up in the dead-letter topic.
-
-#### Lab 6: Containerization (Step 19, groundwork in Step 6)
-
-*Lab asks:* containerize the microservices with Docker so that they keep communicating inside the container environment.
-
-- [ ] One multi-stage Dockerfile per service (`maven:3.9-eclipse-temurin-21` → `eclipse-temurin:21-jre`), with a non-root user and a `HEALTHCHECK`, plus a standalone frontend image.
-- [ ] `infra/docker-compose.yml` with PostgreSQL, Kafka, all services and the frontend, using `depends_on` with health conditions.
-- [ ] Only the gateway port (8080) is published. Services talk over the Docker network through Eureka.
-
-*Done when:* `docker compose up --build` on a clean machine gives a working PolSpeak at `http://localhost:8080`.
-
-### 2.3 Voluntary concepts (7–17)
-
-The lab instructions describe concepts 7 and 9 in detail. Concepts 8 and 10–17 are listed by title only, so the tasks below are PolSpeak's own interpretation.
-
-#### Lab 7: Centralized configuration (Step 20)
-
-*Lab asks:* Spring Cloud Config Server (or Consul KV), so that configuration changes need no redeployment.
-
-- [ ] `services/config-server` (`@EnableConfigServer`, port 8888) serving `config-repo/` from the native backend, mounted read-only.
-- [ ] Clients use `spring.config.import=optional:configserver:`, and Spring Cloud Bus over Kafka refreshes them.
-- [ ] These settings can change at runtime: AI model and effort, token budget, CEFR thresholds, cache sizes and rate limits.
-
-*Done when:* a value changed in `config-repo/` and refreshed through `busrefresh` shows up in the API without a container restart.
-
-#### Lab 8: Authentication and authorization (Steps 7 and 9)
-
-- [ ] user-service issues RS256 JWTs in an httpOnly `SameSite=Strict` cookie and publishes a JWKS endpoint.
-- [ ] The gateway validates the token and relays it as `Authorization: Bearer`. The services are OAuth2 resource servers.
-- [ ] Roles are `TEACHER`, `STUDENT`, `ADMIN` and `SERVICE`. Ownership checks apply: a teacher sees only their own data, and a student sees only what is assigned to them.
-- [ ] A CSRF double-submit token. *(optional)* TOTP enforced on the server.
-
-*Done when:* a wrong role gets 403, and another teacher's resource gets 403 or 404, in tests and in Postman.
-
-#### Lab 9: Resilience and fault tolerance (Steps 11 and 21)
-
-*Lab asks:* a circuit breaker (Hystrix or Resilience4j), plus retries, timeouts, bulkheads and failover.
-
-- [ ] Resilience4j on every REST call between services and on the LLM call: circuit breaker, retry with jitter, time limiter and bulkhead.
-- [ ] Gateway fallbacks return a readable 503 `ProblemDetail`.
-- [ ] Failover:
-  - With one of two content-service instances stopped, requests still succeed.
-  - When the LLM fails, the job becomes `DEFERRED`.
-
-*Done when:* the failure demos work (WireMock fault injection, a stopped instance), and circuit-breaker states are visible in Actuator.
-
-#### Lab 10: Distributed tracing (Step 23)
-
-- [ ] Micrometer Tracing with Zipkin. The trace context travels through both HTTP and Kafka headers.
-
-*Done when:* one trace shows the whole path: gateway → ai-service → Kafka → content-service → notification-service.
-
-#### Lab 11: Event-driven architecture (Step 13)
-
-- [ ] An event catalogue with a versioned envelope ([architecture.md](architecture.md)), a transactional outbox, and competing consumers for AI generation jobs.
-- [ ] Asynchronous generation: `generation.requested` → worker → `generation.completed` → AI draft → notification.
-
-*Done when:* the generate → draft → notify chain works end to end, even when Kafka restarts in the middle.
-
-#### Lab 12: Load balancing (Steps 21 and 24)
-
-*Status: to be discussed.* Whether the project scales horizontally is not decided yet. Until then, each service is assumed to run as a single instance (this is why the Caffeine cache is acceptable).
-
-- [ ] Two or more instances of content-service and ai-service, with client-side load balancing through Eureka. The `X-Instance-Id` header shows which instance answered.
-- [ ] Stateful parts are made safe for several instances:
-  - cache invalidation through events
-  - one queue per instance
-  - ShedLock for scheduled jobs
-  - a STOMP broker relay
-
-*Done when:* repeated requests are visibly spread across instances.
-
-#### Lab 13: Microservices testing (every step, consolidated in Step 22)
-
-- [ ] For each service: unit and slice tests, and at least one Testcontainers integration test. The algorithms also get property tests.
-- [ ] The Postman collection runs under Newman in CI, alongside Playwright end-to-end tests. *(optional)* Spring Cloud Contract.
-
-*Done when:* CI publishes the test reports (JaCoCo, Surefire/Failsafe, Newman, Playwright).
-
-#### Lab 14: Monitoring and logging (Step 23)
-
-- [ ] Actuator and Micrometer → Prometheus → Grafana dashboards for:
-  - latency and errors
-  - cache hit rate
-  - circuit breakers
-  - consumer lag
-  - generation time
-  - LLM tokens and cost
-- [ ] Structured JSON logs with trace and span ids. *(optional)* Loki.
-
-*Done when:* the dashboards show live data during the demo.
-
-#### Lab 15: API versioning (Step 24)
-
-- [ ] `/api/v1` everywhere, and one endpoint also offered as `/api/v2`, with `Deprecation` and `Sunset` headers on its v1 version.
-
-*Done when:* both versions work through the gateway and the change is documented in OpenAPI.
-
-#### Lab 16: Deployment and scaling (Steps 19 and 26)
-
-*Status: to be discussed.* Kubernetes and cloud deployment are out of scope; Docker Compose is the only deployment target. Whether to scale services out at all is not decided yet.
-
-- [ ] `docker compose up --scale ai-service=2`.
-
-*Done when:* to be discussed together with the scaling decision.
-
-#### Lab 17: Security best practices (Steps 7, 9, 12 and 24)
-
-- [ ] An OWASP Top 10 checklist, security headers (CSP, HSTS, `X-Content-Type-Options`), rate limiting, and upload checks for size and MIME type.
-- [ ] Secrets only in environment variables, least-privilege database users, a Trivy image scan and Dependabot.
-
-*Done when:* the checklist is part of the report and the scans run in CI.
-
-### 2.4 Deliverables
-
-- [ ] **Report** `docs/report/microservices-lab.md`, exported to PDF. It covers:
-  - the architecture diagram and service catalogue
-  - data ownership
-  - request and event flows
-  - design decisions and their reasons
-  - the communication and error-handling matrix
-  - a scalability and resilience chapter
-  - an evidence table for concepts 1–17
-  - the version differences from the lab sheet (2.6)
-- [ ] **Source code and configuration per service:** `services/<name>/` holds `application.yml`, the profiles, a Dockerfile and a README (port, endpoints, environment variables). Shared settings live in `config-repo/`.
-- [ ] **Postman:** `postman/polspeak.postman_collection.json` with one folder per service, a gateway folder and end-to-end flows. It has `local` and `gateway` environments and `pm.test` assertions, and it runs under Newman in CI.
-- [ ] **Presentation:** slides, a live-demo checklist and a backup demo video.
-- [ ] **Individual-work statement** in the report.
-
-### 2.5 Grading criteria and where they are covered
-
-| Criterion | Covered by |
-|---|---|
-| Functionality and completeness | Concepts 1–6, plus the PolSpeak features (Steps 7–17) |
-| Code quality and best practices | Layered services, validation, `ProblemDetail`, static analysis in CI (Step 6), tests in every step |
-| Inter-service communication and error handling | Lab 5 tasks, outbox, dead-letter topics, idempotency, Resilience4j, the error-handling matrix (Step 5) |
-| Scalability and resilience | Labs 9, 12 and 16; the stateful-component table in the report |
-| Report | Deliverable 1, written step by step in `docs/report/` |
-
-### 2.6 Differences from the versions in the lab sheet
-
-| Lab sheet | PolSpeak (current versions) |
-|---|---|
-| Java 17 | Java 21 (LTS) |
-| `spring-cloud-starter-gateway`, `spring.cloud.gateway.routes` | `spring-cloud-starter-gateway-server-webflux`, `spring.cloud.gateway.server.webflux.routes` (the old names were removed in Spring Cloud 2025.1) |
-| Hystrix | Resilience4j (Hystrix is no longer maintained) |
-| `bootstrap.properties` | `spring.config.import=optional:configserver:` |
-| `RestTemplate` | `@LoadBalanced RestClient` |
-| Jackson 2 packages | Jackson 3 (`tools.jackson`) in Spring Boot 4 |
-| `openjdk:20`, `frodenas/postgresql`, `rabbitmq:3-management` images | `eclipse-temurin:21-jre`, `postgres:17`, `apache/kafka` (KRaft) |
-| `spring.datasource.initialization-mode` | Flyway migrations |
-
----
-
-## 3. IT Project requirements
-
-**Course:** IT Project: Advanced Concepts of Algorithmics and Software Development [WTI.SME.IN.3000]. **Source:** the course guide and the weekly workshop plan.
-
-### 3.1 What the course asks
-
-The topic, grading and weekly evidence are in [requirements.md](requirements.md#22-it-project).
-
-### 3.2 What PolSpeak must do for each criterion
-
-#### Functional completeness (15%)
-
-- [ ] **CMS core** (Steps 8, 12, 14, 15):
-  - lesson CRUD with the 19 module types
-  - content model v2 with validation
-  - versions and diff
-  - the DRAFT → PUBLISHED → ARCHIVED workflow
-  - curriculum with prerequisites
-  - media library and search
-- [ ] **AI generation** (Steps 11, 13, 14):
-  - a draft lesson generated from a topic, level, module mix and optional note
-  - in-editor actions: add an exercise from a text, make it easier or harder, simplify to level X
-  - a quality gate on everything generated
-- [ ] **Classroom** (Steps 16, 17): students, groups, schedule, homework, lesson assignment, the student portal, messaging and notifications.
-- [ ] A status column in `docs/requirements.md`, mapping every FR-xx to its status and evidence (Step 19).
-
-*Evidence:* the requirement status table and the recorded end-to-end scenario (Step 18).
-
-#### Algorithmic complexity (20%)
-
-- [ ] The algorithm decision note `docs/algorithms.md` (Step 4). For each algorithm it covers:
-  - the problem and the alternatives
-  - the data structures
-  - time and space complexity
-  - a worked example and a test case
-- [ ] Implement the algorithms below by hand, each with property tests and a benchmark against a naive alternative. The details are in [algorithms.md](algorithms.md).
-
-  | # | Algorithm | Used for | Step |
-  |---|---|---|---|
-  | A1 | Inverted index + BM25 + top-k heap | Lesson and library search; context for the AI | 14 |
-  | A2 | MinHash + LSH | Near-duplicate detection of generated content | 14 |
-  | A3 | CEFR lexical-profile level estimator | Checks that AI output matches the requested level | 11 |
-  | A4 | Myers O(ND) diff | Version history, the "AI edit ratio" | 15 |
-  | A5 | Kahn topological sort + cycle detection | Curriculum prerequisites, "next topic" | 15 |
-  | A8 | Token-budgeted context packing (greedy vs. 0/1 knapsack DP) | Fitting retrieved snippets into the prompt | 14 |
-  | A6 *(supporting)* | Recurrence expansion + sweep-line conflict detection | Double-booking in the schedule | 16 |
-  | A7 *(supporting)* | Token bucket | Daily LLM token budget per teacher | 11 |
-
-- [ ] Measurements: JMH benchmarks, retrieval quality (P@5, nDCG@10) and the A3 confusion matrix (Step 25).
-
-#### System design and architecture (20%)
-
-- [ ] `docs/architecture.md` (Step 5), with:
-  - C4 context and container diagrams
-  - sequence diagrams for generation, assignment and messaging
-  - data ownership and API contracts
-  - the inter-service error-handling matrix
-- [ ] ADRs in `docs/adr/` for every major decision (Step 5).
-- [ ] An as-built update of the architecture at the integrated-system review (Step 19).
-
-#### Code quality and documentation (10%)
-
-- [ ] Static analysis and formatting in CI (Step 6):
-  - backend: Spotless, Checkstyle/SpotBugs
-  - frontend: ESLint, Prettier, `tsc`, `knip`
-- [ ] The editor and presenter split into module components, with no `any` left, the lint override removed and 0 warnings (Step 10).
-- [ ] OpenAPI for each service, with generated TypeScript types; a README per service; Javadoc on the algorithm classes.
-
-#### Use of appropriate technologies (10%)
-
-- [ ] One ADR per technology choice, listing the alternatives that were considered (Step 5):
-  - Spring Boot microservices vs. a monolith
-  - PostgreSQL (one database, one schema per service)
-  - Kafka vs. RabbitMQ (Kafka chosen)
-  - an in-house search engine vs. Elasticsearch
-  - Caffeine vs. Redis (Caffeine chosen: one instance per service)
-  - Claude with structured outputs
-  - WebSocket/STOMP
-  - Resilience4j
-  - Zipkin, Prometheus and Grafana
-
-#### Innovation and creativity (10%)
-
-- [ ] A CEFR level gate on AI output and an "estimated level" badge in the editor (A3).
-- [ ] Retrieval-augmented generation with token-budget packing (A1 + A8).
-- [ ] Duplicate avoidance for generated content (A2).
-- [ ] The "AI edit ratio": how much of an AI draft survives into the published lesson (A4).
-- [ ] LLM cost tracking and a token budget per teacher (A7).
-
-#### Testing and validation (10%)
-
-- [ ] Tests in every step (unit, slice, Testcontainers, Postman), consolidated in `docs/testing.md` with test data, edge cases and CI reports (Step 22).
-- [ ] Performance: baseline → change → revised measurements, with method and limitations, in `docs/testing.md` (Step 25).
-- [ ] The validation report, in `docs/testing.md` (Step 25), with:
-  - the full test run and the failure-recovery tests
-  - an evaluation of the AI pipeline on about 20 real generations: success rate, CEFR fit, cost per lesson and a human rubric
-
-#### Presentation and reporting (5%)
-
-- [ ] The report `docs/report/it-project.md` (Step 27): problem, requirements, architecture, algorithms and measurements, technology choices, tests, outcomes, limitations and an AI-usage statement.
-- [ ] Slides, a rehearsed live demo, a demo checklist and a backup video (Step 27).
-
-#### Bonus (up to +10%)
-
-- [ ] Containerization: Docker Compose for the whole system (Step 19).
-- [ ] CI/CD: GitHub Actions, test → image (Steps 6 and 26).
-
-### 3.3 Weekly evidence (W1–W15)
-
-Each workshop expects a specific piece of evidence. The table maps each one to its PolSpeak artifact. Phase A (Steps 0–2) is preparation before W1 and produces no weekly evidence.
-
-| Week | Milestone | Focus (course plan) | Expected evidence (course plan) | PolSpeak artifact | Step | Status |
-|---|---|---|---|---|---|---|
-| W1 | M1 | Topic choice; users and constraints; initial problem statement | One-page concept with objectives, users, features, risks and open questions | `docs/requirements.md` | 3 | ⬜ |
-| W2 | M1 | Prioritized requirements; data, privacy, reliability and performance concerns | Requirements list and acceptance criteria for the first usable version | `docs/requirements.md` | 3 | ⬜ |
-| W3 | M2 | Computational core; algorithms and data structures compared | Algorithm decision note with complexity analysis and a small test example | `docs/algorithms.md` | 4 | ⬜ |
-| W4 | M2 | Modules, interfaces, data flow, external services, failure cases, storage | Architecture diagram, interface sketch, technology rationale | `docs/architecture.md`, `docs/adr/` | 5 | ⬜ |
-| W5 | M3 | Repository structure, setup, configuration, minimal running path | Runnable skeleton with README and initial automated checks | `services/` skeleton, Docker infrastructure, CI | 6 | ⬜ |
-| W6 | M3 | First vertical feature slice connected to the computational core | Demonstrable feature slice and focused tests | Sign-in → lesson → AI draft with the A3 check | 7–11 | ⬜ |
-| W7 | M3 | Extended prototype; correctness and complexity review; design feedback | Prototype demonstration, limitations, revised backlog | `docs/testing.md` | 11 | ⬜ |
-| W8 | M4 | Storage and API integration; invalid inputs and service failures | Integration path with reproducible test data or fixtures | Seed data, media fixtures, 413/415/422 and failure tests | 12–13 | ⬜ |
-| W9 | M4 | Main end-to-end workflow; usability, accessibility, error messages | End-to-end scenario and documented issues | `docs/testing.md` | 18 | ⬜ |
-| W10 | M4 | Connected system; each requirement traced to evidence; gaps | Integrated build, updated architecture, requirement status | `docker compose up`, `docs/requirements.md` | 19 | ⬜ |
-| W11 | M5 | Unit, integration and performance checks; representative and edge-case inputs | Test plan, test data, automated test results | `docs/testing.md`, CI reports | 22 | ⬜ |
-| W12 | M5 | Measurement of the critical algorithm or workflow; bottlenecks; failure recovery | Baseline and revised measurements with method and limitations | `docs/testing.md` | 25 | ⬜ |
-| W13 | M5 | Full test suite; high-priority defects; evidence per criterion | Validation report and release candidate | `docs/testing.md`, tag `v1.0.0-rc1` | 25 | ⬜ |
-| W14 | M6 | Problem, architecture, algorithms, choices, tests, outcomes, limitations; demo rehearsal | Draft report, slides or outline, demo checklist | Draft `docs/report/it-project.md`, slides | 27 | ⬜ |
-| W15 | M6 | Presentation; justified choices; validation evidence; limitations and next steps | Final repository or build, report, presentation, demo evidence | GitHub release `v1.0.0` | 27 | ⬜ |
-
----
-
-## 4. Work that counts for both courses
-
-| Work | Microservices lab | IT Project |
+| Lab sheet | PolSpeak | Reason |
 |---|---|---|
-| Service decomposition, Eureka, gateway | Labs 1–4 | System design 20%, functional completeness 15% |
-| Kafka events, outbox, notification-service | Labs 5 and 11 | System design; failure handling (W8) |
-| AI generation (asynchronous jobs, resilience) | Labs 5, 9 and 11 | The topic itself, innovation 10%, algorithms A3, A7 and A8 |
-| search-service | Lab 11 (event consumer) | Algorithms A1, A2 and A8 |
-| Docker Compose | Lab 6 | Bonus |
-| CI/CD and Docker images | Lab 16 | Bonus |
-| Tests, Postman and Newman | Lab 13, Postman deliverable | Testing and validation 10% |
-| Resilience and failover | Lab 9 | Performance and reliability (W12) |
-| Tracing, metrics, dashboards | Labs 10 and 14 | Measurements (W12) |
-| Architecture document and ADRs | Report: architecture and design choices | System design 20%, technologies 10% |
-| Reports and presentations | Report and presentation deliverables | Presentation and reporting 5% |
-
-- Each submission includes an individual-work statement.
-- The two reports share chapters (architecture, services, tests), but each has its own focus:
-  - the lab report: services, communication and resilience
-  - the IT report: requirements, algorithms, measurements and validation
-
-### Minimum submission line
-
-| Course | Required | Stretch (extra credit) |
-|---|---|---|
-| Microservices lab | Steps 0–13, 16 and 19 (lab concepts 1–6), the Postman collection, the lab report | Steps 20 (lab 7), 21 (9), 22 (13), 23 (10, 14), 24 (12, 15, 17), 26 (16) |
-| IT Project | Steps 3–5, 8–11 and 14–15 (algorithms A1, A2, A4, A5, A8), the core of Step 22, Step 25 (benchmarks and A3 accuracy), Step 27 | More depth for A6 and A7; optional AI features |
-| Product scope | Step 16 (students, groups, homework, schedule) and Step 17 (messaging) | Live lessons, TOTP, API v2, central log aggregation, contract tests |
-
----
-
-## 5. Linear route
-
-Each step names the lab concepts (**Lab**) and IT Project criteria or workshops (**IT**) it delivers. "Lab n checklist" refers to the task list in Section 2.
-
-### Phase A: Separation and cleanup ✅
-
-**Step 0: Detach from the production site** ✅
-
-- Checked that the local copy was fully in sync with GitHub, then removed `.git` and started a new repository.
-
-**Step 1: Personal data, branding and language cleanup** ✅
-
-- Removed personal photos, branding and screenshots with real data.
-- Introduced the PolSpeak name and a neutral logo.
-- Made the UI English only: translated the Polish editor defaults and rewrote comments in English.
-- Removed the out-of-scope features (see 1.5).
-
-**Step 2: Vendor removal and groundwork** ✅
-
-- Removed Supabase, Cloudflare R2, Vercel and the PWA layer.
-- Added the API client layer `frontend/src/lib/api/`, keeping the old helper names.
-- Moved the app to `frontend/` and added the README.
-- Updated Next.js to 16.4.6 and React to 19.2.9.
-- [x] Typecheck, lint (0 errors) and build pass.
-- [x] Published as `github.com/kaanx03/polspeak-ai-cms` ("first commit").
-
-### Phase B: Definition and design (M1–M2)
-
-**Step 3: Concept, requirements and scope** · IT: W1–W2, M1
-
-- `docs/requirements.md`:
-  - the concept: problem, objectives, users, risks and the out-of-scope list
-  - functional requirements prioritized with MoSCoW (FR-xx), and non-functional requirements
-  - Given/When/Then acceptance criteria for the first usable version
-- Start the backlog in GitHub Issues.
-- *Done when:* both documents are reviewed and the minimum submission line is confirmed.
-
-**Step 4: Algorithm design note** · IT: algorithms, W3, M2
-
-- Complete [algorithms.md](algorithms.md) for A1–A8.
-- Choose and cite the A3 data sets and their licences, and define the train/test split.
-- *Done when:* every algorithm has a complexity analysis and an example test case.
-
-**Step 5: Architecture and ADRs** · IT: design, technologies, W4, M2 · Lab: report
-
-- `docs/architecture.md`:
-  - C4 diagrams (Mermaid) and sequence diagrams
-  - wireframes of the new screens: the generate-with-AI dialog, the version/diff panel, search and notifications
-  - data ownership and the `/api/v1` contracts
-  - the **inter-service error-handling matrix**: for every REST call and event, the timeout, retry, circuit breaker, fallback, dead-letter topic, idempotency key and user-visible message
-- `docs/adr/`: the choices listed under 3.2 "Use of appropriate technologies", plus one schema per service, JWT cookie + CSRF, file storage, Flyway, and native vs. git configuration.
-- *Done when:* the diagrams, the matrix and the ADRs are reviewed.
-
-### Phase C: Skeleton and first vertical slice (M3)
-
-**Step 6: Monorepo skeleton, infrastructure and CI** · IT: W5, code quality, bonus · Lab: 6 (groundwork), 13
-
-- A Maven parent POM with the Java 21, Spring Boot 4.x and Spring Cloud 2025.1.x BOMs.
-- The ten services under `services/`, and `libs/common` with the event envelope, outbox, `ProblemDetail` and security helpers.
-- `infra/docker-compose.yml` with four profiles:
-  - `infra`: PostgreSQL 17 (one database, one schema and one restricted user per service), and Kafka (KRaft)
-  - `ops`: admin UIs, bound to 127.0.0.1
-  - `docker`
-  - `seed`
-- CI (GitHub Actions):
-  - backend: `mvn -B verify` with Spotless and Checkstyle/SpotBugs
-  - frontend: ESLint, Prettier, `tsc`, build and `knip`
-  - repository: gitleaks (secret scan)
-- *Done when:* every service answers `/actuator/health` with UP and CI is green.
-
-**Step 7: user-service and JWT** · Lab: 1, 8, 17 · IT: functional
-
-- The Lab 1 and Lab 8 checklists.
-- Teacher sign-up, gated by an invite code or admin approval.
-- Student accounts created by the teacher.
-- `logout-all` through a token version.
-- Service-account tokens.
-- Seed data: a demo admin, a demo teacher and invented students.
-- *Done when:* register → login → `/auth/me` works in Postman, and a wrong role gets 403.
-
-**Step 8: content-service, curriculum, lessons and content model v2** · Lab: 2 · IT: functional, data for A5
-
-- The Lab 2 checklist.
-- Entities:
-  - `CurriculumTopic`: CEFR level A1–C2, category, order, prerequisites
-  - `Lesson`: owner, level, topic, status, order, origin MANUAL/AI, version
-  - `LessonVersion`: immutable
-- Content model v2:
-  - a discriminated union with `type` and `schemaVersion: 2`
-  - explicit `{{n}}` blank markers and UUID ids
-  - allow-listed embed URLs, rendered in sandboxed iframes
-- JSON Schema and semantic validation; optimistic locking (409).
-- A single-transaction `PUT /lessons/order` and a summary projection for lists.
-- *Done when:* the tests pass and cache hits and misses are visible in metrics.
-
-**Step 9: Eureka and API gateway** · Lab: 3, 4, 8
-
-- The Lab 3 and Lab 4 checklists.
-- A cookie → Bearer converter, CSRF protection, CORS for development only, and aggregated OpenAPI.
-- *Done when:* all services are UP in Eureka and the Postman `gateway` environment passes.
-
-**Step 10: Frontend wiring and editor split** · IT: W6, code quality
-
-- Wire `/login`, settings, lessons, the level lists and the curriculum to the gateway.
-- Add feature flags in `frontend/src/config/features.ts` to hide menus whose backend does not exist yet.
-- Generate TypeScript types from OpenAPI (`openapi-typescript`); CI detects contract drift.
-- Split the editor:
-  - shared types in `lib/lesson/`
-  - per-module editor and renderer components, shared by edit and present
-  - debounced autosave with a "Saving… / Saved" indicator
-  - parsing of content model v2
-  - no file over about 800 lines, no `any`, and the lint override removed
-- *Done when:* sign in → create, edit and present a lesson works through the gateway, and component tests and a Playwright smoke test pass.
-
-**Step 11: ai-service, the first AI vertical slice** · IT: W6–W7, A3, A7, innovation · Lab: 9 (first part)
-
-- An `LlmClient` port with `AnthropicLlmClient` and a deterministic `MockLlmClient`. The mock is the default, so development, CI and demos need no API key.
-- `GenerationJob`, the generation schema and the `ModuleMapper`.
-- Quality gate v1 (validators, A3 and repair) and the A7 token budget.
-- Resilience4j on the LLM call and on the ai → content call.
-- Frontend: the "Generate with AI" dialog with progress, the in-editor AI actions and the "estimated level" badge.
-- *Done when:*
-  - the validator, mapper and A3 tests pass
-  - a `@SpringBootTest` with the mock covers the first-usable-version acceptance criteria
-  - `docs/testing.md` (W7) records the demo, the limitations and the re-prioritized backlog
-
-### Phase D: Integrated system (M4)
-
-**Step 12: media-service and `mediaId`** · IT: W8 · Lab: 17
-
-- `Folder` and `MediaFile` (owner, MIME type, checksum, pinned, storage key), stored by `LocalFsBlobStorage` on a Docker volume.
-- Uploads: multipart with MIME sniffing and one size limit (413/415).
-- Downloads: range requests and HMAC-signed expiring links.
-- A warning before deleting files that lessons use.
-- In the editor, lesson media become `mediaId` references with media pickers, and the media modules are enabled.
-- CC0 or self-made fixtures in `infra/seed/media/`.
-- *Done when:* the tests pass, including these invalid inputs:
-  - malformed module JSON → 422
-  - oversized file → 413
-  - wrong MIME type → 415
-
-**Step 13: Kafka, outbox and notification-service** · Lab: 5, 11 · IT: W8
-
-- The Lab 5 (User → Notification) and Lab 11 checklists, with producer `acks=all`.
-- `GET /api/v1/notifications` and mark-as-read.
-- WebSocket/STOMP delivery to `/user/queue/notifications`, with a JWT check on CONNECT.
-- *Done when:*
-  - creating a user in Postman produces the console line and a stored notification
-  - generate → draft → notify works
-  - a poison message reaches the dead-letter topic
-  - a Testcontainers test stops Kafka between commit and publish, and the event is still delivered
-
-**Step 14: search-service** · IT: A1, A2, A8 · Lab: 11
-
-- An in-memory index fed by `lesson.*` events (one consumer group per instance) and rebuilt from content-service on start-up.
-- Endpoints: `GET /search`, `POST /search/similar` and `POST /search/near-duplicates`.
-- ai-service uses search for RAG (A8) and for quality gate v2 (near-duplicates). If search is down, ai-service generates without context.
-- A search box in the lessons and library pages.
-- *Done when:* the A1, A2 and A8 tests pass and the labelled query set exists.
-
-**Step 15: Versions, diff, publishing workflow and curriculum DAG** · IT: A4, A5, functional
-
-- A version history panel with the Myers diff and the "AI edit ratio".
-- The DRAFT → PUBLISHED → ARCHIVED workflow.
-- A prerequisite that would create a cycle is rejected with 409, and the "next topic" suggestion uses A5.
-- *Done when:* the A4 and A5 property tests pass and the UI flow works.
-
-**Step 16: classroom-service, the "Orders" analogue** · Lab: 5 (Orders → Notification) · IT: A6, functional
-
-- **Students.** Data minimization. Accounts are created through user-service, protected by Resilience4j. Deletion is one transaction plus a `learner.deleted` event.
-- **Groups and schedule.** Groups; single and weekly recurring lessons with A6 conflict detection; lesson history.
-- **Homework.** Assign, submit, withdraw and grade, with files in media-service. A `homework.due-soon` job runs exactly once (ShedLock).
-- **Lesson assignment.** `lesson.assigned` updates the access grants in content-service, so students only see assigned, published lessons. Topic progress is tracked.
-- *(optional)* **Lesson rating**, the lab's "Review and rating" module. Students rate a finished lesson (1–5 and a comment), and the average appears in the lesson list.
-- **Frontend.** Wire students, groups, schedule, homework, the student portal and the dashboard, and turn on their feature flags.
-- *Done when:* assigning homework notifies the student in real time, submitting it notifies the teacher, and opening another student's homework returns 403.
-
-**Step 17: Messaging (+ optional live lessons)** · Lab: 5 · IT: functional
-
-- Conversations with attachments (media-service), voice notes, read receipts and unread counts.
-- Messages are sent over REST and delivered on `/user/queue/messages`, which replaces the polling.
-- *(optional)* Live lessons on `/topic/live.{id}`, for invitees only.
-- *Done when:* two browsers exchange messages instantly and unauthorized subscriptions are rejected.
-
-**Step 18: End-to-end scenario, usability and accessibility review** · IT: W9
-
-- Record the scenario: generate → edit → publish → assign → the student solves and submits → the teacher grades and messages.
-- Run `@axe-core/playwright` and Lighthouse on the login, lesson list, editor, presenter and student portal, and fix the serious and critical findings.
-- Review the error messages: problem details, empty and loading states, AI `FAILED`/`DEFERRED`, and 409/413/415/429.
-- Run 2–3 think-aloud sessions with the SUS questionnaire.
-- *Done when:* `docs/testing.md` lists the findings and fixes.
-
-**Step 19: Full containerization and integrated-system review** · Lab: 6, 16 · IT: W10, bonus
-
-- The Lab 6 checklist; `--scale ai-service=2` works.
-- Update `docs/architecture.md` to the as-built design and update the ADR statuses.
-- Add the requirement status to `docs/requirements.md`.
-- *Done when:* `docker compose up --build` starts everything from a clean clone.
-
-**Step 20: Centralized configuration** · Lab: 7
-
-- The Lab 7 checklist, with `@ConfigurationProperties` and `@RefreshScope`. `busrefresh` is exposed internally only.
-- *Done when:* the refresh demo works without restarting any container.
-
-**Step 21: Resilience, full coverage and failover** · Lab: 9, 12
-
-- The Lab 9 checklist, plus a rate limiter on the gateway routes.
-- Provider failover: Claude → server-side fallback → `DEFERRED`, or a clearly labelled mock.
-- *Done when:* the failure demos work and have their own Postman folder.
-
-### Phase E: Testing, observability and performance (M5)
-
-**Step 22: Test consolidation** · Lab: 13 · IT: testing, W11
-
-- `docs/testing.md`.
-- jqwik property tests (A1, A2, A4, A5, A6, A7), plus security and gateway route tests.
-- End-to-end tests: Playwright (with axe) and Newman.
-- CI reports published as artifacts.
-- A fixed-seed synthetic corpus for JMH and k6.
-- *(optional)* Spring Cloud Contract.
-- *Done when:* the "Results" section of the test plan links the CI reports.
-
-**Step 23: Observability** · Lab: 10, 14
-
-- The Lab 10 and Lab 14 checklists.
-- *Done when:* one end-to-end trace and the Grafana dashboards are shown with live data.
-
-**Step 24: Scaling, load balancing, API versioning and security hardening** · Lab: 12, 15, 17
-
-- The Lab 12, Lab 15 and Lab 17 checklists.
-- The original system's security gaps go into the report as lessons learned.
-- *Done when:* the security checklist is complete and the scans run in CI.
-
-**Step 25: Performance, validation and release candidate** · IT: testing, algorithms, W12–W13
-
-- JMH benchmarks against naive alternatives (A1, A2, A4, A6, and A8 greedy vs. DP), A1 retrieval quality and the A3 confusion matrix.
-- Baseline → change → revised experiments, each with its method and limitations:
-  - the lesson list before and after the summary projection and cache (k6 p50/p95/p99)
-  - generation before and after prompt caching (tokens and cost)
-  - scaling with the number of replicas *(to be discussed)*
-- The AI pipeline on about 20 real generations: success rate, average attempts, CEFR fit and cost per lesson; 10 lessons rated with a human rubric.
-- Failure recovery:
-  - kill ai-service mid-job: no duplicate drafts, and the recovery time is measured
-  - restart Kafka
-  - simulate LLM 5xx errors
-- Performance and validation sections in `docs/testing.md`.
-- Publish the images to GHCR and tag `v1.0.0-rc1`.
-- *Done when:* both documents are complete and the release candidate is tagged.
-
-### Phase F: Delivery (M6)
-
-**Step 26: CI/CD and Docker delivery** · Lab: 16 · IT: bonus
-
-- GitHub Actions: test → build images → push to GHCR. Docker Compose is the only deployment target.
-- Tag `rc2` if anything changed.
-- *Done when:* the pipeline builds, tests and pushes the images on every push to `main`.
-
-**Step 27: Reports, presentations and final release** · Lab: all deliverables · IT: presentation, W14–W15
-
-- **W14:** draft `docs/report/microservices-lab.md` and `docs/report/it-project.md` (see 2.4 and 3.2), two slide decks and two demo checklists.
-- **W15:**
-  - final versions of everything
-  - GitHub release `v1.0.0` with the report PDFs, the Postman export and the image digests
-  - instructor access to the repository
-  - a backup demo video, and README screenshots retaken with seed data
-- *Done when:* both submissions are handed in.
-
----
-
-## 6. Ground rules
-
-These apply to every step.
-
-1. **Never touch the original production site.** Its repository (`kaanx03/PolSpeak`) is never added as a remote. This project lives only in `kaanx03/polspeak-ai-cms`.
-2. **No live data or credentials** from the original site. The system starts with an empty database and invented English seed data.
-3. **English everywhere:** code, comments, commits, docs, ADRs, Postman descriptions, seed data, UI and AI output.
-4. **No removed vendor comes back,** not even for deployment.
-5. **No dead features.** An optional feature is either implemented in its step, or its legacy code stays deleted.
-6. **The app stays demonstrable after every step.** Menu items whose backend does not exist yet are hidden behind feature flags (`frontend/src/config/features.ts`, introduced in Step 10).
-7. **Every step has automated tests.** A service step ships:
-   - unit and slice tests
-   - at least one Testcontainers integration test
-   - its Postman folder with `pm.test` assertions, tagged with requirement ids (FR-xx)
-
-   Each step also adds its chapter and evidence to `docs/report/`, so the report is written as the work goes.
-8. **Privacy.** No student personal data is sent to the LLM. Prompts are built from a whitelisted DTO (topic, level, content, teacher note), and e-mail addresses and phone numbers are removed from teacher notes.
-9. **Secrets** live only in environment variables, never in the repository or the config repository.
+| Java 17, Maven | Java 25, Gradle | [ADR 0003](adr/0003-java-spring-boot-gradle.md) |
+| RabbitMQ or REST | Kafka and REST | [ADR 0008](adr/0008-kafka-with-transactional-outbox.md) |
+| Hystrix | Resilience4j | Hystrix is no longer maintained |
+| `RestTemplate` | HTTP clients generated from OpenAPI | [ADR 0004](adr/0004-api-first-with-openapi.md) |
+| `spring.cloud.gateway.routes` | `spring.cloud.gateway.server.webflux.routes` | Renamed in newer versions |
+| `bootstrap.properties` | `spring.config.import` | Replaced in newer versions |
+| Tables created by `initialization-mode` | Flyway scripts | Changes are versioned |
+| Postman | Bruno | Requests are text files that can be reviewed and run as scripts |
+
+## Rules for every step
+
+1. This project lives only in `kaanx03/polspeak-ai-cms`. The original production site and its repository are never touched, and none of its data, credentials or vendors are used.
+2. Everything is in English: code, documents, seed data, interface and AI output.
+3. The application can be demonstrated after every step.
+4. A step ships its tests, its API requests and its part of the documentation.
+5. A feature is finished or absent. Unused code is removed.
+6. Student data never reaches the AI provider, and secrets never reach the repository.
