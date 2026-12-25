@@ -1,0 +1,29 @@
+meta {
+  name: Create student with unknown group
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{gateway}}/api/v1/students
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{teacher_token}}
+}
+
+body:json {
+  {
+    "name": "Bea Example",
+    "level": "A2",
+    "group_id": "00000000-0000-4000-8000-000000000000"
+  }
+}
+
+tests {
+  test("answers 422", function () {
+    expect(res.getStatus()).to.equal(422);
+  });
+}

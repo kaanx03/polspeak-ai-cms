@@ -1,0 +1,21 @@
+meta {
+  name: Withdraw after grade
+  type: http
+  seq: 12
+}
+
+delete {
+  url: {{gateway}}/api/v1/homework/{{homework_id}}/submission
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{student_token}}
+}
+
+tests {
+  test("answers 409", function () {
+    expect(res.getStatus()).to.equal(409);
+  });
+}

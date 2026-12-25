@@ -1,0 +1,28 @@
+meta {
+  name: Student may not create a group
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{gateway}}/api/v1/groups
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{student_token}}
+}
+
+body:json {
+  {
+    "name": "Mine",
+    "level": "B1"
+  }
+}
+
+tests {
+  test("answers 403", function () {
+    expect(res.getStatus()).to.equal(403);
+  });
+}

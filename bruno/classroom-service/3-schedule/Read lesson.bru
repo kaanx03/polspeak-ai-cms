@@ -1,0 +1,29 @@
+meta {
+  name: Read lesson
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{gateway}}/api/v1/schedule/lessons/{{lesson_id}}?date=2027-03-29
+  body: none
+  auth: bearer
+}
+
+params:query {
+  date: 2027-03-29
+}
+
+auth:bearer {
+  token: {{teacher_token}}
+}
+
+tests {
+  test("answers 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("has the date", function () {
+    expect(res.body.date).to.equal("2027-03-29");
+  });
+}

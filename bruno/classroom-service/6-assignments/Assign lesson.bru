@@ -1,0 +1,32 @@
+meta {
+  name: Assign lesson
+  type: http
+  seq: 1
+}
+
+put {
+  url: {{gateway}}/api/v1/assignments
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{teacher_token}}
+}
+
+body:json {
+  {
+    "lesson_content_id": "{{published_lesson_id}}",
+    "student_id": "{{student_id}}"
+  }
+}
+
+tests {
+  test("answers 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("is available", function () {
+    expect(res.body.available).to.equal(true);
+  });
+}

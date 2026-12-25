@@ -1,0 +1,21 @@
+meta {
+  name: Read unknown group
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{gateway}}/api/v1/groups/00000000-0000-4000-8000-000000000000
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{teacher_token}}
+}
+
+tests {
+  test("answers 404", function () {
+    expect(res.getStatus()).to.equal(404);
+  });
+}

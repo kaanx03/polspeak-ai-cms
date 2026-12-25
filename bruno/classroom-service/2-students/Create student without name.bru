@@ -1,0 +1,27 @@
+meta {
+  name: Create student without name
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{gateway}}/api/v1/students
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{teacher_token}}
+}
+
+body:json {
+  {
+    "level": "A2"
+  }
+}
+
+tests {
+  test("answers 400", function () {
+    expect(res.getStatus()).to.equal(400);
+  });
+}
