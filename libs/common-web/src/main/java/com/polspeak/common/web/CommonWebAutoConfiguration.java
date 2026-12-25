@@ -1,6 +1,8 @@
 package com.polspeak.common.web;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
@@ -22,5 +24,12 @@ public class CommonWebAutoConfiguration {
     var registration = new FilterRegistrationBean<>(new RequestIdFilter());
     registration.setOrder(Ordered.HIGHEST_PRECEDENCE);
     return registration;
+  }
+
+  @Bean
+  @ConditionalOnProperty("eureka.instance.instance-id")
+  FilterRegistrationBean<InstanceIdFilter> instanceIdFilter(
+      @Value("${eureka.instance.instance-id}") String instanceId) {
+    return new FilterRegistrationBean<>(new InstanceIdFilter(instanceId));
   }
 }

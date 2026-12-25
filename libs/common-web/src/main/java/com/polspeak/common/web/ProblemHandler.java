@@ -1,5 +1,7 @@
 package com.polspeak.common.web;
 
+import jakarta.validation.ConstraintViolation;
+import jakarta.validation.ConstraintViolationException;
 import java.util.List;
 import java.util.Locale;
 import org.jspecify.annotations.Nullable;
@@ -58,6 +60,29 @@ public class ProblemHandler extends ResponseEntityExceptionHandler {
       WebRequest request) {
     var body = ProblemDetail.forStatusAndDetail(status, "The request could not be read.");
     return handleExceptionInternal(ex, body, headers, status, request);
+  }
+
+  /** Parameters of an address, and lists in a body, are checked separately from other bodies. */
+  @ExceptionHandler
+  ProblemDetail invalidParameters(ConstraintViolationException ex) {
+    List<InvalidField> errors =
+        ex.getConstraintViolations().stream()
+            .map(v -> new InvalidField(snakeCase(withoutMethod(v)), v.getMessage()))
+            .sorted((a, b) -> a.field().compareTo(b.field()))
+            .toList();
+    var body =
+        ProblemDetail.forStatusAndDetail(
+            HttpStatus.BAD_REQUEST,
+            errors.isEmpty()
+                ? "Some of the information is not valid."
+                : errors.getFirst().field() + " " + errors.getFirst().message());
+    body.setProperty("errors", errors);
+    return body;
+  }
+
+  private static String withoutMethod(ConstraintViolation<?> violation) {
+    String path = violation.getPropertyPath().toString();
+    return path.substring(path.indexOf('.') + 1);
   }
 
   @ExceptionHandler
