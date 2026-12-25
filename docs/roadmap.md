@@ -14,7 +14,7 @@ The order in which PolSpeak is built, and what each step contributes to the two 
 |---|---|---|
 | Phase A: preparation (Steps 0–2) | ✅ done | |
 | Phase B: definition and design (Steps 3–5) | 2 of 3 | Step 4: algorithm note |
-| Lab, required concepts 1–6 | 0 of 6 | Step 6: skeleton |
+| Lab, required concepts 1–6 | 1 of 6 | Step 8: content-service |
 | Lab, voluntary concepts 7–17 | 0 of 11 | Steps 7–26 |
 | IT Project, evidence for W1–W15 | 3 of 15 | W3 |
 | Reports, API collection, presentations | 0 of 5 | Written along the way, finished in Step 27 |
@@ -24,10 +24,10 @@ The order in which PolSpeak is built, and what each step contributes to the two 
 | Area | Today |
 |---|---|
 | Frontend | All teacher and student pages exist, see [screens](product/screens.md). They call the API at `/api/v1` and show empty pages until it exists. |
-| Backend | Seven services that report their health |
+| Backend | user-service is complete. The other services report their health. |
 | Infrastructure | PostgreSQL, Redis and Kafka in Docker Compose |
 | CI | Defined, first run not yet observed |
-| Tests | Unit tests of the libraries, start-up test of each service. Type check, lint and build of the frontend pass. |
+| Tests | Unit tests of the libraries, start-up test of each service, API tests of user-service on H2 and on PostgreSQL with Redis. Type check, lint and build of the frontend pass. |
 
 **Known gaps in the frontend**
 
@@ -81,18 +81,18 @@ IT: W5, code quality · Lab: 6 (first part), 13
 
 *Done when* one command starts the infrastructure, an empty service reports healthy, and CI is green.
 
-### Step 7: user-service
+### Step 7: user-service ✅
 
 Lab: 1, 8, 17
 
 *Lab 1 asks for* a REST service with create, read, update and delete for a "User", built in layers, on H2.
 
-- [ ] `openapi.yaml`, then accounts with roles and status, managed by an administrator
-- [ ] Registration with an invite code, sign-in, sign-out, sign-out on all devices, password change
-- [ ] RS256 tokens in a cookie and the public key address
-- [ ] Limits on failed sign-ins (A9)
-- [ ] H2 in the profile for the lab, PostgreSQL otherwise
-- [ ] Bruno requests with checks, including error cases; curl examples in the README
+- [x] `openapi.yaml`, then accounts with roles and status, managed by an administrator
+- [x] Registration with an invite code, sign-in, sign-out, sign-out on all devices, password change
+- [x] RS256 tokens in a cookie and the public key address
+- [x] Limits on failed sign-ins (A9)
+- [x] H2 in the profile for the lab, PostgreSQL otherwise
+- [x] Bruno requests with checks, including error cases; curl examples in the README
 
 *Done when* registering, signing in and `/auth/me` work from Bruno, and a wrong role gets 403.
 

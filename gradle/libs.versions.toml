@@ -7,6 +7,9 @@ errorprone-plugin = "5.2.0"
 spotless-plugin = "8.9.0"
 google-java-format = "2.0.0"
 archunit = "1.5.1"
+jqwik = "1.10.2"
+openapi-generator = "7.28.0"
+jackson-nullable = "0.2.13"
 # Own libraries
 common-web = "0.1.0"
 common-events = "0.1.0"
@@ -16,9 +19,12 @@ spring-boot-bom = { module = "org.springframework.boot:spring-boot-dependencies"
 spring-cloud-bom = { module = "org.springframework.cloud:spring-cloud-dependencies", version.ref = "spring-cloud" }
 errorprone-core = { module = "com.google.errorprone:error_prone_core", version.ref = "errorprone" }
 archunit = { module = "com.tngtech.archunit:archunit-junit5", version.ref = "archunit" }
+jqwik = { module = "net.jqwik:jqwik", version.ref = "jqwik" }
+jackson-nullable = { module = "org.openapitools:jackson-databind-nullable", version.ref = "jackson-nullable" }
 common-web = { module = "com.polspeak:common-web", version.ref = "common-web" }
 common-events = { module = "com.polspeak:common-events", version.ref = "common-events" }
 # Gradle plugins used by build-logic
 plugin-spring-boot = { module = "org.springframework.boot:spring-boot-gradle-plugin", version.ref = "spring-boot" }
 plugin-errorprone = { module = "net.ltgt.errorprone:net.ltgt.errorprone.gradle.plugin", version.ref = "errorprone-plugin" }
 plugin-spotless = { module = "com.diffplug.spotless:com.diffplug.spotless.gradle.plugin", version.ref = "spotless-plugin" }
+plugin-openapi-generator = { module = "org.openapi.generator:org.openapi.generator.gradle.plugin", version.ref = "openapi-generator" }

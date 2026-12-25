@@ -1,1 +1,3 @@
 com.polspeak.common.web.CommonWebAutoConfiguration
+com.polspeak.common.web.CommonSecurityAutoConfiguration
+com.polspeak.common.web.ServiceAccountAutoConfiguration

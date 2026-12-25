@@ -48,7 +48,10 @@ testing {
         }
         // Tests that need a running PostgreSQL, Kafka or Redis (Testcontainers).
         register<JvmTestSuite>("integrationTest") {
-            dependencies { implementation(project()) }
+            dependencies {
+                implementation(sourceSets.main.get().output)
+                implementation(sourceSets.test.get().output)
+            }
             targets.configureEach { testTask.configure { shouldRunAfter(tasks.test) } }
         }
     }
@@ -56,6 +59,7 @@ testing {
 
 // Integration tests may use everything the unit tests and the main code use.
 configurations.named("integrationTestImplementation") { extendsFrom(configurations.testImplementation.get()) }
+configurations.named("integrationTestRuntimeOnly") { extendsFrom(configurations.testRuntimeOnly.get()) }
 
 tasks.withType<Test>().configureEach {
     maxHeapSize = "384m"

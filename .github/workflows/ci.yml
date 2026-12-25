@@ -56,7 +56,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - run: cp .env.example .env
+      - run: ./infra/create-env.sh
       - run: docker compose up --wait --wait-timeout 180
 
   frontend:

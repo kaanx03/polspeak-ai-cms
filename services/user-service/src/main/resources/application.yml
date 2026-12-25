@@ -1,9 +1,64 @@
 spring:
   application.name: user-service
+  config.import: optional:file:../../.env[.properties],optional:file:.env[.properties]
   threads.virtual.enabled: true
+  jackson.property-naming-strategy: SNAKE_CASE
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/polspeak
+    username: users
+    password: ${USER_DB_PASSWORD}
+    hikari.maximum-pool-size: 5
+  jpa:
+    open-in-view: false
+    hibernate.ddl-auto: validate
+  data.redis:
+    host: ${REDIS_HOST:localhost}
+    port: ${REDIS_PORT:6379}
+    connect-timeout: 1s
+    timeout: 1s
 
 server:
   port: 8081
   shutdown: graceful
+  forward-headers-strategy: native # the address of the browser, as reported by the gateway
 
-management.endpoints.web.exposure.include: health
+management:
+  endpoints.web.exposure.include: health
+  # Redis is optional: without it, limits are kept per copy.
+  health.redis.enabled: false
+
+polspeak:
+  security.public-paths: /api/v1/auth/register, /api/v1/auth/login, /.well-known/jwks.json, /internal/service-tokens
+  token:
+    private-key: ${JWT_PRIVATE_KEY}
+    lifetime: 12h
+    secure-cookie: ${SECURE_COOKIE:false} # true wherever the site is served over HTTPS
+  invite-code-lifetime: 14d
+  # Accounts of other services, name and secret. Without a secret the account is closed.
+  service-accounts:
+    classroom-service: ${CLASSROOM_SERVICE_SECRET:}
+    ai-service: ${AI_SERVICE_SECRET:}
+  sign-in-limits:
+    window: 10m
+    pause: 15m
+    failures-per-account: 5
+    accounts-per-address: 10
+  start-accounts:
+    admin-email: ${ADMIN_EMAIL:admin@polspeak.local}
+    admin-password: ${ADMIN_PASSWORD}
+    # A teacher and invented lessons for demonstrations
+    demo: ${DEMO_DATA:false}
+    demo-password: ${DEMO_PASSWORD:}
+
+---
+# For the lab: in-memory H2 database, no other program needed.
+spring:
+  config.activate.on-profile: lab
+  datasource:
+    url: jdbc:h2:mem:users;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE
+    username: sa
+    password: ""
+
+polspeak:
+  token.private-key: generate
+  start-accounts.admin-password: lab-admin-password

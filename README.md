@@ -41,14 +41,14 @@ Other commands (run inside `frontend/`):
 You need a JDK 25 and [Docker](https://www.docker.com). Gradle is downloaded by the wrapper.
 
 ```bash
-cp .env.example .env                       # first time only
+infra/create-env.sh                        # first time only: .env with random secrets
 docker compose up -d --wait                # PostgreSQL, Redis and Kafka
 ./gradlew publishLibraries                 # first time, and after a change in libs/
 ./gradlew -p services/user-service bootRun
 curl http://localhost:8081/actuator/health
 ```
 
-Each service has its own README with its port and settings. The services only report their health so far.
+Each service has its own README with its port and settings. user-service is complete, the others only report their health so far.
 
 | Command | What it does |
 |---|---|

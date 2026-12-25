@@ -6,9 +6,16 @@ import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.core.Ordered;
 
-@AutoConfiguration
+/** Runs before Spring MVC's own set-up, so that its handler for problem details steps back. */
+@AutoConfiguration(
+    beforeName = "org.springframework.boot.webmvc.autoconfigure.WebMvcAutoConfiguration")
 @ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET)
 public class CommonWebAutoConfiguration {
+
+  @Bean
+  ProblemHandler problemHandler() {
+    return new ProblemHandler();
+  }
 
   @Bean
   FilterRegistrationBean<RequestIdFilter> requestIdFilter() {

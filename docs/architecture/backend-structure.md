@@ -16,7 +16,7 @@ polspeak-ai-cms/
 │   ├── libs.versions.toml      library versions in one place
 │   └── build-logic/            shared build rules: Java version, formatting, analysis, tests
 ├── compose.yaml                the local system
-├── .env.example                list of settings, without real secrets
+├── .env.example                list of settings; infra/create-env.sh fills in the secrets
 ├── services/
 │   ├── discovery-server/
 │   ├── api-gateway/
@@ -29,7 +29,7 @@ polspeak-ai-cms/
 │   ├── common-web/             error format, token checking, request ids
 │   └── common-events/          event envelope, outbox, "already handled" check
 ├── bruno/                      API requests, one folder per service
-├── infra/postgres/             one schema and one user per service
+├── infra/                      creates .env, and one database schema and user per service
 ├── frontend/
 └── docs/
 ```
@@ -128,7 +128,7 @@ New addresses:
 
 | Service | Paths |
 |---|---|
-| user | `/auth/register`, `/users` (administrator) |
+| user | `/auth/register`, `/users` and `/invite-codes` (administrator) |
 | content | `/lessons/{id}/versions`, `/search` |
 | notification | `/notifications`, and `/ws` for live delivery |
 | ai | `/ai/generations`, `/ai/blocks`, `/ai/rewrite`, `/ai/usage` |

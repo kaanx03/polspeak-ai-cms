@@ -14,7 +14,8 @@ See [ADR 0012](../adr/0012-jwt-in-a-secure-cookie.md).
 - **Sign out** ends the session on this device. **Sign out on all devices** and a password change end every earlier session.
 - Requests that change data also need a CSRF token (`XSRF-TOKEN` cookie and `X-XSRF-TOKEN` header).
 - Passwords are stored as salted hashes.
-- Background workers use their own service account.
+- Services and background workers use their own service account. It exchanges a secret for a token with the role `SERVICE`, valid for 10 minutes. Only this role can call internal addresses.
+- Ended sessions are listed in Redis until their tokens expire. If Redis is down, tokens are still checked, but a session that was ended early works until its token expires.
 
 ## Who may do what
 

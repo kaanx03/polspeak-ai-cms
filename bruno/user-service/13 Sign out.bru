@@ -1,0 +1,19 @@
+meta {
+  name: Sign out
+  type: http
+  seq: 13
+}
+
+post {
+  url: {{gateway}}/api/v1/auth/logout
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{teacher_token}}
+}
+
+assert {
+  res.status: eq 204
+}
