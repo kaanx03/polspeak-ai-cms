@@ -2,7 +2,7 @@
  * PolSpeak API client.
  *
  * Every function talks to the API gateway under `/api/v1`. The types in these modules are
- * the contract the backend services must implement (see `docs/ROADMAP.md`).
+ * the contract the backend services must implement (see `docs/roadmap.md`).
  */
 
 export * from "./http";
