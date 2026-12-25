@@ -23,6 +23,13 @@ What PolSpeak is, what both courses ask for, and what the system must do to meet
 | Student | See assigned lessons and homework, practise, hand in work, get a grade |
 | Administrator | Manage accounts |
 
+**Features**
+
+- **Lesson CMS:** editor with 19 module types, versions, publishing workflow, curriculum, media library and search.
+- **AI generation:** draft lessons and exercises, level check, duplicate detection and a usage budget.
+- **Classroom:** students, groups, schedule, lesson assignment, homework and grading.
+- **Communication:** notifications and teacher–student messages.
+
 **Risks**
 
 | Risk | Response |
@@ -31,6 +38,11 @@ What PolSpeak is, what both courses ask for, and what the system must do to meet
 | AI output is wrong or at the wrong level | Automatic checks, then teacher review |
 | AI cost or outage | Usage budget, and a mock generator for tests and demos |
 | Personal data of students, who may be minors | Invented data only; no student data is sent to the AI provider |
+
+**Open questions**
+
+- Which levelled-text data sets have a suitable licence for level estimation? (Step 4)
+- How closely does the automatic level estimate match a teacher's judgement? (Step 25)
 
 **Out of scope:** payments, video calls, native mobile apps, interface or target languages other than English, and publishing AI output without a teacher's review.
 
@@ -80,11 +92,11 @@ Source: [courses/microservices-lab.pdf](courses/microservices-lab.pdf). The assi
 
 **Deliverables** (page 5): a detailed report on architecture, flow and design choices; the source code of each service with its configuration; Postman collections or scripts for each service; a presentation that demonstrates the platform.
 
-**Sample evaluation criteria** (page 6): functionality and completeness; code quality; inter-service communication and error handling; scalability and resilience considerations; quality of the report.
+**Sample evaluation criteria** (page 6): functionality and completeness; code quality; inter-service communication and error handling; scalability and resilience considerations; quality of the report. Collaboration is encouraged, but the final code should be individual work.
 
 ### 2.2 IT Project
 
-Source: [courses/it-project-weekly-plan.txt](courses/it-project-weekly-plan.txt). Workshops are a sequence, not due dates.
+Sources: [courses/it-project-weekly-plan.txt](courses/it-project-weekly-plan.txt) for the workshops, and the course guide for the topic and grading. Workshops are a sequence, not due dates.
 
 | Week | Milestone | Expected evidence |
 |---|---|---|
@@ -225,7 +237,7 @@ These describe the system rather than what its users do.
 | CR-09 | Requests can be traced across services; metrics and logs are collected. | Could | Lab 10, 14 | 23 |
 | CR-10 | The core algorithms are written by the team, with a complexity analysis, tests and measurements against a simpler alternative. | Must | W3, W12, IT | 4, 25 |
 | CR-11 | At least one service runs in two or more copies, requests are spread across them, and stopping one copy does not stop the system. | Should | Lab 12, 16, Lab E | 21, 24 |
-| CR-12 | The AI provider sits behind one common interface and is chosen by configuration, so it can be replaced without changing the rest of the system. | Must | IT | 11 |
+| CR-12 | The AI provider sits behind one common interface and is chosen by configuration, so it can be replaced without changing the rest of the system. | Must | Own target | 11 |
 | CR-13 | Requests are rate limited. A client over the limit gets "429 Too Many Requests" and is told when to retry. | Should | Lab 17 | 21 |
 | CR-14 | One endpoint is offered in two API versions. | Could | Lab 15 | 24 |
 

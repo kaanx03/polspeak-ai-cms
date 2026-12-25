@@ -569,7 +569,7 @@ Each step names the lab concepts (**Lab**) and IT Project criteria or workshops 
 
 **Step 4: Algorithm design note** · IT: algorithms, W3, M2
 
-- Write `docs/algorithms.md` for A1–A8 ([algorithms.md](algorithms.md)).
+- Complete [algorithms.md](algorithms.md) for A1–A8.
 - Choose and cite the A3 data sets and their licences, and define the train/test split.
 - *Done when:* every algorithm has a complexity analysis and an example test case.
 
