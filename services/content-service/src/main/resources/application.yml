@@ -31,6 +31,16 @@ management:
   # Redis is optional: without it, everything is read from the database.
   health.redis.enabled: false
 
+eureka:
+  client:
+    service-url.defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
+    registry-fetch-interval-seconds: 5
+  instance:
+    hostname: ${HOSTNAME:localhost}
+    instance-id: ${spring.application.name}:${eureka.instance.hostname}:${server.port}
+    lease-renewal-interval-in-seconds: 5
+    lease-expiration-duration-in-seconds: 15
+
 polspeak:
   security.jwks-uri: ${JWKS_URI:http://localhost:8081/.well-known/jwks.json}
   events:

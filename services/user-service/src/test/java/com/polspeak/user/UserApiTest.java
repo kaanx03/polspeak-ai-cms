@@ -114,6 +114,22 @@ public class UserApiTest {
         .containsExactly("display_name", "email", "password");
   }
 
+  @Test
+  void invalidParametersAreNamedToo() {
+    MvcTestResult result = send(HttpMethod.GET, "/api/v1/users?size=1000", admin, null);
+
+    assertThat(result).hasStatus(400);
+    assertThat(body(result).get("errors").findValuesAsString("field")).containsExactly("size");
+  }
+
+  @Test
+  void everyAnswerNamesTheCopyThatGaveIt() {
+    assertThat(send(HttpMethod.GET, "/api/v1/users", null, null))
+        .hasStatus(401)
+        .headers()
+        .hasValue("X-Instance-Id", "user-service:localhost:8081");
+  }
+
   // Sign-in and sessions
 
   @Test

@@ -30,6 +30,8 @@ public class CommonWebAutoConfiguration {
   @ConditionalOnProperty("eureka.instance.instance-id")
   FilterRegistrationBean<InstanceIdFilter> instanceIdFilter(
       @Value("${eureka.instance.instance-id}") String instanceId) {
-    return new FilterRegistrationBean<>(new InstanceIdFilter(instanceId));
+    var registration = new FilterRegistrationBean<>(new InstanceIdFilter(instanceId));
+    registration.setOrder(Ordered.HIGHEST_PRECEDENCE + 1); // also on refused requests
+    return registration;
   }
 }

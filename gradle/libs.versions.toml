@@ -10,6 +10,9 @@ archunit = "1.5.1"
 jqwik = "1.10.2"
 openapi-generator = "7.28.0"
 jackson-nullable = "0.2.13"
+shedlock = "7.13.0"
+resilience4j = "2.4.0"
+wiremock = "3.13.3"
 # Own libraries
 common-web = "0.1.0"
 common-events = "0.1.0"
@@ -21,6 +24,11 @@ errorprone-core = { module = "com.google.errorprone:error_prone_core", version.r
 archunit = { module = "com.tngtech.archunit:archunit-junit5", version.ref = "archunit" }
 jqwik = { module = "net.jqwik:jqwik", version.ref = "jqwik" }
 jackson-nullable = { module = "org.openapitools:jackson-databind-nullable", version.ref = "jackson-nullable" }
+shedlock-spring = { module = "net.javacrumbs.shedlock:shedlock-spring", version.ref = "shedlock" }
+shedlock-jdbc = { module = "net.javacrumbs.shedlock:shedlock-provider-jdbc-template", version.ref = "shedlock" }
+resilience4j-circuitbreaker = { module = "io.github.resilience4j:resilience4j-circuitbreaker", version.ref = "resilience4j" }
+resilience4j-timelimiter = { module = "io.github.resilience4j:resilience4j-timelimiter", version.ref = "resilience4j" }
+wiremock = { module = "org.wiremock:wiremock-standalone", version.ref = "wiremock" }
 common-web = { module = "com.polspeak:common-web", version.ref = "common-web" }
 common-events = { module = "com.polspeak:common-events", version.ref = "common-events" }
 # Gradle plugins used by build-logic

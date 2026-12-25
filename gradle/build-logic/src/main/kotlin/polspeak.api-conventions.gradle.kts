@@ -56,7 +56,11 @@ dependencies {
     api(catalog.findLibrary("jackson-nullable").get())
     implementation(catalog.findLibrary("jackson-nullable").get())
     implementation(openapi.output)
+    implementation("org.springframework.cloud:spring-cloud-starter-netflix-eureka-client")
 }
+
+// Tests run without the discovery server.
+tasks.withType<Test>().configureEach { systemProperty("eureka.client.enabled", "false") }
 
 tasks.named<JavaCompile>(openapi.compileJavaTaskName) {
     options.compilerArgs = listOf("-parameters", "-nowarn", "-Xlint:none")

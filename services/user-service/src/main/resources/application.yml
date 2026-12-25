@@ -27,6 +27,16 @@ management:
   # Redis is optional: without it, limits are kept per copy.
   health.redis.enabled: false
 
+eureka:
+  client:
+    service-url.defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
+    registry-fetch-interval-seconds: 5
+  instance:
+    hostname: ${HOSTNAME:localhost}
+    instance-id: ${spring.application.name}:${eureka.instance.hostname}:${server.port}
+    lease-renewal-interval-in-seconds: 5
+    lease-expiration-duration-in-seconds: 15
+
 polspeak:
   security.public-paths: /api/v1/auth/register, /api/v1/auth/login, /.well-known/jwks.json, /internal/service-tokens
   token:
@@ -52,6 +62,8 @@ polspeak:
 
 ---
 # For the lab: in-memory H2 database, no other program needed.
+eureka.client.enabled: false
+
 spring:
   config.activate.on-profile: lab
   datasource:
