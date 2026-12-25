@@ -1,0 +1,30 @@
+meta {
+  name: Refuse a broken suggestion
+  type: http
+  seq: 12
+}
+
+post {
+  url: {{gateway}}/api/v1/ai/blocks
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{teacher_token}}
+}
+
+body:json {
+  {
+    "action": "FROM_TEXT",
+    "level": "B1",
+    "module_type": "quiz",
+    "source_text": "[fake:always-broken]"
+  }
+}
+
+tests {
+  test("answers 422", function () {
+    expect(res.getStatus()).to.equal(422);
+  });
+}

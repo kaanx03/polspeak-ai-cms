@@ -1,0 +1,40 @@
+{
+  "title": "Learning a new skill",
+  "passage": [
+    "Maria decided to learn how to cook because she was tired of eating the same food.",
+    "At first she found it difficult to follow the instructions in her new cookery book.",
+    "Her neighbour, who had worked in a restaurant for years, offered to help her on Saturdays.",
+    "They started with simple dishes and later tried to prepare a complete meal for six people.",
+    "Although she made several mistakes, Maria never thought about giving up her new hobby.",
+    "Now she enjoys inviting her friends to dinner and asking them what they think."
+  ],
+  "gaps": [
+    {"text": "Maria decided to learn how to cook because she was {} of eating the same food.", "answer": "tired", "wrong": ["interested", "afraid"]},
+    {"text": "At first she found it difficult to {} the instructions in her new cookery book.", "answer": "follow", "wrong": ["catch", "carry"]},
+    {"text": "Her neighbour, who had worked in a restaurant for years, {} to help her on Saturdays.", "answer": "offered", "wrong": ["suggested", "enjoyed"]},
+    {"text": "They started with simple dishes and later tried to {} a complete meal for six people.", "answer": "prepare", "wrong": ["repair", "compare"]},
+    {"text": "Although she made several mistakes, Maria never thought about {} up her new hobby.", "answer": "giving", "wrong": ["getting", "going"]},
+    {"text": "Now she enjoys {} her friends to dinner and asking them what they think about it.", "answer": "inviting", "wrong": ["invite", "invited"]},
+    {"text": "If you want to become a good cook, you need to practise {} you have some free time.", "answer": "whenever", "wrong": ["however", "whatever"]}
+  ],
+  "questions": [
+    {"question": "Why did Maria decide that she wanted to learn how to cook?", "answer": "She decided to learn because she was tired of eating the same food.", "wrong": ["She decided to learn because she wanted to work in a restaurant.", "She decided to learn because her friends asked her to do it."]},
+    {"question": "Who offered to help Maria with her cooking at the weekend?", "answer": "Her neighbour, who had worked in a restaurant, offered to help her.", "wrong": ["Her mother, who had written a cookery book, offered to help her.", "Her teacher, who had studied in another country, offered to help her."]},
+    {"question": "What does Maria enjoy doing now that she is able to cook well?", "answer": "She enjoys inviting her friends to dinner and asking for their opinion.", "wrong": ["She enjoys eating in expensive restaurants with her friends every weekend.", "She enjoys selling the dishes that she prepares to people in her street."]}
+  ],
+  "facts": [
+    {"statement": "Maria found it difficult to follow the instructions in the book at first.", "is_true": true},
+    {"statement": "Her neighbour had never worked in a restaurant before they started cooking together.", "is_true": false},
+    {"statement": "They began with simple dishes before they tried to prepare a complete meal.", "is_true": true},
+    {"statement": "Maria stopped cooking after she had made several mistakes in the kitchen.", "is_true": false},
+    {"statement": "Today Maria likes to invite her friends and hear what they think.", "is_true": true}
+  ],
+  "words": [
+    {"word": "neighbour", "definition": "A person who lives in the house or flat next to yours."},
+    {"word": "instructions", "definition": "Information that tells you how you should do or use something."},
+    {"word": "meal", "definition": "The food that you eat at one time, for example in the evening."},
+    {"word": "mistake", "definition": "Something that you do or say which is not correct or right."},
+    {"word": "hobby", "definition": "An activity that you enjoy doing when you are not at work."},
+    {"word": "recipe", "definition": "A list of the food and the steps you need to make a dish."}
+  ]
+}

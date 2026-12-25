@@ -1,0 +1,24 @@
+meta {
+  name: Show the budget
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{gateway}}/api/v1/ai/usage
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{teacher_token}}
+}
+
+tests {
+  test("answers 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+  test("names the capacity", function () {
+    expect(res.getBody().capacity).to.be.above(0);
+  });
+}

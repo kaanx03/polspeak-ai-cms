@@ -1,0 +1,39 @@
+{
+  "title": "Attention in a digital age",
+  "passage": [
+    "Researchers have become increasingly concerned that the constant stream of notifications on our devices is gradually undermining our capacity to concentrate on demanding tasks.",
+    "Although many people assume that they can switch effortlessly between activities, the evidence suggests that every interruption imposes a considerable cost on their subsequent performance.",
+    "What makes the problem particularly difficult to address is that the applications concerned are deliberately designed to reward frequent checking with unpredictable bursts of information.",
+    "Some employers have responded by introducing periods of uninterrupted work, during which staff are actively encouraged to ignore messages that do not require an immediate response.",
+    "Critics nevertheless maintain that such initiatives are unlikely to succeed unless individuals are prepared to reconsider the habits they have acquired outside the workplace."
+  ],
+  "gaps": [
+    {"text": "Researchers have become increasingly concerned that constant notifications are gradually {} our capacity to concentrate on intellectually demanding tasks.", "answer": "undermining", "wrong": ["underlining", "undertaking"]},
+    {"text": "Although many people assume that they can switch effortlessly between activities, the evidence suggests that every interruption {} a considerable cost.", "answer": "imposes", "wrong": ["implies", "improves"]},
+    {"text": "The applications concerned are deliberately designed to reward frequent checking with {} bursts of information that users find extremely difficult to resist.", "answer": "unpredictable", "wrong": ["unnecessary", "unacceptable"]},
+    {"text": "Some employers have responded by introducing periods of uninterrupted work, during which staff are actively {} to ignore any messages that are not urgent.", "answer": "encouraged", "wrong": ["prevented", "accused"]},
+    {"text": "Critics nevertheless maintain that such initiatives are unlikely to succeed unless individuals are prepared to {} the habits they have acquired elsewhere.", "answer": "reconsider", "wrong": ["recommend", "reproduce"]},
+    {"text": "Developing the ability to focus for a prolonged period requires considerable {}, particularly in an environment that offers countless opportunities for distraction.", "answer": "discipline", "wrong": ["disposal", "disclosure"]},
+    {"text": "A number of studies indicate that the mere presence of a telephone on the desk can {} the quality of the work that people produce.", "answer": "diminish", "wrong": ["dismiss", "distinguish"]}
+  ],
+  "questions": [
+    {"question": "What particular concern have researchers expressed about the constant stream of notifications that people receive on their personal electronic devices?", "answer": "They fear that it is gradually undermining our capacity to concentrate on tasks that demand a considerable amount of intellectual effort.", "wrong": ["They fear that it is substantially increasing the amount of money that employers have to invest in new technological equipment.", "They fear that it is preventing colleagues from exchanging the information which is essential for the successful completion of their projects."]},
+    {"question": "According to the passage, why is the problem of frequent interruption particularly difficult for individuals and organisations to address effectively?", "answer": "The applications involved are deliberately designed to reward frequent checking with bursts of information that nobody can accurately predict.", "wrong": ["The employers involved are generally unwilling to acknowledge that interruptions have any measurable influence on the performance of their staff.", "The researchers involved have so far failed to produce any reliable evidence that could justify a significant change in workplace practice."]},
+    {"question": "Which condition do critics believe must be satisfied before the initiatives introduced by some employers can be expected to achieve their intended purpose?", "answer": "Individuals must be prepared to reconsider the habits that they have gradually acquired during the time they spend outside the workplace.", "wrong": ["Governments must be prepared to introduce legislation that strictly limits the number of messages which companies are permitted to send.", "Managers must be prepared to abandon electronic communication entirely and to organise face-to-face meetings for every important decision."]}
+  ],
+  "facts": [
+    {"statement": "The evidence indicates that interruptions have a considerable negative effect on the performance of people who believe they can switch easily between activities.", "is_true": true},
+    {"statement": "According to the passage, the applications in question were accidentally designed in a way that discourages users from checking them on a frequent basis.", "is_true": false},
+    {"statement": "Certain employers have established periods in which members of staff are encouraged to disregard any messages that do not require an immediate response.", "is_true": true},
+    {"statement": "Critics are entirely convinced that initiatives introduced in the workplace will succeed regardless of the habits that individuals have acquired elsewhere.", "is_true": false},
+    {"statement": "Researchers are increasingly worried about the influence that a continuous flow of notifications may have on our ability to concentrate.", "is_true": true}
+  ],
+  "words": [
+    {"word": "undermine", "definition": "To gradually make something weaker or less effective, often in a way that is not immediately obvious to the people affected."},
+    {"word": "interruption", "definition": "An event or remark that temporarily prevents an activity from continuing and forces the person involved to direct their attention elsewhere."},
+    {"word": "initiative", "definition": "A new plan or course of action that is intended to solve a particular problem or to improve an unsatisfactory situation."},
+    {"word": "deliberately", "definition": "In a way that is intentional and carefully considered, rather than happening by accident or as a result of simple carelessness."},
+    {"word": "prolonged", "definition": "Continuing for a considerably longer period of time than people would normally expect or consider to be entirely comfortable."},
+    {"word": "resist", "definition": "To succeed in refusing something attractive, or to oppose a change or a proposal that you do not wish to accept."}
+  ]
+}

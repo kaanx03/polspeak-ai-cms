@@ -1,0 +1,38 @@
+{
+  "title": "A day at home",
+  "passage": [
+    "Anna lives in a small house.", "She has a dog and two cats.", "Every morning she drinks tea.",
+    "Then she reads a good book.", "Her brother works in a shop.", "He sells bread and milk.",
+    "In the evening they eat dinner.", "Their mother makes very good soup.", "After dinner they watch a film.",
+    "Then they go to bed."
+  ],
+  "gaps": [
+    {"text": "Anna {} in a small house.", "answer": "lives", "wrong": ["live", "living"]},
+    {"text": "She {} a dog and two cats.", "answer": "has", "wrong": ["have", "having"]},
+    {"text": "Every morning she {} a cup of tea.", "answer": "drinks", "wrong": ["drink", "drinking"]},
+    {"text": "Her brother {} in a small shop.", "answer": "works", "wrong": ["work", "working"]},
+    {"text": "In the evening they {} their dinner.", "answer": "eat", "wrong": ["eats", "eating"]},
+    {"text": "After dinner they {} a new film.", "answer": "watch", "wrong": ["watches", "watching"]},
+    {"text": "Their mother {} very good soup.", "answer": "makes", "wrong": ["make", "making"]}
+  ],
+  "questions": [
+    {"question": "Where does Anna live?", "answer": "She lives in a small house.", "wrong": ["She lives in a big school.", "She lives in a shop."]},
+    {"question": "What does Anna drink every morning?", "answer": "She drinks a cup of tea.", "wrong": ["She drinks a glass of milk.", "She drinks a cup of coffee."]},
+    {"question": "Where does her brother work?", "answer": "He works in a shop.", "wrong": ["He works in a school.", "He works on a farm."]}
+  ],
+  "facts": [
+    {"statement": "Anna has a dog and two cats.", "is_true": true},
+    {"statement": "Anna lives in a very big house.", "is_true": false},
+    {"statement": "Her brother works in a shop.", "is_true": true},
+    {"statement": "Their father makes very good soup.", "is_true": false},
+    {"statement": "They watch a film after dinner.", "is_true": true}
+  ],
+  "words": [
+    {"word": "house", "definition": "A place where a family can live."},
+    {"word": "dog", "definition": "An animal that likes to play."},
+    {"word": "book", "definition": "You can read it at home."},
+    {"word": "shop", "definition": "A place where you buy things."},
+    {"word": "dinner", "definition": "The food you eat at night."},
+    {"word": "brother", "definition": "A boy with the same mother."}
+  ]
+}

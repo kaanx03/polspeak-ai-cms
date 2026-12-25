@@ -1,0 +1,497 @@
+openapi: 3.0.3
+info:
+  title: ai-service
+  description: Lesson generation, editor actions, level estimate and usage budget.
+  version: 1.0.0
+servers:
+  - url: http://localhost:8085
+security:
+  - bearer: []
+tags:
+  - name: Generations
+  - name: Editor
+  - name: Usage
+
+paths:
+  /api/v1/ai/generations:
+    get:
+      tags: [Generations]
+      operationId: listGenerations
+      summary: List the own generation requests
+      parameters:
+        - { name: status, in: query, schema: { $ref: '#/components/schemas/GenerationStatus' } }
+        - { name: page, in: query, schema: { type: integer, minimum: 0, maximum: 100000, default: 0 } }
+        - { name: size, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 20 } }
+      responses:
+        '200':
+          description: One page of requests, newest first
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/GenerationPage' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '429': { $ref: '#/components/responses/Limited' }
+    post:
+      tags: [Generations]
+      operationId: createGeneration
+      summary: Request a draft lesson
+      description: The expected cost is reserved first. A spent budget or too many requests give 429.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/GenerationRequest' }
+      responses:
+        '202': { $ref: '#/components/responses/Accepted' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+        '429': { $ref: '#/components/responses/Limited' }
+        '503': { $ref: '#/components/responses/Problem' }
+  /api/v1/ai/generations/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      tags: [Generations]
+      operationId: getGeneration
+      summary: Read a request and its progress
+      responses:
+        '200':
+          description: The request
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Generation' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '429': { $ref: '#/components/responses/Limited' }
+  /api/v1/ai/generations/{id}/retry:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      tags: [Generations]
+      operationId: retryGeneration
+      summary: Start a failed request again
+      description: Creates a new request with the same settings. A request that has not failed gets 409.
+      responses:
+        '202': { $ref: '#/components/responses/Accepted' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+        '429': { $ref: '#/components/responses/Limited' }
+        '503': { $ref: '#/components/responses/Problem' }
+  /api/v1/ai/blocks:
+    post:
+      tags: [Editor]
+      operationId: createBlock
+      summary: Write one exercise from a text, or generate one again
+      description: The result is not saved. An output that fails its checks gets 422.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/BlockRequest' }
+      responses:
+        '200': { $ref: '#/components/responses/Block' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+        '429': { $ref: '#/components/responses/Limited' }
+        '503': { $ref: '#/components/responses/Problem' }
+  /api/v1/ai/rewrite:
+    post:
+      tags: [Editor]
+      operationId: rewriteModule
+      summary: Make a module easier or harder, or simplify it to a level
+      description: The result is not saved. An output that fails its checks gets 422.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RewriteRequest' }
+      responses:
+        '200': { $ref: '#/components/responses/Block' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+        '429': { $ref: '#/components/responses/Limited' }
+        '503': { $ref: '#/components/responses/Problem' }
+  /api/v1/ai/level-estimate:
+    post:
+      tags: [Editor]
+      operationId: estimateLevel
+      summary: Estimate the CEFR level of a text or of modules
+      description: Send either text or modules.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LevelEstimateRequest' }
+      responses:
+        '200':
+          description: The estimate
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LevelEstimate' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+        '429': { $ref: '#/components/responses/Limited' }
+  /api/v1/ai/usage:
+    get:
+      tags: [Usage]
+      operationId: getUsage
+      summary: The own daily budget
+      responses:
+        '200':
+          description: The budget
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Usage' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '429': { $ref: '#/components/responses/Limited' }
+        '503': { $ref: '#/components/responses/Problem' }
+
+components:
+  securitySchemes:
+    bearer: { type: http, scheme: bearer, bearerFormat: JWT }
+  responses:
+    Accepted:
+      description: Accepted, the work runs in the background
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Generation' }
+    Block:
+      description: The suggested module
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/BlockResult' }
+    Limited:
+      description: Problem details (RFC 9457). The budget is spent or a request limit is reached.
+      headers:
+        Retry-After:
+          description: Seconds until the next request can succeed.
+          schema: { type: integer, minimum: 1, maximum: 86400 }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    Problem:
+      description: Problem details (RFC 9457)
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+  schemas:
+    CefrLevel: { type: string, enum: [A1, A2, B1, B2, C1, C2] }
+    LessonLength: { type: string, enum: [SHORT, NORMAL, LONG] }
+    TextModuleType:
+      type: string
+      enum: [section, text, fill_in_blank, inline_choice, quiz, true_false, matching, vocabulary]
+    GenerationStatus: { type: string, enum: [REQUESTED, RUNNING, DEFERRED, COMPLETED, FAILED] }
+    GenerationStep:
+      type: string
+      enum: [WAITING, COLLECTING_CONTEXT, GENERATING, CHECKING_STRUCTURE, CHECKING_SAFETY, CHECKING_LEVEL, CHECKING_SIMILARITY, SAVING, FINISHED]
+    GenerationRequest:
+      type: object
+      required: [level, topic_id, length, module_types]
+      properties:
+        level: { $ref: '#/components/schemas/CefrLevel' }
+        topic_id: { type: string, format: uuid }
+        length: { $ref: '#/components/schemas/LessonLength' }
+        module_types:
+          type: array
+          minItems: 1
+          maxItems: 8
+          description: Each type at most once.
+          items: { $ref: '#/components/schemas/TextModuleType' }
+        note: { type: string, maxLength: 500 }
+    Generation:
+      type: object
+      required: [id, level, topic_id, length, module_types, status, step, attempts, created_at, updated_at]
+      properties:
+        id: { type: string, format: uuid }
+        level: { $ref: '#/components/schemas/CefrLevel' }
+        topic_id: { type: string, format: uuid }
+        topic_title: { type: string, maxLength: 200, nullable: true }
+        length: { $ref: '#/components/schemas/LessonLength' }
+        module_types:
+          type: array
+          maxItems: 8
+          items: { $ref: '#/components/schemas/TextModuleType' }
+        note: { type: string, maxLength: 500, nullable: true }
+        status: { $ref: '#/components/schemas/GenerationStatus' }
+        step: { $ref: '#/components/schemas/GenerationStep' }
+        failure_reason: { type: string, maxLength: 1000, nullable: true }
+        lesson_id:
+          type: string
+          format: uuid
+          nullable: true
+          description: Set once the draft is saved, which can be shortly after COMPLETED.
+        attempts: { type: integer, minimum: 0, maximum: 3 }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+    GenerationPage:
+      type: object
+      required: [items, page, size, total]
+      properties:
+        items:
+          type: array
+          maxItems: 100
+          items: { $ref: '#/components/schemas/Generation' }
+        page: { type: integer, minimum: 0, maximum: 100000 }
+        size: { type: integer, minimum: 1, maximum: 100 }
+        total: { type: integer, format: int64, minimum: 0 }
+    BlockAction: { type: string, enum: [FROM_TEXT, REGENERATE] }
+    BlockRequest:
+      type: object
+      required: [action, level, module_type]
+      properties:
+        action: { $ref: '#/components/schemas/BlockAction' }
+        level: { $ref: '#/components/schemas/CefrLevel' }
+        module_type: { $ref: '#/components/schemas/TextModuleType' }
+        source_text: { type: string, maxLength: 20000, description: Required for FROM_TEXT. }
+        module: { $ref: '#/components/schemas/Module' }
+    RewriteAction: { type: string, enum: [EASIER, HARDER, SIMPLIFY] }
+    RewriteRequest:
+      type: object
+      required: [action, level, module]
+      properties:
+        action: { $ref: '#/components/schemas/RewriteAction' }
+        level: { $ref: '#/components/schemas/CefrLevel' }
+        module: { $ref: '#/components/schemas/Module' }
+    BlockResult:
+      type: object
+      required: [module]
+      properties:
+        module: { $ref: '#/components/schemas/Module' }
+        estimated_level: { $ref: '#/components/schemas/CefrLevel' }
+    LevelEstimateRequest:
+      type: object
+      properties:
+        text: { type: string, maxLength: 20000 }
+        modules:
+          type: array
+          maxItems: 100
+          items: { $ref: '#/components/schemas/Module' }
+    LevelEstimate:
+      type: object
+      required: [level, score]
+      properties:
+        level: { $ref: '#/components/schemas/CefrLevel' }
+        score: { type: number, format: double, description: "1 stands for A1 and 6 for C2. Very easy or hard text lies outside." }
+    Usage:
+      type: object
+      required: [capacity, remaining, percent, renews_at]
+      properties:
+        capacity: { type: integer, format: int64, minimum: 0, description: Size of the daily budget in cost units. }
+        remaining: { type: integer, format: int64, minimum: 0 }
+        percent: { type: integer, minimum: 0, maximum: 100, description: Share of the budget that is left. }
+        renews_at: { type: string, format: date-time, description: When the budget is full again. }
+
+    Module:
+      description: One text module. The field type selects the schema.
+      oneOf:
+        - $ref: '#/components/schemas/SectionModule'
+        - $ref: '#/components/schemas/TextModule'
+        - $ref: '#/components/schemas/FillInBlankModule'
+        - $ref: '#/components/schemas/InlineChoiceModule'
+        - $ref: '#/components/schemas/QuizModule'
+        - $ref: '#/components/schemas/TrueFalseModule'
+        - $ref: '#/components/schemas/MatchingModule'
+        - $ref: '#/components/schemas/VocabularyModule'
+      discriminator:
+        propertyName: type
+        mapping:
+          section: '#/components/schemas/SectionModule'
+          text: '#/components/schemas/TextModule'
+          fill_in_blank: '#/components/schemas/FillInBlankModule'
+          inline_choice: '#/components/schemas/InlineChoiceModule'
+          quiz: '#/components/schemas/QuizModule'
+          true_false: '#/components/schemas/TrueFalseModule'
+          matching: '#/components/schemas/MatchingModule'
+          vocabulary: '#/components/schemas/VocabularyModule'
+    SectionModule:
+      type: object
+      required: [id, type]
+      properties:
+        id: { type: string, minLength: 1, maxLength: 64 }
+        type: { type: string, maxLength: 20, description: section }
+        title: { type: string, maxLength: 200 }
+    TextModule:
+      type: object
+      required: [id, type]
+      properties:
+        id: { type: string, minLength: 1, maxLength: 64 }
+        type: { type: string, maxLength: 20, description: text }
+        text: { type: string, maxLength: 20000, description: "Simple markup, never HTML." }
+        background_color: { type: string, maxLength: 7, pattern: '^#[0-9a-fA-F]{6}$' }
+    FillInBlankModule:
+      type: object
+      required: [id, type, blanks]
+      properties:
+        id: { type: string, minLength: 1, maxLength: 64 }
+        type: { type: string, maxLength: 20, description: fill_in_blank }
+        text:
+          type: string
+          maxLength: 5000
+          description: 'Holds numbered placeholders such as {{1}}. Placeholder {{n}} stands for item n of blanks.'
+        blanks:
+          type: array
+          maxItems: 50
+          items: { $ref: '#/components/schemas/TextBlank' }
+    TextBlank:
+      type: object
+      required: [id]
+      properties:
+        id: { type: string, minLength: 1, maxLength: 64 }
+        answer: { type: string, maxLength: 200 }
+        alternatives:
+          type: array
+          maxItems: 10
+          description: Other answers that also count as correct.
+          items: { type: string, maxLength: 200 }
+    InlineChoiceModule:
+      type: object
+      required: [id, type, sentences]
+      properties:
+        id: { type: string, minLength: 1, maxLength: 64 }
+        type: { type: string, maxLength: 20, description: inline_choice }
+        title: { type: string, maxLength: 200 }
+        sentences:
+          type: array
+          maxItems: 50
+          items: { $ref: '#/components/schemas/InlineChoiceSentence' }
+    InlineChoiceSentence:
+      type: object
+      required: [id, blanks]
+      properties:
+        id: { type: string, minLength: 1, maxLength: 64 }
+        text:
+          type: string
+          maxLength: 1000
+          description: 'Holds numbered placeholders such as {{1}}. Placeholder {{n}} stands for item n of blanks.'
+        blanks:
+          type: array
+          maxItems: 20
+          items: { $ref: '#/components/schemas/ChoiceBlank' }
+    ChoiceBlank:
+      type: object
+      required: [id, options]
+      properties:
+        id: { type: string, minLength: 1, maxLength: 64 }
+        options:
+          type: array
+          maxItems: 10
+          description: All choices, including the correct one.
+          items: { type: string, maxLength: 200 }
+        correct_option: { type: string, maxLength: 200, description: Equals one of the options. }
+    QuizModule:
+      type: object
+      required: [id, type, options]
+      properties:
+        id: { type: string, minLength: 1, maxLength: 64 }
+        type: { type: string, maxLength: 20, description: quiz }
+        question: { type: string, maxLength: 2000 }
+        options:
+          type: array
+          maxItems: 10
+          items: { $ref: '#/components/schemas/QuizOption' }
+        image_url: { type: string, maxLength: 2000 }
+        image_name: { type: string, maxLength: 255 }
+        audio_url: { type: string, maxLength: 2000 }
+        audio_name: { type: string, maxLength: 255 }
+    QuizOption:
+      type: object
+      required: [id]
+      properties:
+        id: { type: string, minLength: 1, maxLength: 64 }
+        text: { type: string, maxLength: 500 }
+        correct: { type: boolean }
+    TrueFalseModule:
+      type: object
+      required: [id, type, statements]
+      properties:
+        id: { type: string, minLength: 1, maxLength: 64 }
+        type: { type: string, maxLength: 20, description: true_false }
+        title: { type: string, maxLength: 200 }
+        statements:
+          type: array
+          maxItems: 50
+          items: { $ref: '#/components/schemas/TrueFalseStatement' }
+    TrueFalseStatement:
+      type: object
+      required: [id]
+      properties:
+        id: { type: string, minLength: 1, maxLength: 64 }
+        statement: { type: string, maxLength: 1000 }
+        is_true: { type: boolean }
+    MatchingType: { type: string, enum: [WORD_DEFINITION, WORD_IMAGE] }
+    MatchingModule:
+      type: object
+      required: [id, type, pairs]
+      properties:
+        id: { type: string, minLength: 1, maxLength: 64 }
+        type: { type: string, maxLength: 20, description: matching }
+        matching_type: { $ref: '#/components/schemas/MatchingType' }
+        pairs:
+          type: array
+          maxItems: 50
+          items: { $ref: '#/components/schemas/MatchingPair' }
+    MatchingPair:
+      type: object
+      required: [id]
+      properties:
+        id: { type: string, minLength: 1, maxLength: 64 }
+        left: { type: string, maxLength: 500 }
+        right: { type: string, maxLength: 500, description: Used by WORD_DEFINITION. }
+        right_image_url: { type: string, maxLength: 2000, description: Used by WORD_IMAGE. }
+    VocabularyModule:
+      type: object
+      required: [id, type, items]
+      properties:
+        id: { type: string, minLength: 1, maxLength: 64 }
+        type: { type: string, maxLength: 20, description: vocabulary }
+        title: { type: string, maxLength: 200 }
+        items:
+          type: array
+          maxItems: 100
+          items: { $ref: '#/components/schemas/VocabularyItem' }
+    VocabularyItem:
+      type: object
+      required: [id]
+      properties:
+        id: { type: string, minLength: 1, maxLength: 64 }
+        word: { type: string, maxLength: 200 }
+        definition: { type: string, maxLength: 1000 }
+        image_url: { type: string, maxLength: 2000 }
+        image_name: { type: string, maxLength: 255 }
+        audio_url: { type: string, maxLength: 2000 }
+        audio_name: { type: string, maxLength: 255 }
+
+    Problem:
+      type: object
+      properties:
+        type: { type: string, maxLength: 2000 }
+        title: { type: string, maxLength: 200 }
+        status: { type: integer, minimum: 100, maximum: 599 }
+        detail: { type: string, maxLength: 2000 }
+        instance: { type: string, maxLength: 2000 }
+        errors:
+          type: array
+          maxItems: 100
+          items: { $ref: '#/components/schemas/FieldError' }
+    FieldError:
+      type: object
+      required: [field, message]
+      properties:
+        field: { type: string, maxLength: 200 }
+        message: { type: string, maxLength: 500 }

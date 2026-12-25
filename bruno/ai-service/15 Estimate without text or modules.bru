@@ -1,0 +1,25 @@
+meta {
+  name: Estimate without text or modules
+  type: http
+  seq: 15
+}
+
+post {
+  url: {{gateway}}/api/v1/ai/level-estimate
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{teacher_token}}
+}
+
+body:json {
+  {}
+}
+
+tests {
+  test("answers 422", function () {
+    expect(res.getStatus()).to.equal(422);
+  });
+}

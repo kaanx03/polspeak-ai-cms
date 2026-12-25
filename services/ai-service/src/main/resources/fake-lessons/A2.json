@@ -1,0 +1,41 @@
+{
+  "title": "A weekend trip",
+  "passage": [
+    "Last weekend Tom visited a small town near the sea.",
+    "He went there by train with his best friend.",
+    "The weather was warm, so they walked on the beach.",
+    "In the afternoon they found a cheap little restaurant.",
+    "Tom ordered fish and his friend wanted some chicken.",
+    "After lunch they bought presents for their families.",
+    "They came home late because the train was slow."
+  ],
+  "gaps": [
+    {"text": "Last weekend Tom {} a small town near the sea.", "answer": "visited", "wrong": ["visits", "visiting"]},
+    {"text": "He {} there by train with his best friend.", "answer": "went", "wrong": ["goes", "going"]},
+    {"text": "The weather was warm, so they {} on the beach.", "answer": "walked", "wrong": ["walk", "walking"]},
+    {"text": "In the afternoon they {} a cheap little restaurant.", "answer": "found", "wrong": ["find", "finding"]},
+    {"text": "After lunch they {} some presents for their families.", "answer": "bought", "wrong": ["buy", "buying"]},
+    {"text": "They came home late {} the train was very slow.", "answer": "because", "wrong": ["but", "or"]},
+    {"text": "Tom {} fish and his friend wanted some chicken.", "answer": "ordered", "wrong": ["orders", "ordering"]}
+  ],
+  "questions": [
+    {"question": "How did Tom and his friend travel to the town?", "answer": "They travelled to the town by train.", "wrong": ["They travelled to the town by bus.", "They travelled to the town by car."]},
+    {"question": "What did Tom want to eat for his lunch?", "answer": "He wanted to eat fish for his lunch.", "wrong": ["He wanted to eat soup for his lunch.", "He wanted to eat chicken for his lunch."]},
+    {"question": "Why did they come home so late that day?", "answer": "They came home late because the train was slow.", "wrong": ["They came home late because they were ill.", "They came home late because it was raining."]}
+  ],
+  "facts": [
+    {"statement": "Tom went to the town with his best friend.", "is_true": true},
+    {"statement": "The weather was very cold and it was snowing.", "is_true": false},
+    {"statement": "They had lunch at a cheap little restaurant.", "is_true": true},
+    {"statement": "Tom and his friend did not buy any presents.", "is_true": false},
+    {"statement": "They came home late because the train was slow.", "is_true": true}
+  ],
+  "words": [
+    {"word": "beach", "definition": "A place with sand next to the sea."},
+    {"word": "train", "definition": "It takes many people from one city to another."},
+    {"word": "restaurant", "definition": "A place where you pay to eat a meal."},
+    {"word": "present", "definition": "Something that you give to a person you like."},
+    {"word": "weather", "definition": "It tells you if the day is warm or cold."},
+    {"word": "friend", "definition": "A person you know well and like very much."}
+  ]
+}
