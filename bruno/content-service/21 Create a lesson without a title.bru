@@ -1,0 +1,23 @@
+meta {
+  name: Create a lesson without a title
+  type: http
+  seq: 21
+}
+
+post {
+  url: {{gateway}}/api/v1/lessons
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{teacher_token}}
+}
+
+body:json {
+  { "level": "B1" }
+}
+
+assert {
+  res.status: eq 400
+}

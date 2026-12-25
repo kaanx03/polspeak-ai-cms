@@ -1,9 +1,41 @@
 spring:
   application.name: content-service
+  config.import: optional:file:../../.env[.properties],optional:file:.env[.properties]
   threads.virtual.enabled: true
+  jackson:
+    property-naming-strategy: SNAKE_CASE
+    default-property-inclusion: non_null
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/polspeak
+    username: content
+    password: ${CONTENT_DB_PASSWORD}
+    hikari.maximum-pool-size: 5
+  jpa:
+    open-in-view: false
+    hibernate.ddl-auto: validate
+  flyway.locations: classpath:db/migration,classpath:db/events
+  data.redis:
+    host: ${REDIS_HOST:localhost}
+    port: ${REDIS_PORT:6379}
+    connect-timeout: 1s
+    timeout: 1s
+    repositories.enabled: false
+  kafka.bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:${KAFKA_PORT:9092}}
 
 server:
   port: 8082
   shutdown: graceful
 
-management.endpoints.web.exposure.include: health
+management:
+  endpoints.web.exposure.include: health,metrics
+  # Redis is optional: without it, everything is read from the database.
+  health.redis.enabled: false
+
+polspeak:
+  security.jwks-uri: ${JWKS_URI:http://localhost:8081/.well-known/jwks.json}
+  events:
+    topic: polspeak.lesson-events
+    listen-to: polspeak.classroom-events,polspeak.generation-events
+  cache.ttl: 10m
+  # A curriculum and sample lessons for demonstrations
+  demo-data: ${DEMO_DATA:false}

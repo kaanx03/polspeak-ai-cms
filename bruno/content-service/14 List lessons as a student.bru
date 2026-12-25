@@ -1,0 +1,19 @@
+meta {
+  name: List lessons as a student
+  type: http
+  seq: 14
+}
+
+get {
+  url: {{gateway}}/api/v1/lessons
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{student_token}}
+}
+
+assert {
+  res.status: eq 403
+}

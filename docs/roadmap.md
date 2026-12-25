@@ -14,7 +14,7 @@ The order in which PolSpeak is built, and what each step contributes to the two 
 |---|---|---|
 | Phase A: preparation (Steps 0–2) | ✅ done | |
 | Phase B: definition and design (Steps 3–5) | 2 of 3 | Step 4: algorithm note |
-| Lab, required concepts 1–6 | 1 of 6 | Step 8: content-service |
+| Lab, required concepts 1–6 | 2 of 6 | Step 9: discovery and gateway |
 | Lab, voluntary concepts 7–17 | 0 of 11 | Steps 7–26 |
 | IT Project, evidence for W1–W15 | 3 of 15 | W3 |
 | Reports, API collection, presentations | 0 of 5 | Written along the way, finished in Step 27 |
@@ -24,17 +24,17 @@ The order in which PolSpeak is built, and what each step contributes to the two 
 | Area | Today |
 |---|---|
 | Frontend | All teacher and student pages exist, see [screens](product/screens.md). They call the API at `/api/v1` and show empty pages until it exists. |
-| Backend | user-service is complete. The other services report their health. |
+| Backend | user-service and content-service (curriculum and lessons) work. The other services report their health. |
 | Infrastructure | PostgreSQL, Redis and Kafka in Docker Compose |
 | CI | Defined, first run not yet observed |
-| Tests | Unit tests of the libraries, start-up test of each service, API tests of user-service on H2 and on PostgreSQL with Redis. Type check, lint and build of the frontend pass. |
+| Tests | Unit tests of the libraries, start-up test of each service, API tests of user-service on H2 and on PostgreSQL with Redis, and of content-service on PostgreSQL with Redis. Type check, lint and build of the frontend pass. |
 
 **Known gaps in the frontend**
 
 | Gap | Solved in |
 |---|---|
 | The editor (5,329 lines) and the presentation page (1,604 lines) are single components with untyped data | Step 13 |
-| Blanks are recognised by a pattern in the text, and embedded links are stored as entered | Steps 8 and 13 |
+| Blanks are recognised by a pattern in the text, and embedded links are stored as entered. content-service already refuses both | Step 13 |
 | Lesson files are plain addresses instead of file ids | Step 14 |
 | Messages and unread counts are fetched every minute | Steps 10 and 17 |
 
@@ -96,17 +96,17 @@ Lab: 1, 8, 17
 
 *Done when* registering, signing in and `/auth/me` work from Bruno, and a wrong role gets 403.
 
-### Step 8: content-service
+### Step 8: content-service ✅
 
 Lab: 2 · IT: functional completeness
 
 *Lab 2 asks for* a second service on PostgreSQL, MySQL or MongoDB, and optionally a Redis or Caffeine cache.
 
-- [ ] Curriculum topics and lessons, filters by level, topic and status, manual order, publish and unpublish
-- [ ] Content model with explicit blanks and allowed embed addresses, and validation for all 19 module types
-- [ ] An outdated save gets 409
-- [ ] Redis cache for lessons and curriculum, tests for hits and for removal after an update
-- [ ] Seed data: a curriculum from A1 to C2 and several sample lessons
+- [x] Curriculum topics and lessons, filters by level, topic and status, manual order, publish and unpublish
+- [x] Content model with explicit blanks and allowed embed addresses, and validation for all 19 module types
+- [x] An outdated save gets 409
+- [x] Redis cache for lessons and curriculum, tests for hits and for removal after an update
+- [x] Seed data: a curriculum from A1 to C2 and several sample lessons
 
 *Done when* data survives a restart, and cache hits and misses show up in the metrics.
 

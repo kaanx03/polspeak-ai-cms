@@ -48,7 +48,7 @@ A refused request gets 429 and a `Retry-After` header. The numbers are defaults 
 - An upload has a maximum size (413), and its real type is detected from the content, not from its name (415).
 - Files are private. The owner can open them, and a student can open files of lessons assigned to them.
 - A file attached to homework or a message also records the one student it is for. content-service can therefore decide alone who may download it.
-- Embedded pages are limited to known sites and run in a sandboxed frame.
+- Embedded pages of a tool such as YouTube or Miro are limited to the site of that tool. A plain link may lead to any https address. Both run in a sandboxed frame.
 - Text is stored as simple markup, never as HTML.
 
 ## Personal data

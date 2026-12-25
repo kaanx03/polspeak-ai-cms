@@ -1,0 +1,23 @@
+meta {
+  name: Reorder lessons
+  type: http
+  seq: 13
+}
+
+put {
+  url: {{gateway}}/api/v1/lessons/order
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{teacher_token}}
+}
+
+body:json {
+  [{ "id": "{{lesson_id}}", "position": 0 }]
+}
+
+assert {
+  res.status: eq 204
+}

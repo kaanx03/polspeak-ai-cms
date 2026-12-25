@@ -1,0 +1,23 @@
+meta {
+  name: Save an outdated version
+  type: http
+  seq: 8
+}
+
+patch {
+  url: {{gateway}}/api/v1/lessons/{{lesson_id}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{teacher_token}}
+}
+
+body:json {
+  { "version": {{old_version}}, "title": "Too late" }
+}
+
+assert {
+  res.status: eq 409
+}
