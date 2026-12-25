@@ -1,0 +1,78 @@
+# AI generation
+
+How a request becomes a checked draft. The provider is replaceable, see [ADR 0013](../adr/0013-replaceable-ai-provider.md).
+
+## Two kinds of work
+
+| | Whole lesson | Small action in the editor |
+|---|---|---|
+| Examples | Draft from a topic, practice homework | Exercise from a text, easier, harder, simplify, generate again |
+| Duration | Up to two minutes | A few seconds |
+| Call | `POST /api/v1/ai/generations`, answers 202 with a job id | `POST /api/v1/ai/blocks` or `/ai/rewrite`, answers with the result |
+| Runs in | Work queue | The request itself |
+| Saved | As a draft lesson | Only if the teacher accepts it |
+
+## Steps of a generation job
+
+1. **Accept.** ai-service checks the input, reserves budget, saves the job and answers.
+2. **Collect context.** A worker loads the topic and the teacher's most similar lessons from content-service, and packs as much as fits into a fixed size (A8).
+3. **Generate.** The provider returns a structure of modules, not free text.
+4. **Check.** The quality gate below decides.
+5. **Hand over.** `generation.completed` carries the lesson. content-service saves it as a draft once per job id, even if the event arrives twice.
+6. **Settle.** The budget is corrected to the tokens that were really used.
+
+## Quality gate
+
+The checks run in this order and stop at the first failure, cheapest first.
+
+| Check | Rejects |
+|---|---|
+| Structure | A gap-fill whose blanks and answers differ in number; a quiz without exactly one correct option; repeated options; a correct answer that is not among the options; repeated vocabulary |
+| Safety | HTML, links, and text that is not English |
+| Level (A3) | Text whose estimated level is not the requested one |
+| Similarity (A2) | A lesson that nearly repeats an existing one |
+
+When a check fails:
+
+1. Safe problems are repaired without the provider, for example a repeated option.
+2. Otherwise the provider is asked again with the reason. There are three attempts in total.
+3. After the last attempt the job fails, and its report is kept for the teacher.
+
+## Provider
+
+```mermaid
+flowchart LR
+  J[Generation job] --> B[Budget] --> T[Timeout and<br/>circuit breaker] --> L[Cost log] --> M{{LessonModel}}
+  M --> F[Fake]
+  M --> C[Claude]
+  M --> O[OpenAI]
+  M --> X[Ollama, local]
+```
+
+| Pattern | Use |
+|---|---|
+| Ports and adapters | The rest of ai-service knows only the interface `LessonModel` |
+| Strategy | The setting `ai.provider` chooses the adapter |
+| Decorator | Budget, timeouts and cost logging wrap any provider without changing it |
+| Chain of responsibility | Each check of the quality gate is one link |
+
+- The default is `fake`. It returns fixed lessons, including broken ones on request, so development, tests and demos need neither a key nor a network.
+- Provider, model and limits are settings.
+- The number of parallel calls is limited by the number of queue workers.
+- When a provider refuses or cuts off an answer, the attempt counts as failed.
+
+## What is generated
+
+Only the text-based module types: section, text, fill in the blank, inline choice, quiz, true or false, matching and vocabulary. Types with files or links are left to the teacher.
+
+## Budget
+
+Each teacher has a daily budget that refills steadily (A7). A request reserves its expected cost first, so parallel requests cannot overspend together. When the budget is used up, the answer is 429 with the time of renewal, and the provider is not called. Tokens and cost are stored for each attempt.
+
+## Privacy
+
+A prompt contains the topic, level, exercise types, excerpts of the teacher's own lessons and the note. E-mail addresses and phone numbers are removed from the note. Student names, messages, homework and profiles are never available to ai-service.
+
+## Later extensions
+
+These fit the same design without changing it: topic suggestions for levels without lessons (FR-63), practice homework (FR-64), and further providers or module types.

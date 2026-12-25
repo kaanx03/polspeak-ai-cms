@@ -1,13 +1,13 @@
 # PolSpeak
 
-PolSpeak is a content management system for English teachers. Teachers create interactive, CEFR-levelled lessons (A1–C2) and manage students, groups, homework, schedules and messages. AI-assisted lesson generation is planned as the core feature.
+PolSpeak is a content management system for English teachers. Teachers create interactive, CEFR-levelled lessons (A1–C2) and manage students, groups, homework, schedules and messages. The core feature is AI-assisted lesson generation, which is designed and not built yet.
 
 It is a university project for two courses:
 
 - **IT Project: Advanced Concepts of Algorithmics and Software Development.** Topic: *Custom CMS with AI-Driven Content Generation*.
 - **Programming Web Applications Based on Microservices.** A Spring Boot microservice backend.
 
-**Documentation:** [requirements](docs/requirements.md) · [roadmap](docs/roadmap.md) · [architecture](docs/architecture.md) · [algorithms](docs/algorithms.md)
+**Documentation:** start at [docs](docs/README.md), or go to the [concept](docs/product/concept.md), [requirements](docs/product/functional-requirements.md), [architecture](docs/architecture/overview.md), [decision records](docs/adr/README.md) or [roadmap](docs/roadmap.md).
 
 ## Run the frontend
 
@@ -43,11 +43,14 @@ frontend/          Next.js 16 + React 19 + TypeScript + Tailwind CSS (all pages 
   src/app/         pages
   src/components/  shared components
   src/lib/api/     API client; its types are the contract for the backend
-docs/              requirements, roadmap, architecture, algorithms
-docs/courses/      course instructions
+docs/product/      concept, user journeys, use cases, requirements
+docs/architecture/ how the system is built
+docs/adr/          decision records
+docs/courses/      course requirements and instructions
+docs/roadmap.md    order of work
 ```
 
-The backend (`services/`, Java 21 + Spring Boot) is not started yet; see Phase C of the roadmap.
+The backend (`services/`, Java 25 + Spring Boot) is not started yet; see [backend structure](docs/architecture/backend-structure.md) and Phase C of the [roadmap](docs/roadmap.md).
 
 ## License
 
