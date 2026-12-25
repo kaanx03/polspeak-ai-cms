@@ -1,0 +1,26 @@
+meta {
+  name: Rename an account
+  type: http
+  seq: 12
+}
+
+patch {
+  url: {{gateway}}/api/v1/users/{{new_user}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{admin_token}}
+}
+
+body:json {
+  {
+    "display_name": "New Name"
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.display_name: eq New Name
+}

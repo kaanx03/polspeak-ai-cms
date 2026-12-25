@@ -1,0 +1,35 @@
+meta {
+  name: Create a lesson
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{gateway}}/api/v1/lessons
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{teacher_token}}
+}
+
+body:json {
+  {
+    "level": "B1",
+    "title": "Rules at work",
+    "topic_id": "{{topic_id}}",
+    "modules": [{ "id": "intro", "type": "section", "title": "Warm up" }]
+  }
+}
+
+script:post-response {
+  bru.setVar("lesson_id", res.body.id);
+  bru.setVar("version", res.body.version);
+}
+
+assert {
+  res.status: eq 201
+  res.body.status: eq DRAFT
+  res.body.origin: eq MANUAL
+}

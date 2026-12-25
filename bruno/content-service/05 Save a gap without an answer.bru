@@ -1,0 +1,30 @@
+meta {
+  name: Save a gap without an answer
+  type: http
+  seq: 5
+}
+
+patch {
+  url: {{gateway}}/api/v1/lessons/{{lesson_id}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{teacher_token}}
+}
+
+body:json {
+  {
+    "version": {{version}},
+    "modules": [
+      { "id": "gaps", "type": "fill_in_blank", "text": "You {{1}} stop.", "blanks": [{ "id": "1" }] }
+    ]
+  }
+}
+
+assert {
+  res.status: eq 422
+  res.body.detail: contains Module 1 (fill_in_blank)
+  res.body.errors[0].field: eq blanks[0].answer
+}

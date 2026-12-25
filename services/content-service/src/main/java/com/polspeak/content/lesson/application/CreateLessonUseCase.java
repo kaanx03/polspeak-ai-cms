@@ -1,0 +1,44 @@
+package com.polspeak.content.lesson.application;
+
+import com.polspeak.content.curriculum.domain.CurriculumTopicRepository;
+import com.polspeak.content.lesson.domain.Lesson;
+import com.polspeak.content.lesson.domain.LessonContent;
+import com.polspeak.content.lesson.domain.LessonRepository;
+import java.time.Clock;
+import java.time.temporal.ChronoUnit;
+import java.util.UUID;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/** Creates a draft lesson. */
+@Service
+public class CreateLessonUseCase {
+
+  private final LessonRepository lessons;
+  private final CurriculumTopicRepository topics;
+  private final TopicTitles titles;
+  private final Clock clock;
+
+  CreateLessonUseCase(
+      LessonRepository lessons, CurriculumTopicRepository topics, TopicTitles titles, Clock clock) {
+    this.lessons = lessons;
+    this.topics = topics;
+    this.titles = titles;
+    this.clock = clock;
+  }
+
+  @Transactional
+  public LessonDetails create(UUID ownerId, LessonContent content) {
+    var topicId = content.topicId();
+    if (topicId != null && !topics.existsByIdAndOwnerId(topicId, ownerId)) {
+      throw LessonProblems.unknownTopic();
+    }
+    var lesson =
+        Lesson.draft(
+            ownerId,
+            content,
+            lessons.lastPosition(ownerId, content.level()) + 1,
+            clock.instant().truncatedTo(ChronoUnit.MICROS));
+    return titles.describe(LessonSnapshot.of(lessons.saveAndFlush(lesson)));
+  }
+}

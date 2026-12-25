@@ -1,0 +1,40 @@
+{
+  "title": "Working from home",
+  "passage": [
+    "Over the past few years, a growing number of companies have allowed their employees to work from home.",
+    "Supporters argue that this arrangement saves time and money, since people no longer need to travel to the office every day.",
+    "They also claim that staff are often more productive when they are able to organise their own schedule.",
+    "However, others point out that it can be surprisingly difficult to separate professional duties from private life.",
+    "Some workers admit that they feel isolated and miss the informal conversations they used to have with colleagues.",
+    "As a result, many firms have introduced a mixed system in which staff attend the office twice a week."
+  ],
+  "gaps": [
+    {"text": "A growing number of companies have {} their employees to work from home on a regular basis.", "answer": "allowed", "wrong": ["refused", "avoided"]},
+    {"text": "Supporters argue that this arrangement saves time and money, {} people no longer need to travel every day.", "answer": "since", "wrong": ["although", "unless"]},
+    {"text": "They also claim that staff are often more productive when they can {} their own working schedule.", "answer": "organise", "wrong": ["apologise", "recognise"]},
+    {"text": "However, others point out that it can be difficult to {} professional duties from private life.", "answer": "separate", "wrong": ["suffer", "prevent"]},
+    {"text": "Some workers admit that they feel isolated and miss the informal conversations they {} to have with colleagues.", "answer": "used", "wrong": ["use", "using"]},
+    {"text": "As a result, many firms have {} a mixed system in which staff attend the office twice a week.", "answer": "introduced", "wrong": ["produced", "reduced"]},
+    {"text": "Managers who {} their teams from a distance must communicate clearly and trust people to do their jobs.", "answer": "lead", "wrong": ["leads", "leading"]}
+  ],
+  "questions": [
+    {"question": "According to supporters, what is one of the main advantages of allowing employees to work from home?", "answer": "People save both time and money because they no longer have to travel to the office every day.", "wrong": ["People earn a higher salary because the company no longer has to pay for a large office building.", "People receive longer holidays because their managers are unable to check how many hours they have worked."]},
+    {"question": "Which problem do some workers mention when they describe their experience of working from home?", "answer": "Some of them feel isolated and miss the informal conversations that they used to have with colleagues.", "wrong": ["Some of them cannot afford the equipment that is necessary to complete their duties at home.", "Some of them are forced to attend more meetings than they did when they worked in the office."]},
+    {"question": "How have many firms responded to the advantages and disadvantages that their employees have described?", "answer": "They have introduced a mixed system in which people attend the office on a couple of days each week.", "wrong": ["They have decided that all of their employees must return to the office for the whole week.", "They have closed their offices completely in order to reduce the amount of money that they spend."]}
+  ],
+  "facts": [
+    {"statement": "An increasing number of companies now permit their employees to carry out their work from home.", "is_true": true},
+    {"statement": "Supporters believe that staff achieve less when they are free to organise their own working schedule.", "is_true": false},
+    {"statement": "Some people find it surprisingly hard to separate their professional duties from their private life.", "is_true": true},
+    {"statement": "According to the text, nobody who works from home misses the conversations they had in the office.", "is_true": false},
+    {"statement": "In the mixed system, members of staff are expected to attend the office twice a week.", "is_true": true}
+  ],
+  "words": [
+    {"word": "employee", "definition": "A person who is paid to work for a company, an organisation or another person."},
+    {"word": "schedule", "definition": "A plan that shows the times when particular tasks or events are expected to happen."},
+    {"word": "productive", "definition": "Able to achieve a large amount of useful work in a particular period of time."},
+    {"word": "isolated", "definition": "Feeling lonely because you have very little contact with other people around you."},
+    {"word": "colleague", "definition": "One of the people that you work with, especially in a profession or a business."},
+    {"word": "arrangement", "definition": "An agreement or a plan that people make about how something is going to be done."}
+  ]
+}

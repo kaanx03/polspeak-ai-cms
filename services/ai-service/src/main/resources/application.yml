@@ -1,0 +1,81 @@
+spring:
+  application.name: ai-service
+  config.import: optional:file:../../.env[.properties],optional:file:.env[.properties]
+  threads.virtual.enabled: true
+  jackson.property-naming-strategy: SNAKE_CASE
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/polspeak
+    username: ai
+    password: ${AI_DB_PASSWORD}
+    hikari.maximum-pool-size: 5
+  jpa:
+    open-in-view: false
+    hibernate.ddl-auto: validate
+  flyway.locations: classpath:db/migration,classpath:db/events
+  data.redis:
+    host: ${REDIS_HOST:localhost}
+    port: ${REDIS_PORT:6379}
+    connect-timeout: 1s
+    timeout: 1s
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer.auto-offset-reset: earliest # a request made before the first start is not lost
+
+server:
+  port: 8085
+  shutdown: graceful
+
+management:
+  endpoints.web.exposure.include: health
+  # Without Redis only generation is refused; the rest of the service works.
+  health.redis.enabled: false
+
+eureka:
+  client:
+    service-url.defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
+    registry-fetch-interval-seconds: 5
+  instance:
+    hostname: ${HOSTNAME:localhost}
+    instance-id: ${spring.application.name}:${eureka.instance.hostname}:${server.port}
+    lease-renewal-interval-in-seconds: 5
+    lease-expiration-duration-in-seconds: 15
+
+polspeak:
+  events:
+    topic: polspeak.generation-events
+    listen-to: polspeak.generation-events, polspeak.lesson-events
+    workers: 2 # how many lessons one copy generates at the same time
+  service-account:
+    name: ai-service
+    secret: ${AI_SERVICE_SECRET}
+    token-url: ${USER_SERVICE_URL:http://localhost:8081}/internal/service-tokens
+  services:
+    content-url: ${CONTENT_SERVICE_URL:http://localhost:8082}
+
+ai:
+  provider: ${AI_PROVIDER:fake}
+  budget:
+    daily-units: 200000 # capacity and daily refill are half of this
+    input-weight: 1
+    output-weight: 5
+  job-limit:
+    jobs: 10
+    window: 5m
+  call:
+    timeout: 60s
+    short-lesson-tokens: 2000
+    normal-lesson-tokens: 3000
+    long-lesson-tokens: 4000
+    block-tokens: 800
+  generation:
+    stale-after: 5m # a running job without progress for this long is taken over
+    first-pause: 10s
+    max-pause: 2m
+    fail-after: 15m
+    poll-interval: 5s
+  topics:
+    connect-timeout: 1s
+    read-timeout: 3s
+  level:
+    tolerance: 1.0
+    max-unlisted: 0.35

@@ -1,0 +1,23 @@
+plugins { id("polspeak.api-conventions") }
+
+version = "0.1.0"
+
+dependencies {
+    implementation(libs.common.web)
+    implementation(libs.common.events)
+    implementation("org.springframework.boot:spring-boot-starter-data-jpa")
+    implementation("org.springframework.boot:spring-boot-starter-flyway")
+    implementation("org.springframework.boot:spring-boot-starter-restclient")
+    implementation(libs.shedlock.spring)
+    implementation(libs.shedlock.jdbc)
+    runtimeOnly("org.flywaydb:flyway-database-postgresql")
+    runtimeOnly("org.postgresql:postgresql")
+
+    testImplementation(libs.archunit)
+    testImplementation(libs.jqwik)
+    testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
+    testImplementation("org.springframework.security:spring-security-test")
+    testImplementation("org.springframework.boot:spring-boot-testcontainers")
+    testImplementation("org.testcontainers:testcontainers-junit-jupiter")
+    testImplementation("org.testcontainers:testcontainers-postgresql")
+}

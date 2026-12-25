@@ -1,0 +1,47 @@
+spring:
+  application.name: classroom-service
+  config.import: optional:file:../../.env[.properties],optional:file:.env[.properties]
+  threads.virtual.enabled: true
+  jackson.property-naming-strategy: SNAKE_CASE
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/polspeak
+    username: classroom
+    password: ${CLASSROOM_DB_PASSWORD}
+    hikari.maximum-pool-size: 5
+  jpa:
+    open-in-view: false
+    hibernate.ddl-auto: validate
+  flyway.locations: classpath:db/migration,classpath:db/events
+  kafka.bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+
+server:
+  port: 8083
+  shutdown: graceful
+
+management.endpoints.web.exposure.include: health
+
+eureka:
+  client:
+    service-url.defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
+    registry-fetch-interval-seconds: 5
+  instance:
+    hostname: ${HOSTNAME:localhost}
+    instance-id: ${spring.application.name}:${eureka.instance.hostname}:${server.port}
+    lease-renewal-interval-in-seconds: 5
+    lease-expiration-duration-in-seconds: 15
+
+polspeak:
+  security.jwks-uri: ${JWKS_URI:http://localhost:8081/.well-known/jwks.json}
+  events:
+    topic: polspeak.classroom-events
+    listen-to: polspeak.lesson-events
+  service-account:
+    name: classroom-service
+    secret: ${CLASSROOM_SERVICE_SECRET}
+    token-url: ${USER_SERVICE_URL:http://localhost:8081}/internal/service-tokens
+  services:
+    user-url: ${USER_SERVICE_URL:http://localhost:8081}
+    content-url: ${CONTENT_SERVICE_URL:http://localhost:8082}
+    connect-timeout: 2s
+    read-timeout: 5s
+  homework.reminder-cron: "0 0 * * * *"

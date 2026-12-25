@@ -1,0 +1,17 @@
+meta {
+  name: Without token
+  type: http
+  seq: 8
+}
+
+get {
+  url: {{gateway}}/api/v1/students
+  body: none
+  auth: none
+}
+
+tests {
+  test("answers 401", function () {
+    expect(res.getStatus()).to.equal(401);
+  });
+}

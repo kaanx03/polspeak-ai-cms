@@ -1,0 +1,21 @@
+meta {
+  name: Delete group
+  type: http
+  seq: 3
+}
+
+delete {
+  url: {{gateway}}/api/v1/groups/{{group_id}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{teacher_token}}
+}
+
+tests {
+  test("answers 204", function () {
+    expect(res.getStatus()).to.equal(204);
+  });
+}

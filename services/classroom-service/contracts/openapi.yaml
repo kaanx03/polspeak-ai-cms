@@ -1,0 +1,959 @@
+openapi: 3.0.3
+info:
+  title: classroom-service
+  description: >-
+    Students, groups, the lesson schedule, lesson history, homework and lesson
+    assignments. A teacher works only with own data. A student reads only the own
+    profile, schedule, homework and assignments, and hands in own homework. A
+    wrong role gets 403. Data of another teacher or student gets 404. In a PATCH
+    a field that is not sent stays as it is, and a nullable field sent as null is
+    cleared.
+  version: 1.0.0
+servers:
+  - url: http://localhost:8083
+security:
+  - bearer: []
+tags:
+  - name: Students
+  - name: Groups
+  - name: Schedule
+  - name: LessonHistory
+  - name: Homework
+  - name: Assignments
+
+paths:
+  /api/v1/students:
+    get:
+      tags: [Students]
+      operationId: listStudents
+      summary: List own students
+      parameters:
+        - { name: group_id, in: query, schema: { type: string, format: uuid } }
+        - { name: status, in: query, schema: { $ref: '#/components/schemas/StudentStatus' } }
+      responses:
+        '200':
+          description: Students ordered by name
+          content:
+            application/json:
+              schema: { type: array, maxItems: 500, items: { $ref: '#/components/schemas/Student' } }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+    post:
+      tags: [Students]
+      operationId: createStudent
+      summary: Create a student profile
+      description: >-
+        Answers 422 if the group is unknown or the teacher already has 500 students.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NewStudent' }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Student' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+  /api/v1/students/by-user/{userId}:
+    parameters:
+      - { name: userId, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      tags: [Students]
+      operationId: getStudentByUser
+      summary: Read the profile linked to a login
+      description: >-
+        A student may use only the own user id.
+      responses:
+        '200':
+          description: The profile
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Student' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /api/v1/students/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      tags: [Students]
+      operationId: getStudent
+      summary: Read a student
+      description: >-
+        A student may read only the own profile. The notes of the teacher are left
+        out for a student.
+      responses:
+        '200':
+          description: The profile
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Student' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+    patch:
+      tags: [Students]
+      operationId: updateStudent
+      summary: Change a student
+      description: >-
+        group_id, email, phone, parent_name, parent_email, parent_phone, notes and
+        recurring_schedule are cleared by null. A sent list replaces the stored
+        list.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/StudentUpdate' }
+      responses:
+        '200':
+          description: The changed profile
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Student' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+    delete:
+      tags: [Students]
+      operationId: deleteStudent
+      summary: Delete a student
+      description: >-
+        Removes the profile at once. Login, homework, assignments and files are
+        removed by the other services shortly after.
+      responses:
+        '204': { description: Done }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /api/v1/students/{id}/account:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      tags: [Students]
+      operationId: createStudentAccount
+      summary: Create the login of a student
+      description: >-
+        Answers 409 if the e-mail is already used or the student already has a
+        login, and 503 if the user-service does not answer.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NewStudentAccount' }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StudentAccount' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+        '503': { $ref: '#/components/responses/Problem' }
+  /api/v1/groups:
+    get:
+      tags: [Groups]
+      operationId: listGroups
+      summary: List own groups
+      responses:
+        '200':
+          description: Groups ordered by name
+          content:
+            application/json:
+              schema: { type: array, maxItems: 200, items: { $ref: '#/components/schemas/Group' } }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+    post:
+      tags: [Groups]
+      operationId: createGroup
+      summary: Create a group
+      description: >-
+        Answers 422 if the teacher already has 200 groups.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NewGroup' }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Group' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+  /api/v1/groups/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      tags: [Groups]
+      operationId: getGroup
+      summary: Read a group
+      responses:
+        '200':
+          description: The group
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Group' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+    patch:
+      tags: [Groups]
+      operationId: updateGroup
+      summary: Change a group
+      description: >-
+        description, recurring_schedule and notes are cleared by null.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/GroupUpdate' }
+      responses:
+        '200':
+          description: The changed group
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Group' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+    delete:
+      tags: [Groups]
+      operationId: deleteGroup
+      summary: Delete a group
+      description: >-
+        The members stay as individual students.
+      responses:
+        '204': { description: Done }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /api/v1/schedule/lessons:
+    get:
+      tags: [Schedule]
+      operationId: listScheduledLessons
+      summary: List lessons in a date range
+      description: >-
+        Both dates are included and may be at most 366 days apart (422). A weekly
+        lesson appears once for each date in the range, with the same id. A student
+        gets the own lessons and those of the own group, without notes and
+        conflicts.
+      parameters:
+        - { name: from, in: query, required: true, schema: { type: string, format: date } }
+        - { name: to, in: query, required: true, schema: { type: string, format: date } }
+        - { name: student_id, in: query, schema: { type: string, format: uuid } }
+        - { name: group_id, in: query, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Lessons ordered by date and start time
+          content:
+            application/json:
+              schema: { type: array, maxItems: 2000, items: { $ref: '#/components/schemas/ScheduledLesson' } }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+    post:
+      tags: [Schedule]
+      operationId: createScheduledLesson
+      summary: Plan a single or weekly lesson
+      description: >-
+        Exactly one of student_id and group_id is set. end_time is after start_time.
+        Overlaps are allowed and listed in conflicts.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NewScheduledLesson' }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ScheduledLesson' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+  /api/v1/schedule/lessons/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      tags: [Schedule]
+      operationId: getScheduledLesson
+      summary: Read a lesson
+      description: >-
+        For a weekly lesson, date selects the occurrence. Without it the first one
+        is returned.
+      parameters:
+        - { name: date, in: query, schema: { type: string, format: date } }
+      responses:
+        '200':
+          description: The lesson
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ScheduledLesson' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+    patch:
+      tags: [Schedule]
+      operationId: updateScheduledLesson
+      summary: Change a lesson
+      description: >-
+        Changes the whole series of a weekly lesson. notes and repeat_until are
+        cleared by null. A lesson with source PROFILE is changed through the
+        recurring_schedule of its student or group (409).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ScheduledLessonUpdate' }
+      responses:
+        '200':
+          description: The changed lesson
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ScheduledLesson' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+    delete:
+      tags: [Schedule]
+      operationId: deleteScheduledLesson
+      summary: Delete a lesson and its history
+      description: >-
+        Deletes the whole series of a weekly lesson. A lesson with source PROFILE is
+        removed by clearing the recurring_schedule (409).
+      responses:
+        '204': { description: Done }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+  /api/v1/lesson-history:
+    get:
+      tags: [LessonHistory]
+      operationId: listLessonHistory
+      summary: List completed lessons
+      parameters:
+        - { name: student_id, in: query, schema: { type: string, format: uuid } }
+        - { name: group_id, in: query, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: The latest entries, newest first
+          content:
+            application/json:
+              schema: { type: array, maxItems: 2000, items: { $ref: '#/components/schemas/LessonHistoryEntry' } }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+    post:
+      tags: [LessonHistory]
+      operationId: createLessonHistory
+      summary: Record a completed lesson
+      description: >-
+        With a lesson_id, that lesson is marked as completed on the date. Answers
+        409 if it is already recorded for that date.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NewLessonHistoryEntry' }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LessonHistoryEntry' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+    delete:
+      tags: [LessonHistory]
+      operationId: deleteLessonHistory
+      summary: Remove the history of a scheduled lesson
+      description: >-
+        Without a date, all entries of the lesson are removed.
+      parameters:
+        - { name: lesson_id, in: query, required: true, schema: { type: string, format: uuid } }
+        - { name: date, in: query, schema: { type: string, format: date } }
+      responses:
+        '204': { description: Done }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /api/v1/homework:
+    get:
+      tags: [Homework]
+      operationId: listHomework
+      summary: List homework
+      description: >-
+        A student gets only own homework.
+      parameters:
+        - { name: student_id, in: query, schema: { type: string, format: uuid } }
+        - { name: status, in: query, schema: { $ref: '#/components/schemas/HomeworkStatus' } }
+      responses:
+        '200':
+          description: The latest homework, newest first
+          content:
+            application/json:
+              schema: { type: array, maxItems: 1000, items: { $ref: '#/components/schemas/Homework' } }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+    post:
+      tags: [Homework]
+      operationId: createHomework
+      summary: Assign homework to a student
+      description: >-
+        Answers 422 if the student is unknown.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NewHomework' }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Homework' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+  /api/v1/homework/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      tags: [Homework]
+      operationId: getHomework
+      summary: Read homework
+      responses:
+        '200':
+          description: The homework
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Homework' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+    patch:
+      tags: [Homework]
+      operationId: updateHomework
+      summary: Change assigned homework
+      description: >-
+        description, lesson_content_id and due_date are cleared by null. A sent list
+        replaces the stored list. The student cannot be changed.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/HomeworkUpdate' }
+      responses:
+        '200':
+          description: The changed homework
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Homework' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+    delete:
+      tags: [Homework]
+      operationId: deleteHomework
+      summary: Delete homework with its submission
+      responses:
+        '204': { description: Done }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /api/v1/homework/{id}/submission:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      tags: [Homework]
+      operationId: submitHomework
+      summary: Hand in or change a submission
+      description: >-
+        Only the student of the homework. Replaces files and note of an earlier
+        submission. Answers 409 once graded.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Submission' }
+      responses:
+        '200':
+          description: Handed in
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Homework' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+    delete:
+      tags: [Homework]
+      operationId: retractHomework
+      summary: Withdraw a submission
+      description: >-
+        Only the student of the homework. Answers 409 if nothing is handed in or it
+        is already graded.
+      responses:
+        '200':
+          description: Pending again
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Homework' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+  /api/v1/homework/{id}/grade:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    put:
+      tags: [Homework]
+      operationId: gradeHomework
+      summary: Grade or regrade a submission
+      description: >-
+        Answers 409 if nothing is handed in.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Grade' }
+      responses:
+        '200':
+          description: Graded
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Homework' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+  /api/v1/assignments:
+    get:
+      tags: [Assignments]
+      operationId: listAssignments
+      summary: List lesson assignments
+      description: >-
+        lesson_id is the id of a lesson in content-service. A student gets only own
+        assignments.
+      parameters:
+        - { name: student_id, in: query, schema: { type: string, format: uuid } }
+        - { name: lesson_id, in: query, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: The latest assignments, newest first
+          content:
+            application/json:
+              schema: { type: array, maxItems: 1000, items: { $ref: '#/components/schemas/Assignment' } }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+    put:
+      tags: [Assignments]
+      operationId: assignLesson
+      summary: Assign a lesson to a student
+      description: >-
+        Repeating the request changes nothing. Answers 404 if the student or lesson
+        is not found, 422 if the lesson is not published, and 503 if content-service
+        does not answer.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NewAssignment' }
+      responses:
+        '200':
+          description: The new or existing assignment
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Assignment' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+        '503': { $ref: '#/components/responses/Problem' }
+    delete:
+      tags: [Assignments]
+      operationId: unassignLesson
+      summary: Withdraw a lesson from a student
+      description: >-
+        Succeeds also if the lesson is not assigned.
+      parameters:
+        - { name: lesson_id, in: query, required: true, schema: { type: string, format: uuid } }
+        - { name: student_id, in: query, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '204': { description: Done }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+
+components:
+  securitySchemes:
+    bearer: { type: http, scheme: bearer, bearerFormat: JWT }
+  responses:
+    Problem:
+      description: Problem details (RFC 9457)
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+  schemas:
+    CefrLevel: { type: string, enum: [A1, A2, B1, B2, C1, C2] }
+    StudentStatus: { type: string, enum: [ACTIVE, PAUSED] }
+    Weekday: { type: string, enum: [MONDAY, TUESDAY, WEDNESDAY, THURSDAY, FRIDAY, SATURDAY, SUNDAY] }
+    LessonType: { type: string, enum: [REGULAR, TRIAL, MAKEUP] }
+    Repeat: { type: string, enum: [NONE, WEEKLY] }
+    LessonSource: { type: string, enum: [MANUAL, PROFILE] }
+    HomeworkType: { type: string, enum: [FILE, LESSON] }
+    HomeworkStatus: { type: string, enum: [PENDING, SUBMITTED, GRADED] }
+    RecurringSchedule:
+      type: object
+      description: Weekly time of a student or group. It appears in the schedule as a weekly lesson with source PROFILE. duration is in minutes. time_zone is an IANA name.
+      nullable: true
+      required: [day, start_time, end_time, time_zone]
+      properties:
+        day: { $ref: '#/components/schemas/Weekday' }
+        start_time: { type: string, maxLength: 5, pattern: '^([01]\d|2[0-3]):[0-5]\d$' }
+        end_time: { type: string, maxLength: 5, pattern: '^([01]\d|2[0-3]):[0-5]\d$' }
+        duration: { type: integer, minimum: 1, maximum: 1439, readOnly: true }
+        time_zone: { type: string, minLength: 1, maxLength: 64 }
+    Student:
+      type: object
+      required: [id, name, initials, color, level, status, topics_covered, custom_topics, created_at, updated_at]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string, minLength: 1, maxLength: 100, pattern: '.*\S.*' }
+        initials: { type: string, minLength: 1, maxLength: 4 }
+        color: { type: string, minLength: 1, maxLength: 40 }
+        level: { $ref: '#/components/schemas/CefrLevel' }
+        status: { $ref: '#/components/schemas/StudentStatus' }
+        group_id: { type: string, format: uuid, nullable: true }
+        email: { type: string, format: email, maxLength: 254, nullable: true }
+        phone: { type: string, maxLength: 40, nullable: true }
+        parent_name: { type: string, maxLength: 100, nullable: true }
+        parent_email: { type: string, format: email, maxLength: 254, nullable: true }
+        parent_phone: { type: string, maxLength: 40, nullable: true }
+        notes: { type: string, maxLength: 5000, nullable: true }
+        recurring_schedule: { $ref: '#/components/schemas/RecurringSchedule' }
+        topics_covered: { type: array, maxItems: 500, items: { type: string, format: uuid } }
+        custom_topics: { type: array, maxItems: 100, items: { type: string, minLength: 1, maxLength: 200 } }
+        user_id: { type: string, format: uuid, nullable: true }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+    NewStudent:
+      type: object
+      required: [name, level]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 100, pattern: '.*\S.*' }
+        initials: { type: string, minLength: 1, maxLength: 4 }
+        color: { type: string, minLength: 1, maxLength: 40 }
+        level: { $ref: '#/components/schemas/CefrLevel' }
+        status: { $ref: '#/components/schemas/StudentStatus' }
+        group_id: { type: string, format: uuid, nullable: true }
+        email: { type: string, format: email, maxLength: 254, nullable: true }
+        phone: { type: string, maxLength: 40, nullable: true }
+        parent_name: { type: string, maxLength: 100, nullable: true }
+        parent_email: { type: string, format: email, maxLength: 254, nullable: true }
+        parent_phone: { type: string, maxLength: 40, nullable: true }
+        notes: { type: string, maxLength: 5000, nullable: true }
+        recurring_schedule: { $ref: '#/components/schemas/RecurringSchedule' }
+        topics_covered: { type: array, maxItems: 500, items: { type: string, format: uuid } }
+        custom_topics: { type: array, maxItems: 100, items: { type: string, minLength: 1, maxLength: 200 } }
+    StudentUpdate:
+      type: object
+      minProperties: 1
+      properties:
+        name: { type: string, minLength: 1, maxLength: 100, pattern: '.*\S.*' }
+        initials: { type: string, minLength: 1, maxLength: 4 }
+        color: { type: string, minLength: 1, maxLength: 40 }
+        level: { $ref: '#/components/schemas/CefrLevel' }
+        status: { $ref: '#/components/schemas/StudentStatus' }
+        group_id: { type: string, format: uuid, nullable: true }
+        email: { type: string, format: email, maxLength: 254, nullable: true }
+        phone: { type: string, maxLength: 40, nullable: true }
+        parent_name: { type: string, maxLength: 100, nullable: true }
+        parent_email: { type: string, format: email, maxLength: 254, nullable: true }
+        parent_phone: { type: string, maxLength: 40, nullable: true }
+        notes: { type: string, maxLength: 5000, nullable: true }
+        recurring_schedule: { $ref: '#/components/schemas/RecurringSchedule' }
+        topics_covered: { type: array, maxItems: 500, items: { type: string, format: uuid } }
+        custom_topics: { type: array, maxItems: 100, items: { type: string, minLength: 1, maxLength: 200 } }
+    NewStudentAccount:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, format: email, maxLength: 254 }
+        password: { type: string, minLength: 8, maxLength: 72 }
+    StudentAccount:
+      type: object
+      required: [user_id, email]
+      properties:
+        user_id: { type: string, format: uuid }
+        email: { type: string, format: email, maxLength: 254 }
+    Group:
+      type: object
+      required: [id, name, level, color, created_at, updated_at]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string, minLength: 1, maxLength: 100, pattern: '.*\S.*' }
+        level: { $ref: '#/components/schemas/CefrLevel' }
+        color: { type: string, minLength: 1, maxLength: 40 }
+        description: { type: string, maxLength: 1000, nullable: true }
+        recurring_schedule: { $ref: '#/components/schemas/RecurringSchedule' }
+        notes: { type: string, maxLength: 5000, nullable: true }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+    NewGroup:
+      type: object
+      required: [name, level]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 100, pattern: '.*\S.*' }
+        level: { $ref: '#/components/schemas/CefrLevel' }
+        color: { type: string, minLength: 1, maxLength: 40 }
+        description: { type: string, maxLength: 1000, nullable: true }
+        recurring_schedule: { $ref: '#/components/schemas/RecurringSchedule' }
+        notes: { type: string, maxLength: 5000, nullable: true }
+    GroupUpdate:
+      type: object
+      minProperties: 1
+      properties:
+        name: { type: string, minLength: 1, maxLength: 100, pattern: '.*\S.*' }
+        level: { $ref: '#/components/schemas/CefrLevel' }
+        color: { type: string, minLength: 1, maxLength: 40 }
+        description: { type: string, maxLength: 1000, nullable: true }
+        recurring_schedule: { $ref: '#/components/schemas/RecurringSchedule' }
+        notes: { type: string, maxLength: 5000, nullable: true }
+    ScheduledLesson:
+      type: object
+      required: [id, title, date, day, start_time, end_time, duration, time_zone, type, repeat, source, completed, conflicts, created_at, updated_at]
+      properties:
+        id: { type: string, format: uuid }
+        student_id: { type: string, format: uuid, nullable: true }
+        group_id: { type: string, format: uuid, nullable: true }
+        student_name: { type: string, maxLength: 100, nullable: true }
+        group_name: { type: string, maxLength: 100, nullable: true }
+        group_color: { type: string, maxLength: 40, nullable: true }
+        title: { type: string, minLength: 1, maxLength: 200, pattern: '.*\S.*' }
+        notes: { type: string, maxLength: 5000, nullable: true }
+        date: { type: string, format: date }
+        start_time: { type: string, maxLength: 5, pattern: '^([01]\d|2[0-3]):[0-5]\d$' }
+        end_time: { type: string, maxLength: 5, pattern: '^([01]\d|2[0-3]):[0-5]\d$' }
+        time_zone: { type: string, minLength: 1, maxLength: 64 }
+        type: { $ref: '#/components/schemas/LessonType' }
+        repeat: { $ref: '#/components/schemas/Repeat' }
+        repeat_until: { type: string, format: date, nullable: true }
+        day: { $ref: '#/components/schemas/Weekday' }
+        duration: { type: integer, minimum: 1, maximum: 1439, description: Minutes. }
+        source: { $ref: '#/components/schemas/LessonSource' }
+        completed: { type: boolean, description: A history entry exists for this lesson and date. }
+        conflicts: { type: array, maxItems: 200, items: { type: string, format: uuid }, description: Ids of other lessons of the teacher that overlap this one. }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+    NewScheduledLesson:
+      type: object
+      description: type defaults to REGULAR and repeat to NONE. date is the first date of a weekly lesson.
+      required: [title, date, start_time, end_time, time_zone]
+      properties:
+        student_id: { type: string, format: uuid, nullable: true }
+        group_id: { type: string, format: uuid, nullable: true }
+        title: { type: string, minLength: 1, maxLength: 200, pattern: '.*\S.*' }
+        notes: { type: string, maxLength: 5000, nullable: true }
+        date: { type: string, format: date }
+        start_time: { type: string, maxLength: 5, pattern: '^([01]\d|2[0-3]):[0-5]\d$' }
+        end_time: { type: string, maxLength: 5, pattern: '^([01]\d|2[0-3]):[0-5]\d$' }
+        time_zone: { type: string, minLength: 1, maxLength: 64 }
+        type: { $ref: '#/components/schemas/LessonType' }
+        repeat: { $ref: '#/components/schemas/Repeat' }
+        repeat_until: { type: string, format: date, nullable: true }
+    ScheduledLessonUpdate:
+      type: object
+      minProperties: 1
+      properties:
+        title: { type: string, minLength: 1, maxLength: 200, pattern: '.*\S.*' }
+        notes: { type: string, maxLength: 5000, nullable: true }
+        date: { type: string, format: date }
+        start_time: { type: string, maxLength: 5, pattern: '^([01]\d|2[0-3]):[0-5]\d$' }
+        end_time: { type: string, maxLength: 5, pattern: '^([01]\d|2[0-3]):[0-5]\d$' }
+        time_zone: { type: string, minLength: 1, maxLength: 64 }
+        type: { $ref: '#/components/schemas/LessonType' }
+        repeat: { $ref: '#/components/schemas/Repeat' }
+        repeat_until: { type: string, format: date, nullable: true }
+    LessonHistoryEntry:
+      type: object
+      required: [id, date, topic, duration, created_at]
+      properties:
+        id: { type: string, format: uuid }
+        student_id: { type: string, format: uuid, nullable: true }
+        group_id: { type: string, format: uuid, nullable: true }
+        lesson_id: { type: string, format: uuid, nullable: true }
+        date: { type: string, format: date }
+        topic: { type: string, minLength: 1, maxLength: 200, pattern: '.*\S.*' }
+        start_time: { type: string, maxLength: 5, pattern: '^([01]\d|2[0-3]):[0-5]\d$', nullable: true }
+        end_time: { type: string, maxLength: 5, pattern: '^([01]\d|2[0-3]):[0-5]\d$', nullable: true }
+        duration: { type: integer, minimum: 1, maximum: 1439, description: Minutes. }
+        notes: { type: string, maxLength: 5000, nullable: true }
+        created_at: { type: string, format: date-time }
+    NewLessonHistoryEntry:
+      type: object
+      description: Exactly one of student_id and group_id is set.
+      required: [date, topic, duration]
+      properties:
+        student_id: { type: string, format: uuid, nullable: true }
+        group_id: { type: string, format: uuid, nullable: true }
+        lesson_id: { type: string, format: uuid, nullable: true }
+        date: { type: string, format: date }
+        topic: { type: string, minLength: 1, maxLength: 200, pattern: '.*\S.*' }
+        start_time: { type: string, maxLength: 5, pattern: '^([01]\d|2[0-3]):[0-5]\d$', nullable: true }
+        end_time: { type: string, maxLength: 5, pattern: '^([01]\d|2[0-3]):[0-5]\d$', nullable: true }
+        duration: { type: integer, minimum: 1, maximum: 1439, description: Minutes. }
+        notes: { type: string, maxLength: 5000, nullable: true }
+    HomeworkFile:
+      type: object
+      required: [name, url]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 255 }
+        url: { type: string, minLength: 1, maxLength: 2000, pattern: '^(https?://|/)\S*$' }
+    HomeworkLink:
+      type: object
+      required: [label, url]
+      properties:
+        label: { type: string, minLength: 1, maxLength: 200 }
+        url: { type: string, minLength: 1, maxLength: 2000, pattern: '^(https?://|/)\S*$' }
+    Homework:
+      type: object
+      required: [id, student_id, title, type, status, teacher_files, teacher_links, student_files, created_at]
+      properties:
+        id: { type: string, format: uuid }
+        student_id: { type: string, format: uuid }
+        title: { type: string, minLength: 1, maxLength: 200, pattern: '.*\S.*' }
+        description: { type: string, maxLength: 5000, nullable: true }
+        type: { $ref: '#/components/schemas/HomeworkType' }
+        teacher_files: { type: array, maxItems: 10, items: { $ref: '#/components/schemas/HomeworkFile' } }
+        teacher_links: { type: array, maxItems: 20, items: { $ref: '#/components/schemas/HomeworkLink' } }
+        lesson_content_id: { type: string, format: uuid, nullable: true }
+        due_date: { type: string, format: date, nullable: true }
+        status: { $ref: '#/components/schemas/HomeworkStatus' }
+        student_files: { type: array, maxItems: 10, items: { $ref: '#/components/schemas/HomeworkFile' } }
+        student_note: { type: string, maxLength: 5000, nullable: true }
+        grade: { type: string, maxLength: 20, nullable: true }
+        submitted_at: { type: string, format: date-time, nullable: true }
+        created_at: { type: string, format: date-time }
+    NewHomework:
+      type: object
+      description: Without a type, it is LESSON if lesson_content_id is set and FILE otherwise.
+      required: [student_id, title]
+      properties:
+        student_id: { type: string, format: uuid }
+        title: { type: string, minLength: 1, maxLength: 200, pattern: '.*\S.*' }
+        description: { type: string, maxLength: 5000, nullable: true }
+        type: { $ref: '#/components/schemas/HomeworkType' }
+        teacher_files: { type: array, maxItems: 10, items: { $ref: '#/components/schemas/HomeworkFile' } }
+        teacher_links: { type: array, maxItems: 20, items: { $ref: '#/components/schemas/HomeworkLink' } }
+        lesson_content_id: { type: string, format: uuid, nullable: true }
+        due_date: { type: string, format: date, nullable: true }
+    HomeworkUpdate:
+      type: object
+      minProperties: 1
+      properties:
+        title: { type: string, minLength: 1, maxLength: 200, pattern: '.*\S.*' }
+        description: { type: string, maxLength: 5000, nullable: true }
+        type: { $ref: '#/components/schemas/HomeworkType' }
+        teacher_files: { type: array, maxItems: 10, items: { $ref: '#/components/schemas/HomeworkFile' } }
+        teacher_links: { type: array, maxItems: 20, items: { $ref: '#/components/schemas/HomeworkLink' } }
+        lesson_content_id: { type: string, format: uuid, nullable: true }
+        due_date: { type: string, format: date, nullable: true }
+    Submission:
+      type: object
+      description: At least one file or a note is required (422).
+      required: [files]
+      properties:
+        files: { type: array, maxItems: 10, items: { $ref: '#/components/schemas/HomeworkFile' } }
+        note: { type: string, maxLength: 5000, nullable: true }
+    Grade:
+      type: object
+      required: [grade]
+      properties:
+        grade: { type: string, minLength: 1, maxLength: 20, pattern: '.*\S.*' }
+    Assignment:
+      type: object
+      required: [id, lesson_content_id, student_id, shared_at, available]
+      properties:
+        id: { type: string, format: uuid }
+        lesson_content_id: { type: string, format: uuid }
+        student_id: { type: string, format: uuid }
+        shared_at: { type: string, format: date-time }
+        available: { type: boolean, description: False once the lesson is archived or deleted. }
+    NewAssignment:
+      type: object
+      required: [lesson_content_id, student_id]
+      properties:
+        lesson_content_id: { type: string, format: uuid }
+        student_id: { type: string, format: uuid }
+    Problem:
+      type: object
+      properties:
+        type: { type: string, maxLength: 200 }
+        title: { type: string, maxLength: 200 }
+        status: { type: integer }
+        detail: { type: string, maxLength: 1000 }
+        instance: { type: string, maxLength: 500 }
+        errors:
+          type: array
+          maxItems: 100
+          items: { $ref: '#/components/schemas/FieldError' }
+    FieldError:
+      type: object
+      required: [field, message]
+      properties:
+        field: { type: string, maxLength: 200 }
+        message: { type: string, maxLength: 500 }

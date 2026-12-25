@@ -36,9 +36,36 @@ Other commands (run inside `frontend/`):
 
 > **Windows:** open the terminal in the folder with its real letter case (for example `C:\Users\<you>\Desktop\PolSpeak`). A differently-cased path such as `desktop\polspeak` makes Node load React twice and `npm run build` fails.
 
+## Run the backend
+
+You need a JDK 25 and [Docker](https://www.docker.com). Gradle is downloaded by the wrapper.
+
+```bash
+infra/create-env.sh                        # first time only: .env with random secrets
+docker compose up -d --wait                # PostgreSQL, Redis and Kafka
+./gradlew publishLibraries                 # first time, and after a change in libs/
+./gradlew -p services/user-service bootRun
+curl http://localhost:8081/actuator/health
+```
+
+Each service has its own README with its port and settings. user-service is complete, the others only report their health so far.
+
+| Command | What it does |
+|---|---|
+| `./gradlew build` | Builds and tests all services and libraries |
+| `./gradlew -p services/user-service build` | The same for one service |
+| `./gradlew spotlessApply` | Formats the Java code |
+| `docker compose down` | Stops the infrastructure and keeps the data |
+
+A full build runs several Gradle workers. `--max-workers=2` reduces the memory it needs.
+
 ## Project layout
 
 ```
+services/          one Spring Boot service per folder, each with its own build
+libs/              small technical libraries shared by the services
+gradle/            library versions and shared build rules
+infra/             set-up of the infrastructure containers
 frontend/          Next.js 16 + React 19 + TypeScript + Tailwind CSS (all pages are done)
   src/app/         pages
   src/components/  shared components
@@ -49,8 +76,6 @@ docs/adr/          decision records
 docs/courses/      course requirements and instructions
 docs/roadmap.md    order of work
 ```
-
-The backend (`services/`, Java 25 + Spring Boot) is not started yet; see [backend structure](docs/architecture/backend-structure.md) and Phase C of the [roadmap](docs/roadmap.md).
 
 ## License
 

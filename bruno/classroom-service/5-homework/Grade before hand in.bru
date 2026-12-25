@@ -1,0 +1,27 @@
+meta {
+  name: Grade before hand in
+  type: http
+  seq: 5
+}
+
+put {
+  url: {{gateway}}/api/v1/homework/{{homework_id}}/grade
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{teacher_token}}
+}
+
+body:json {
+  {
+    "grade": "5"
+  }
+}
+
+tests {
+  test("answers 409", function () {
+    expect(res.getStatus()).to.equal(409);
+  });
+}

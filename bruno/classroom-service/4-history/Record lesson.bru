@@ -1,0 +1,31 @@
+meta {
+  name: Record lesson
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{gateway}}/api/v1/lesson-history
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{teacher_token}}
+}
+
+body:json {
+  {
+    "student_id": "{{student_id}}",
+    "lesson_id": "{{lesson_id}}",
+    "date": "2027-03-15",
+    "topic": "Travel",
+    "duration": 60
+  }
+}
+
+tests {
+  test("answers 201", function () {
+    expect(res.getStatus()).to.equal(201);
+  });
+}

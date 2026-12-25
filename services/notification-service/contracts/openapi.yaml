@@ -1,0 +1,263 @@
+openapi: 3.0.3
+info:
+  title: notification-service
+  description: >-
+    Notifications of the signed-in user, and messages between a teacher and their
+    own students. New notifications and messages are also pushed live over the
+    WebSocket at /ws, as {"kind": "notification" | "message", "body": {...}}.
+    Everything pushed is stored, so it can always be read here.
+  version: 1.0.0
+servers:
+  - url: http://localhost:8084
+security:
+  - bearer: []
+tags:
+  - name: Notifications
+  - name: Messages
+
+paths:
+  /api/v1/notifications:
+    get:
+      tags: [Notifications]
+      operationId: listNotifications
+      summary: List own notifications
+      parameters:
+        - { name: page, in: query, schema: { type: integer, minimum: 0, maximum: 10000, default: 0 } }
+        - { name: size, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 20 } }
+      responses:
+        '200':
+          description: One page of notifications, newest first
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/NotificationPage' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+  /api/v1/notifications/{id}/read:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      tags: [Notifications]
+      operationId: markNotificationRead
+      summary: Mark one notification as read
+      description: Repeating the request changes nothing.
+      responses:
+        '200':
+          description: The notification
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Notification' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /api/v1/notifications/read-all:
+    post:
+      tags: [Notifications]
+      operationId: markAllNotificationsRead
+      summary: Mark all own notifications as read
+      responses:
+        '204': { description: Marked as read }
+        '401': { $ref: '#/components/responses/Problem' }
+  /api/v1/messages:
+    get:
+      tags: [Messages]
+      operationId: listMessages
+      summary: List the messages of one conversation
+      description: The teacher of the student, and the student with their own id.
+      parameters:
+        - { $ref: '#/components/parameters/StudentId' }
+        - { name: page, in: query, schema: { type: integer, minimum: 0, maximum: 10000, default: 0 } }
+        - { name: size, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 50 } }
+      responses:
+        '200':
+          description: One page of messages, newest first
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MessagePage' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+    post:
+      tags: [Messages]
+      operationId: sendMessage
+      summary: Send a message
+      description: The sender is the signed-in user.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NewMessage' }
+      responses:
+        '201':
+          description: The stored message
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Message' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /api/v1/messages/latest:
+    get:
+      tags: [Messages]
+      operationId: listLatestMessages
+      summary: The latest message of every conversation of the teacher
+      responses:
+        '200':
+          description: At most one message per student, newest first
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/Message' } }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+  /api/v1/messages/read:
+    post:
+      tags: [Messages]
+      operationId: markMessagesRead
+      summary: Mark the messages of the other person as read
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Conversation' }
+      responses:
+        '204': { description: Marked as read }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /api/v1/messages/unread-counts:
+    get:
+      tags: [Messages]
+      operationId: getUnreadCounts
+      summary: Unread messages of the teacher, per student
+      responses:
+        '200':
+          description: Student id to number. Students without unread messages are left out.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: { type: integer, format: int64 }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+  /api/v1/messages/unread-count:
+    get:
+      tags: [Messages]
+      operationId: getUnreadCount
+      summary: Unread messages in one conversation
+      parameters:
+        - { $ref: '#/components/parameters/StudentId' }
+      responses:
+        '200':
+          description: Number of unread messages of the other person
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/UnreadCount' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+
+components:
+  securitySchemes:
+    bearer: { type: http, scheme: bearer, bearerFormat: JWT }
+  parameters:
+    StudentId:
+      { name: student_id, in: query, required: true, schema: { type: string, format: uuid } }
+  responses:
+    Problem:
+      description: Problem details (RFC 9457)
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+  schemas:
+    NotificationType:
+      type: string
+      enum:
+        - USER_REGISTERED
+        - LESSON_DRAFT_CREATED
+        - GENERATION_FAILED
+        - LESSON_ASSIGNED
+        - LESSON_UNASSIGNED
+        - HOMEWORK_ASSIGNED
+        - HOMEWORK_SUBMITTED
+        - HOMEWORK_GRADED
+        - HOMEWORK_DUE_SOON
+        - SCHEDULE_LESSON_CREATED
+        - SCHEDULE_LESSON_CANCELLED
+    Notification:
+      type: object
+      required: [id, type, title, text, link, read, created_at]
+      properties:
+        id: { type: string, format: uuid }
+        type: { $ref: '#/components/schemas/NotificationType' }
+        title: { type: string, maxLength: 200 }
+        text: { type: string, maxLength: 1000 }
+        link: { type: string, maxLength: 500, pattern: '^/', description: Path in the frontend. }
+        read: { type: boolean }
+        created_at: { type: string, format: date-time }
+    NotificationPage:
+      type: object
+      required: [items, page, size, total, unread_count]
+      properties:
+        items: { type: array, maxItems: 100, items: { $ref: '#/components/schemas/Notification' } }
+        page: { type: integer }
+        size: { type: integer }
+        total: { type: integer, format: int64 }
+        unread_count: { type: integer, format: int64, description: Unread notifications on all pages. }
+    MessageSender:
+      type: string
+      enum: [student, teacher]
+    Message:
+      type: object
+      required: [id, student_id, sender, text, created_at]
+      properties:
+        id: { type: string, format: uuid }
+        student_id: { type: string, format: uuid }
+        sender: { $ref: '#/components/schemas/MessageSender' }
+        text: { type: string, maxLength: 4000, description: "Plain text, as it was sent." }
+        created_at: { type: string, format: date-time }
+        read_at: { type: string, format: date-time, description: Absent while unread. }
+    MessagePage:
+      type: object
+      required: [items, page, size, total]
+      properties:
+        items: { type: array, maxItems: 100, items: { $ref: '#/components/schemas/Message' } }
+        page: { type: integer }
+        size: { type: integer }
+        total: { type: integer, format: int64 }
+    NewMessage:
+      type: object
+      required: [student_id, text]
+      properties:
+        student_id: { type: string, format: uuid }
+        text: { type: string, minLength: 1, maxLength: 4000, pattern: '\s*\S[\s\S]*' }
+    Conversation:
+      type: object
+      required: [student_id]
+      properties:
+        student_id: { type: string, format: uuid }
+    UnreadCount:
+      type: object
+      required: [count]
+      properties:
+        count: { type: integer, format: int64 }
+    Problem:
+      type: object
+      properties:
+        type: { type: string, maxLength: 200 }
+        title: { type: string, maxLength: 200 }
+        status: { type: integer }
+        detail: { type: string, maxLength: 1000 }
+        instance: { type: string, maxLength: 500 }
+        errors:
+          type: array
+          maxItems: 100
+          items: { $ref: '#/components/schemas/FieldError' }
+    FieldError:
+      type: object
+      required: [field, message]
+      properties:
+        field: { type: string, maxLength: 200 }
+        message: { type: string, maxLength: 500 }

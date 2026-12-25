@@ -1,0 +1,28 @@
+meta {
+  name: Publish the lesson
+  type: http
+  seq: 9
+}
+
+post {
+  url: {{gateway}}/api/v1/lessons/{{lesson_id}}/publish
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{teacher_token}}
+}
+
+body:json {
+  { "version": {{version}} }
+}
+
+script:post-response {
+  bru.setVar("version", res.body.version);
+}
+
+assert {
+  res.status: eq 200
+  res.body.status: eq PUBLISHED
+}

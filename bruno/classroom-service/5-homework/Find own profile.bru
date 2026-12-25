@@ -1,0 +1,29 @@
+meta {
+  name: Find own profile
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{gateway}}/api/v1/students/by-user/{{student_user_id}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{student_token}}
+}
+
+script:post-response {
+  bru.setVar("own_student_id", res.body.id);
+}
+
+tests {
+  test("answers 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("hides the notes", function () {
+    expect(res.body.notes).to.equal(undefined);
+  });
+}

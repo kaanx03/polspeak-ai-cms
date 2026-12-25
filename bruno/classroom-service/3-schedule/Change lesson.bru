@@ -1,0 +1,27 @@
+meta {
+  name: Change lesson
+  type: http
+  seq: 5
+}
+
+patch {
+  url: {{gateway}}/api/v1/schedule/lessons/{{lesson_id}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{teacher_token}}
+}
+
+body:json {
+  {
+    "title": "Conversation"
+  }
+}
+
+tests {
+  test("answers 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+}

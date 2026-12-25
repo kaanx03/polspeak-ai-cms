@@ -1,0 +1,58 @@
+# content-service
+
+The curriculum, lessons, and who may open which lesson. The API is described in [openapi.yaml](contracts/openapi.yaml).
+
+| | |
+|---|---|
+| Port | 8082 |
+| Health | http://localhost:8082/actuator/health |
+| Metrics, for signed-in users | http://localhost:8082/actuator/metrics, cache hits and misses under `cache.gets` |
+| Database | PostgreSQL, schema `content` |
+| Redis | Cache of single lessons and of the topic list of each teacher |
+| Events sent | `polspeak.lesson-events` |
+| Events read | `polspeak.classroom-events`, `polspeak.generation-events` |
+
+## Run it
+
+From the root of the repository:
+
+```bash
+infra/create-env.sh                        # once: creates .env with random secrets
+docker compose up -d --wait postgres redis kafka
+./gradlew publishLibraries                 # once, and after a change in libs/
+./gradlew -p services/content-service bootRun
+```
+
+Requests need a token of [user-service](../user-service/README.md). With `DEMO_DATA=true` the first start adds a curriculum from A1 to C2 and six sample lessons for the demonstration teacher.
+
+## Lessons
+
+- A lesson is a list of modules of 19 types, stored as one JSON document.
+- A **draft** only has to be well formed: unique ids, gaps that match their `{{1}}` placeholders and have answers, at most one correct quiz option, allowed addresses, no HTML.
+- A **published** lesson also has to be complete, and stays so when it is saved.
+- A refused lesson gets 422. `detail` names the first module at fault and `errors` lists all of them.
+- A save names the version it is based on; an outdated one gets 409.
+- Embedded pages come only from the site of their module type, over https. Links and files may be on any https address; files may also be uploaded ones (`/api/v1/media/`).
+- A student reads only lessons that are published and assigned to them. Everything else is 404.
+
+Who is assigned what comes from the events of classroom-service. If Redis is down, everything is read from the database.
+
+## Settings
+
+| Variable | Meaning |
+|---|---|
+| `CONTENT_DB_PASSWORD` | Password of the database user `content` |
+| `POSTGRES_HOST`, `POSTGRES_PORT` | Database, by default `localhost:5432` |
+| `REDIS_HOST`, `REDIS_PORT` | Cache, by default `localhost:6379` |
+| `KAFKA_BOOTSTRAP_SERVERS` | Kafka, by default `localhost:9092` |
+| `JWKS_URI` | Public key of user-service |
+| `DEMO_DATA` | `true` adds the demonstration data once |
+
+## Tests
+
+```bash
+./gradlew -p services/content-service test              # rules, nothing else needed
+./gradlew -p services/content-service integrationTest   # PostgreSQL and Redis through Testcontainers
+```
+
+The same requests with checks and error cases are in the [Bruno collection](../../bruno/content-service). They need a `teacher_token` and a `student_token`.

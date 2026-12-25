@@ -1,0 +1,71 @@
+# ai-service
+
+Lesson drafts, quality checks, editor actions, level estimate and the daily usage budget. The API is described in [openapi.yaml](contracts/openapi.yaml), the design in [AI generation](../../docs/architecture/ai-generation.md).
+
+| | |
+|---|---|
+| Port | 8085 |
+| Health | http://localhost:8085/actuator/health |
+| Database | PostgreSQL, schema `ai` |
+| Redis | Budgets and the limit on requests; without it generation answers 503 |
+| Kafka | Writes `polspeak.generation-events`, reads it and `polspeak.lesson-events` |
+| Calls | content-service, for the topic of a request |
+
+## Run it
+
+From the root of the repository:
+
+```bash
+infra/create-env.sh                        # once: creates .env with random secrets
+docker compose up -d --wait postgres redis kafka
+./gradlew publishLibraries                 # once, and after a change in libs/
+./gradlew -p services/ai-service bootRun
+```
+
+A generation needs user-service (for the token of this service) and content-service (for the topic). Until they answer, the job waits and is tried again.
+
+## The fake provider
+
+`AI_PROVIDER` is `fake`, the only provider so far. It returns fixed lessons for each level and needs no key and no network. A marker in the note of a request breaks its answers on purpose. In the editor the marker goes in the source text.
+
+| Marker | What happens |
+|---|---|
+| `[fake:two-correct]` | The first answer has a quiz with two correct options, the next one is good |
+| `[fake:always-broken]` | Every answer is broken, so the job fails |
+| `[fake:too-hard]` | Every answer is at C2, so the level check fails for easier levels |
+| `[fake:down]` | The provider is unavailable, so the job is deferred |
+
+## Level estimate
+
+The build downloads three files, checks their SHA-256 and packs the parts that are used. They are not part of the repository.
+
+| Data | Source | Licence and terms |
+|---|---|---|
+| CEFR-J Vocabulary Profile 1.5, A1 to B2 | [Open Language Profiles](https://github.com/openlanguageprofiles/olp-en-cefrj) | Free for research and commercial use with a citation: *The CEFR-J Wordlist Version 1.5*, compiled by Yukio Tono, Tokyo University of Foreign Studies |
+| Octanove Vocabulary Profile C1/C2 1.0 | [Open Language Profiles](https://github.com/openlanguageprofiles/olp-en-cefrj) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), Octanove Labs |
+| WordNet exception lists (irregular forms) | [NLTK data](https://github.com/nltk/nltk_data) | [WordNet licence](https://wordnet.princeton.edu/license-and-commercial-use), Princeton University |
+
+## Settings
+
+| Variable | Meaning |
+|---|---|
+| `AI_DB_PASSWORD` | Password of the database user `ai` |
+| `AI_SERVICE_SECRET` | Secret of the service account |
+| `AI_PROVIDER` | `fake` |
+| `REDIS_HOST`, `REDIS_PORT`, `KAFKA_BOOTSTRAP_SERVERS` | Where Redis and Kafka are |
+| `CONTENT_SERVICE_URL`, `USER_SERVICE_URL`, `JWKS_URI` | Where the other services are |
+
+Budget, limits, time limits and the level check are under `ai` in [application.yml](src/main/resources/application.yml).
+
+## Tests
+
+```bash
+./gradlew -p services/ai-service test              # nothing else needed
+./gradlew -p services/ai-service integrationTest   # PostgreSQL and Redis through Testcontainers
+```
+
+The [Bruno requests](../../bruno/ai-service) go through the gateway and need a topic of the teacher:
+
+```bash
+bru run ai-service --env local --env-var teacher_token=... --env-var student_token=... --env-var topic_id=...
+```

@@ -1,0 +1,38 @@
+spring:
+  application.name: api-gateway
+  config.import: optional:file:../../.env[.properties],optional:file:.env[.properties]
+  data.redis:
+    host: ${REDIS_HOST:localhost}
+    port: ${REDIS_PORT:6379}
+    connect-timeout: 1s
+    timeout: 1s
+  cloud.gateway.server.webflux:
+    httpclient:
+      connect-timeout: 2000
+      response-timeout: 30s
+
+server:
+  port: 8080
+  shutdown: graceful
+
+management:
+  endpoints.web.exposure.include: health
+  # Without Redis the gateway works on, but without limits and the list of ended sessions.
+  health.redis.enabled: false
+
+eureka:
+  client:
+    service-url.defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
+    registry-fetch-interval-seconds: 5
+  instance:
+    hostname: ${HOSTNAME:localhost}
+    instance-id: ${spring.application.name}:${eureka.instance.hostname}:${server.port}
+    lease-renewal-interval-in-seconds: 5
+    lease-expiration-duration-in-seconds: 15
+
+polspeak:
+  jwks-uri: ${JWKS_URI:http://localhost:8081/.well-known/jwks.json}
+  frontend-url: ${FRONTEND_URL:http://localhost:3000}
+  request-limit:
+    per-second: 20
+    burst: 60

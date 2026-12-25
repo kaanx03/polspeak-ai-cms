@@ -1,0 +1,19 @@
+meta {
+  name: Delete an account
+  type: http
+  seq: 15
+}
+
+delete {
+  url: {{gateway}}/api/v1/users/{{new_user}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{admin_token}}
+}
+
+assert {
+  res.status: eq 204
+}

@@ -1,0 +1,21 @@
+meta {
+  name: Unread counts as student
+  type: http
+  seq: 12
+}
+
+get {
+  url: {{gateway}}/api/v1/messages/unread-counts
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{student_token}}
+}
+
+
+assert {
+  res.status: eq 403
+}
+

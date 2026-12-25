@@ -1,0 +1,21 @@
+meta {
+  name: Read group
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{gateway}}/api/v1/groups/{{group_id}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{teacher_token}}
+}
+
+tests {
+  test("answers 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+}

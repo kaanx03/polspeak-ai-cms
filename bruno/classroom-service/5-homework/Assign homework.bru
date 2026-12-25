@@ -1,0 +1,32 @@
+meta {
+  name: Assign homework
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{gateway}}/api/v1/homework
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{teacher_token}}
+}
+
+body:json {
+  {
+    "student_id": "{{own_student_id}}",
+    "title": "Write about a trip"
+  }
+}
+
+script:post-response {
+  bru.setVar("homework_id", res.body.id);
+}
+
+tests {
+  test("answers 201", function () {
+    expect(res.getStatus()).to.equal(201);
+  });
+}

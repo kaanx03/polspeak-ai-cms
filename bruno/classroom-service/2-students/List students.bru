@@ -1,0 +1,29 @@
+meta {
+  name: List students
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{gateway}}/api/v1/students?group_id={{group_id}}
+  body: none
+  auth: bearer
+}
+
+params:query {
+  group_id: {{group_id}}
+}
+
+auth:bearer {
+  token: {{teacher_token}}
+}
+
+tests {
+  test("answers 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("contains the group members", function () {
+    expect(res.body.length).to.be.at.least(1);
+  });
+}
