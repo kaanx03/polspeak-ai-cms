@@ -24,8 +24,10 @@ The order in which PolSpeak is built, and what each step contributes to the two 
 | Area | Today |
 |---|---|
 | Frontend | All teacher and student pages exist, see [screens](product/screens.md). They call the API at `/api/v1` and show empty pages until it exists. |
-| Backend, database, containers, CI | Not started |
-| Tests | None. Type check, lint and build of the frontend pass. |
+| Backend | Seven services that report their health |
+| Infrastructure | PostgreSQL, Redis and Kafka in Docker Compose |
+| CI | Defined, first run not yet observed |
+| Tests | Unit tests of the libraries, start-up test of each service. Type check, lint and build of the frontend pass. |
 
 **Known gaps in the frontend**
 
@@ -73,9 +75,9 @@ IT: W4, system design, technologies · Lab: report
 
 IT: W5, code quality · Lab: 6 (first part), 13
 
-- [ ] Gradle builds, the seven service folders and both libraries, see [backend structure](architecture/backend-structure.md)
-- [ ] `compose.yaml` with PostgreSQL, Redis and Kafka, with health checks
-- [ ] CI: build and tests for each service, formatting and static analysis, frontend checks, scan for secrets
+- [x] Gradle builds, the seven service folders and both libraries, see [backend structure](architecture/backend-structure.md)
+- [x] `compose.yaml` with PostgreSQL, Redis and Kafka, with health checks
+- [ ] CI: build and tests for each service, formatting and static analysis, frontend checks, scan for secrets (defined, first run not yet observed)
 
 *Done when* one command starts the infrastructure, an empty service reports healthy, and CI is green.
 

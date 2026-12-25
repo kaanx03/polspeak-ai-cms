@@ -1,0 +1,9 @@
+spring:
+  application.name: content-service
+  threads.virtual.enabled: true
+
+server:
+  port: 8082
+  shutdown: graceful
+
+management.endpoints.web.exposure.include: health

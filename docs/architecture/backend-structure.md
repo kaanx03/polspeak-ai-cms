@@ -12,7 +12,9 @@ A service therefore uses only what another service *publishes*, never its folder
 polspeak-ai-cms/
 ├── settings.gradle.kts         joins the separate builds
 ├── gradlew
-├── gradle/libs.versions.toml   library versions in one place
+├── gradle/
+│   ├── libs.versions.toml      library versions in one place
+│   └── build-logic/            shared build rules: Java version, formatting, analysis, tests
 ├── compose.yaml                the local system
 ├── .env.example                list of settings, without real secrets
 ├── services/
@@ -36,6 +38,7 @@ polspeak-ai-cms/
 |---|---|---|
 | API contracts and stubs | Yes | Published by the service that owns them |
 | Small technical code | Yes | A library with its own version |
+| Build rules and library versions | Yes | `gradle/`. A service that moves out takes a copy. |
 | Business classes, such as `Lesson` | No | Each service has its own |
 | Database tables | No | Through the API or events |
 | Generated clients | No | Each caller generates its own |

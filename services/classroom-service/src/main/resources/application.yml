@@ -1,0 +1,9 @@
+spring:
+  application.name: classroom-service
+  threads.virtual.enabled: true
+
+server:
+  port: 8083
+  shutdown: graceful
+
+management.endpoints.web.exposure.include: health

@@ -1,0 +1,9 @@
+spring:
+  application.name: discovery-server
+  threads.virtual.enabled: true
+
+server:
+  port: 8761
+  shutdown: graceful
+
+management.endpoints.web.exposure.include: health

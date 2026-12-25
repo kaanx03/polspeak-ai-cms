@@ -9,3 +9,8 @@
 *.jpg binary
 *.ico binary
 *.webp binary
+
+# Gradle wrapper
+gradlew text eol=lf
+*.bat text eol=crlf
+*.jar binary

@@ -1,0 +1,9 @@
+spring:
+  application.name: api-gateway
+  threads.virtual.enabled: true
+
+server:
+  port: 8080
+  shutdown: graceful
+
+management.endpoints.web.exposure.include: health
