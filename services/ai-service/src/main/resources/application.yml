@@ -68,7 +68,7 @@ ai:
     jobs: 10
     window: 5m
   call:
-    timeout: 60s
+    timeout: ${AI_CALL_TIMEOUT:60s}
     short-lesson-tokens: 2000
     normal-lesson-tokens: 3000
     long-lesson-tokens: 4000

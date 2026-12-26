@@ -37,7 +37,7 @@ A generation needs discovery-server, user-service (for the token of this service
 
 ## Real lessons with OpenRouter
 
-Create a key with a credit limit at [openrouter.ai](https://openrouter.ai/settings/keys) and set two lines in `.env`:
+Create a key with a credit limit at [openrouter.ai](https://openrouter.ai/settings/keys) and set two lines in `.env`. The other settings of the models are there too:
 
 ```bash
 AI_PROVIDER=openrouter
@@ -83,6 +83,7 @@ The build downloads three files, checks their SHA-256 and packs the parts that a
 | `OPENROUTER_FALLBACK_MODEL` | Second model, asked if the first one fails; none if not set |
 | `OPENROUTER_FALLBACK_REASONING` | The same as `OPENROUTER_REASONING` for the second model |
 | `OPENROUTER_DATA_COLLECTION` | `deny` (default) uses only providers that do not keep the texts, `allow` uses all |
+| `AI_CALL_TIMEOUT` | How long one call to a model may take, `60s` if not set |
 | `REDIS_HOST`, `REDIS_PORT`, `KAFKA_BOOTSTRAP_SERVERS` | Where Redis and Kafka are |
 | `EUREKA_URL` | Discovery server, which knows the other services |
 | `JWKS_URI` | Public key for checking tokens |
