@@ -6,6 +6,7 @@ import {
   CEFR_LEVELS,
   createGeneration,
   fetchCurriculumTopics,
+  fetchTopicsWithoutLesson,
   fetchUsage,
   toCefrLevel,
   type CefrLevel,
@@ -35,6 +36,9 @@ const TYPES: { value: TextModuleType; label: string }[] = [
   { value: "true_false", label: "True or false" },
 ];
 
+/** How many topics without a lesson are offered. */
+const SUGGESTIONS = 3;
+
 interface GenerateDialogProps {
   level?: CefrLevel;
   onClose: () => void;
@@ -44,6 +48,7 @@ interface GenerateDialogProps {
 /** The request for a draft that the AI writes in the background. */
 export default function GenerateDialog({ level: firstLevel = "A1", onClose, onStarted }: GenerateDialogProps) {
   const [topics, setTopics] = useState<CurriculumTopic[]>([]);
+  const [withoutLesson, setWithoutLesson] = useState<CurriculumTopic[]>([]);
   const [usage, setUsage] = useState<Usage | null>(null);
   const [level, setLevel] = useState(firstLevel);
   const [topicId, setTopicId] = useState("");
@@ -53,10 +58,13 @@ export default function GenerateDialog({ level: firstLevel = "A1", onClose, onSt
 
   useEffect(() => {
     runAsync(async () => setTopics(await fetchCurriculumTopics()));
+    runAsync(async () => setWithoutLesson(await fetchTopicsWithoutLesson()));
     runAsync(async () => setUsage(await fetchUsage()));
   }, []);
 
   const ofLevel = topics.filter((topic) => topic.level === level);
+
+  const suggested = withoutLesson.filter((topic) => topic.level === level).slice(0, SUGGESTIONS);
 
   const toggle = (type: TextModuleType) => {
     const next = new Set(types);
@@ -109,6 +117,22 @@ export default function GenerateDialog({ level: firstLevel = "A1", onClose, onSt
           </select>
         </label>
       </div>
+      {suggested.length > 0 && (
+        <div role="group" aria-label="Topics without a lesson" className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+          No lesson yet:
+          {suggested.map((topic) => (
+            <button
+              key={topic.id}
+              type="button"
+              aria-pressed={topicId === topic.id}
+              onClick={() => setTopicId(topic.id)}
+              className="rounded-full border border-violet-200 bg-violet-50 px-2.5 py-1 font-medium text-violet-700 hover:bg-violet-100"
+            >
+              {topic.title}
+            </button>
+          ))}
+        </div>
+      )}
 
       <fieldset>
         <legend className="mb-1">Length</legend>

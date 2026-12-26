@@ -8,8 +8,10 @@ import com.polspeak.content.lesson.application.CreateLessonUseCase;
 import com.polspeak.content.lesson.application.PublishLessonUseCase;
 import com.polspeak.content.lesson.domain.LessonContent;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.ApplicationArguments;
@@ -63,7 +65,15 @@ class DemoData implements ApplicationRunner {
     Map<String, TopicSnapshot> created = new HashMap<>();
     for (DemoCurriculum.Topic topic : DemoCurriculum.TOPICS) {
       var draft =
-          new TopicDraft(topic.level(), topic.category(), topic.title(), topic.description(), null);
+          new TopicDraft(
+              topic.level(),
+              topic.category(),
+              topic.title(),
+              topic.description(),
+              null,
+              DemoCurriculum.PREREQUISITES.getOrDefault(topic.title(), List.of()).stream()
+                  .map(title -> created.get(title).id())
+                  .collect(Collectors.toSet()));
       created.put(topic.title(), createTopic.create(OWNER, draft));
     }
     for (DemoLessons.Sample sample : DemoLessons.all()) {

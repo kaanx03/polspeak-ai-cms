@@ -4,6 +4,7 @@ import Sidebar from "@/components/Sidebar";
 import Link from "next/link";
 import { notFound, useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
+import ArchivedLessons from "@/components/lesson/ArchivedLessons";
 import GenerateDialog from "@/components/lesson/generate/GenerateDialog";
 import GenerationList from "@/components/lesson/generate/GenerationList";
 import { useToast } from "@/contexts/ToastContext";
@@ -256,6 +257,7 @@ function LevelLessons({ level }: { level: CefrLevel }) {
                 ))}
               </div>
             )}
+            <ArchivedLessons level={level} onRestored={() => void loadLessons()} />
           </div>
         </div>
       </main>

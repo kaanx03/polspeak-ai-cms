@@ -5,7 +5,9 @@ import {
   ApiError,
   errorMessage,
   fetchLessonContentById,
+  archiveLessonContent,
   publishLessonContent,
+  restoreLessonContent,
   unpublishLessonContent,
   updateLessonContent,
   type LessonContent,
@@ -128,6 +130,13 @@ export function useLessonDraft(id: string) {
     [id, save, send],
   );
 
+  const archive = useCallback(
+    async () => (await save()) && send(() => archiveLessonContent(id, version.current)),
+    [id, save, send],
+  );
+
+  const restore = useCallback(() => send(() => restoreLessonContent(id, version.current)), [id, send]);
+
   useEffect(() => runAsync(load), [load]);
 
   useEffect(() => {
@@ -141,5 +150,5 @@ export function useLessonDraft(id: string) {
     };
   }, [save]);
 
-  return { lesson, draft, saveState, change, save, publish, unpublish, reload: load };
+  return { lesson, draft, saveState, change, save, publish, unpublish, archive, restore, reload: load };
 }

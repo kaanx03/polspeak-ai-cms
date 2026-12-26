@@ -3,6 +3,8 @@ package com.polspeak.content.lesson.application;
 import com.polspeak.content.curriculum.domain.CurriculumTopicRepository;
 import com.polspeak.content.lesson.domain.LessonContent;
 import com.polspeak.content.lesson.domain.LessonRepository;
+import com.polspeak.content.lesson.domain.SavedVersion;
+import com.polspeak.content.lesson.domain.SavedVersionRepository;
 import java.time.Clock;
 import java.time.temporal.ChronoUnit;
 import java.util.Objects;
@@ -16,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class UpdateLessonUseCase {
 
   private final LessonRepository lessons;
+  private final SavedVersionRepository versions;
   private final CurriculumTopicRepository topics;
   private final LessonAnnouncements announcements;
   private final ApplicationEventPublisher changes;
@@ -24,12 +27,14 @@ public class UpdateLessonUseCase {
 
   UpdateLessonUseCase(
       LessonRepository lessons,
+      SavedVersionRepository versions,
       CurriculumTopicRepository topics,
       LessonAnnouncements announcements,
       ApplicationEventPublisher changes,
       TopicTitles titles,
       Clock clock) {
     this.lessons = lessons;
+    this.versions = versions;
     this.topics = topics;
     this.announcements = announcements;
     this.changes = changes;
@@ -55,6 +60,9 @@ public class UpdateLessonUseCase {
             Objects.requireNonNullElse(edit.modules(), current.modules())),
         clock.instant().truncatedTo(ChronoUnit.MICROS));
     lessons.flush(); // raises the version before it is read
+    if (!lesson.content().equals(current)) {
+      versions.save(SavedVersion.next(lesson, versions.lastNumber(id) + 1));
+    }
     announcements.updated(lesson);
     changes.publishEvent(new LessonChanged(id));
     return titles.describe(LessonSnapshot.of(lesson));

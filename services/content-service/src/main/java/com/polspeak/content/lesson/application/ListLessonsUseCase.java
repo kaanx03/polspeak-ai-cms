@@ -2,6 +2,7 @@ package com.polspeak.content.lesson.application;
 
 import com.polspeak.content.lesson.domain.Lesson;
 import com.polspeak.content.lesson.domain.LessonRepository;
+import com.polspeak.content.lesson.domain.LessonStatus;
 import jakarta.persistence.criteria.Predicate;
 import java.util.ArrayList;
 import java.util.UUID;
@@ -47,6 +48,8 @@ public class ListLessonsUseCase {
       }
       if (query.status() != null) {
         conditions.add(criteria.equal(lesson.get("status"), query.status()));
+      } else {
+        conditions.add(criteria.notEqual(lesson.get("status"), LessonStatus.ARCHIVED));
       }
       return criteria.and(conditions.toArray(Predicate[]::new));
     };

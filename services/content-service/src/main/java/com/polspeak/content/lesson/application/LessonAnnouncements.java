@@ -27,6 +27,10 @@ class LessonAnnouncements {
     send("lesson.updated", lesson);
   }
 
+  void archived(Lesson lesson) {
+    send("lesson.archived", lesson);
+  }
+
   private void send(String type, Lesson lesson) {
     events.publish(
         type,

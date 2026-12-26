@@ -25,6 +25,7 @@ class IndexUpdates implements BroadcastEventHandler {
         "lesson.draft-created",
         "lesson.updated",
         "lesson.published",
+        "lesson.archived",
         "lesson.deleted");
   }
 

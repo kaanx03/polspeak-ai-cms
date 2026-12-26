@@ -56,6 +56,7 @@ polspeak:
   search:
     duplicate-from: 0.6 # share of three-word sequences that two lessons have in common
     compare-every: 5m
+  comparison.most-changes: 2000 # above this number of changed words a text counts as replaced
   files.folder: ${FILES_FOLDER:data/files} # shared by all copies of the service
   # A curriculum and sample lessons for demonstrations
   demo-data: ${DEMO_DATA:false}

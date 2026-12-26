@@ -2,10 +2,12 @@ package com.polspeak.content;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpMethod;
+import org.springframework.test.web.servlet.assertj.MvcTestResult;
 
 class CurriculumApiTest extends AbstractApiTest {
 
@@ -75,5 +77,79 @@ class CurriculumApiTest extends AbstractApiTest {
     var kept = body(send(HttpMethod.GET, path, owner, null));
     assertThat(kept.get("topic_id").isNull()).isTrue();
     assertThat(kept.get("version")).isEqualTo(lesson.get("version"));
+  }
+
+  private MvcTestResult require(String topic, String... prerequisites) {
+    return send(
+        HttpMethod.PATCH,
+        TOPICS + "/" + topic,
+        owner,
+        Map.of("prerequisite_ids", List.of(prerequisites)));
+  }
+
+  private String next(String... covered) {
+    var result =
+        send(
+            HttpMethod.POST,
+            TOPICS + "/next",
+            owner,
+            Map.of("covered_topic_ids", List.of(covered)));
+    assertThat(result).hasStatus(200);
+    return body(result).path("topic").path("title").asString("");
+  }
+
+  @Test
+  void prerequisitesDecideAboutTheNextTopic() {
+    var perfect = createTopic("Present perfect");
+    var past = createTopic("Past simple");
+    assertThat(require(perfect, past)).hasStatus(200);
+
+    assertThat(next()).isEqualTo("Past simple");
+    assertThat(next(past)).isEqualTo("Present perfect");
+    assertThat(next(past, perfect)).isEmpty();
+
+    assertThat(send(HttpMethod.DELETE, TOPICS + "/" + past, owner, null)).hasStatus(204);
+    assertThat(next()).isEqualTo("Present perfect");
+    assertThat(
+            body(send(HttpMethod.GET, TOPICS + "/" + perfect, owner, null)).get("prerequisite_ids"))
+        .isEmpty();
+  }
+
+  @Test
+  void aCircleIsRefusedAndNamed() {
+    var one = createTopic("One");
+    var two = createTopic("Two");
+    var three = createTopic("Three");
+    assertThat(require(two, one)).hasStatus(200);
+    assertThat(require(three, two)).hasStatus(200);
+
+    var refused = require(one, three);
+    assertThat(refused).hasStatus(422);
+    assertThat(body(refused).get("detail").asString()).contains("One → Three → Two → One");
+    assertThat(body(send(HttpMethod.GET, TOPICS + "/" + one, owner, null)).get("prerequisite_ids"))
+        .isEmpty();
+    assertThat(require(one, one)).hasStatus(422);
+    assertThat(require(one, UUID.randomUUID().toString())).hasStatus(422);
+  }
+
+  @Test
+  void topicsWithoutALessonAreSuggestedInTheOrderOfTeaching() {
+    var perfect = createTopic("Present perfect");
+    var past = createTopic("Past simple");
+    var travel = createTopic("Travel");
+    assertThat(require(perfect, past)).hasStatus(200);
+    var lesson =
+        send(
+            HttpMethod.POST,
+            "/api/v1/lessons",
+            owner,
+            Map.of("level", "A2", "title", "On the road", "topic_id", travel));
+    assertThat(lesson).hasStatus(201);
+
+    assertThat(
+            body(send(HttpMethod.GET, TOPICS + "/without-lesson", owner, null))
+                .valueStream()
+                .map(t -> t.get("title").asString()))
+        .containsExactly("Past simple", "Present perfect");
   }
 }

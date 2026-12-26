@@ -18,6 +18,10 @@ body:json {
   { "version": {{version}} }
 }
 
+script:post-response {
+  bru.setVar("version", res.body.version);
+}
+
 assert {
   res.status: eq 200
   res.body.status: eq DRAFT

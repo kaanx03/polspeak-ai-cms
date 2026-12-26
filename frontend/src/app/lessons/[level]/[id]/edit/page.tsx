@@ -9,6 +9,7 @@ import ModuleCard from "@/components/lesson/edit/ModuleCard";
 import ShareWithStudents from "@/components/lesson/edit/ShareWithStudents";
 import { isWritable } from "@/components/lesson/edit/Suggestion";
 import { useLessonDraft, type SaveState } from "@/components/lesson/edit/useLessonDraft";
+import VersionHistory from "@/components/lesson/edit/VersionHistory";
 import Sidebar from "@/components/Sidebar";
 import { useLibrary } from "@/hooks/useLibrary";
 import { useToast } from "@/contexts/ToastContext";
@@ -17,6 +18,7 @@ import {
   errorMessage,
   estimateLevel,
   fetchCurriculumTopics,
+  fetchStudentsForSharedLesson,
   type CefrLevel,
   type CurriculumTopic,
   type LibraryFile,
@@ -25,6 +27,9 @@ import { runAsync } from "@/lib/async";
 import { CATALOG, newModule } from "@/lib/lesson/catalog";
 import type { LessonModule, ModuleType } from "@/lib/lesson/modules";
 import EditLoading from "./loading";
+
+/** What the teacher is asked to confirm. */
+type Question = { action: "unpublish" | "archive"; students: number } | { action: "delete" };
 
 function SaveStatus({ state, onReload }: { state: SaveState; onReload: () => void }) {
   switch (state.kind) {
@@ -63,15 +68,18 @@ function EstimatedLevel({ modules }: { modules: LessonModule[] }) {
   return <p>Estimated level: {level ?? "–"}</p>;
 }
 
+const studentsOf = (count: number) => (count === 1 ? "1 student" : `${count} students`);
+
 export default function LessonEditorPage() {
   const params = useParams<{ level: string; id: string }>();
   const router = useRouter();
   const { showToast } = useToast();
   const { files, folders } = useLibrary();
-  const { lesson, draft, saveState, change, publish, unpublish, reload } = useLessonDraft(params.id);
+  const { lesson, draft, saveState, change, save, publish, unpublish, archive, restore, reload } = useLessonDraft(params.id);
   const [topics, setTopics] = useState<CurriculumTopic[]>([]);
   const [revisions, setRevisions] = useState<ReadonlyMap<string, number>>(new Map());
-  const [confirmsDelete, setConfirmsDelete] = useState(false);
+  const [question, setQuestion] = useState<Question | null>(null);
+  const [showsVersions, setShowsVersions] = useState(false);
   const canvas = useRef<HTMLDivElement>(null);
   const level = lesson?.level;
 
@@ -84,6 +92,23 @@ export default function LessonEditorPage() {
     return (
       <div className="h-screen flex flex-col items-center justify-center gap-4 text-slate-600">
         <p>This lesson could not be opened.</p>
+        <Link href={`/lessons/${params.level}`} className="text-indigo-600 font-medium">Back to the lessons</Link>
+      </div>
+    );
+  }
+
+  if (lesson.status === "ARCHIVED") {
+    return (
+      <div className="h-screen flex flex-col items-center justify-center gap-4 px-4 text-center text-slate-600">
+        <p>“{lesson.title}” is archived.</p>
+        <button
+          type="button"
+          onClick={() => void restore()}
+          className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-medium"
+        >
+          Restore lesson
+        </button>
+        {saveState.kind === "outdated" && <p role="alert" className="text-sm text-red-600">{saveState.message}</p>}
         <Link href={`/lessons/${params.level}`} className="text-indigo-600 font-medium">Back to the lessons</Link>
       </div>
     );
@@ -122,13 +147,38 @@ export default function LessonEditorPage() {
       return { modules: next };
     });
 
-  const changeStatus = async () => {
-    const ok = await (isPublished ? unpublish() : publish());
-    if (ok) showToast(isPublished ? "The lesson is a draft again." : "Lesson published.", "success");
+  const publishLesson = async () => {
+    if (await publish()) showToast("Lesson published.", "success");
+  };
+
+  const unpublishLesson = async () => {
+    setQuestion(null);
+    if (await unpublish()) showToast("The lesson is a draft again.", "success");
+  };
+
+  /** Asks first if students would lose the lesson. */
+  const askAbout = async (action: "unpublish" | "archive") => {
+    const shared = isPublished ? await fetchStudentsForSharedLesson(lesson.id) : [];
+    const students = shared.filter(({ available }) => available).length;
+    if (action === "unpublish" && students === 0) await unpublishLesson();
+    else setQuestion({ action, students });
+  };
+
+  const archiveLesson = async () => {
+    setQuestion(null);
+    if (await archive()) {
+      showToast("Lesson archived.", "success");
+      router.push(`/lessons/${params.level}`);
+    }
+  };
+
+  const openVersions = async () => {
+    await save();
+    setShowsVersions(true);
   };
 
   const deleteLesson = async () => {
-    setConfirmsDelete(false);
+    setQuestion(null);
     try {
       await deleteLessonContent(lesson.id);
       showToast("Lesson deleted.", "success");
@@ -145,7 +195,7 @@ export default function LessonEditorPage() {
       </div>
 
       <main className="flex-1 flex flex-col h-full overflow-hidden bg-slate-50/50">
-        <div className="flex-shrink-0 bg-white border-b border-[#e2e8f0] px-3 md:px-6 py-3 md:py-4 flex items-center gap-2 md:gap-4">
+        <div className="flex-shrink-0 bg-white border-b border-[#e2e8f0] px-3 md:px-6 xl:pr-20 py-3 md:py-4 flex items-center gap-2 md:gap-4">
           <Link href={`/lessons/${params.level}`} aria-label="Back to the lessons" className="text-slate-400 hover:text-slate-600">
             <span aria-hidden="true" className="material-symbols-outlined block">close</span>
           </Link>
@@ -166,7 +216,16 @@ export default function LessonEditorPage() {
           <span role="status"><SaveStatus state={saveState} onReload={() => void reload()} /></span>
           <button
             type="button"
-            onClick={() => void changeStatus()}
+            aria-label="Version history"
+            title="Version history"
+            onClick={() => void openVersions()}
+            className="p-2 rounded-lg text-slate-500 hover:bg-slate-100"
+          >
+            <span aria-hidden="true" className="material-symbols-outlined block text-[20px]">history</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => void (isPublished ? askAbout("unpublish") : publishLesson())}
             className={`px-3 md:px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
               isPublished
                 ? "bg-emerald-50 hover:bg-amber-50 text-emerald-700 hover:text-amber-700 border border-emerald-200"
@@ -235,8 +294,15 @@ export default function LessonEditorPage() {
                 </div>
                 <button
                   type="button"
-                  onClick={() => setConfirmsDelete(true)}
-                  className="mt-4 w-full px-3 py-2 bg-red-50 hover:bg-red-100 text-red-600 text-xs font-medium rounded-lg transition-colors border border-red-200"
+                  onClick={() => void askAbout("archive")}
+                  className="mt-4 w-full px-3 py-2 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-medium rounded-lg transition-colors border border-slate-200"
+                >
+                  Archive Lesson
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setQuestion({ action: "delete" })}
+                  className="mt-2 w-full px-3 py-2 bg-red-50 hover:bg-red-100 text-red-600 text-xs font-medium rounded-lg transition-colors border border-red-200"
                 >
                   Delete Lesson
                 </button>
@@ -291,14 +357,37 @@ export default function LessonEditorPage() {
         </div>
       </main>
 
-      {confirmsDelete && (
+      {showsVersions && <VersionHistory lessonId={lesson.id} onClose={() => setShowsVersions(false)} />}
+
+      {question?.action === "delete" && (
         <ConfirmDialog
           title="Delete lesson?"
           confirmLabel="Delete lesson"
           onConfirm={() => void deleteLesson()}
-          onCancel={() => setConfirmsDelete(false)}
+          onCancel={() => setQuestion(null)}
         >
           “{lesson.title}” and its {modules.length} modules are deleted for good. Students can no longer open it.
+        </ConfirmDialog>
+      )}
+      {question?.action === "unpublish" && (
+        <ConfirmDialog
+          title="Unpublish lesson?"
+          confirmLabel="Unpublish lesson"
+          onConfirm={() => void unpublishLesson()}
+          onCancel={() => setQuestion(null)}
+        >
+          {studentsOf(question.students)} cannot open “{lesson.title}” until it is published again.
+        </ConfirmDialog>
+      )}
+      {question?.action === "archive" && (
+        <ConfirmDialog
+          title="Archive lesson?"
+          confirmLabel="Archive lesson"
+          onConfirm={() => void archiveLesson()}
+          onCancel={() => setQuestion(null)}
+        >
+          “{lesson.title}” leaves the lists and the search. You can restore it as a draft.
+          {question.students > 0 && ` ${studentsOf(question.students)} will lose it, and you have to share it again.`}
         </ConfirmDialog>
       )}
     </div>

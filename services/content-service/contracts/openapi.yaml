@@ -10,6 +10,7 @@ security:
 tags:
   - name: Curriculum
   - name: Lessons
+  - name: Versions
   - name: Search
   - name: Media
   - name: Internal
@@ -51,6 +52,48 @@ paths:
         '403': { $ref: '#/components/responses/Problem' }
         '422': { $ref: '#/components/responses/Problem' }
         '429': { $ref: '#/components/responses/Problem' }
+  /api/v1/curriculum/topics/next:
+    post:
+      tags: [Curriculum]
+      operationId: suggestNextTopic
+      summary: Suggest the next topic for a student
+      description: >-
+        The first topic, by level and position, that is not covered although all its prerequisites
+        are. Nothing is changed; the covered topics are in the body because the list can be long.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CoveredTopics' }
+      responses:
+        '200':
+          description: The topic, or nothing if none is left
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TopicSuggestion' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '429': { $ref: '#/components/responses/Problem' }
+
+  /api/v1/curriculum/topics/without-lesson:
+    get:
+      tags: [Curriculum]
+      operationId: listTopicsWithoutLesson
+      summary: List the topics that have no lesson yet
+      responses:
+        '200':
+          description: Topics in the order of teaching
+          content:
+            application/json:
+              schema:
+                type: array
+                maxItems: 1000
+                items: { $ref: '#/components/schemas/Topic' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '429': { $ref: '#/components/responses/Problem' }
+
   /api/v1/curriculum/topics/{id}:
     parameters:
       - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
@@ -100,6 +143,7 @@ paths:
       tags: [Lessons]
       operationId: listLessons
       summary: List the own lessons
+      description: Archived lessons are listed only with their status.
       parameters:
         - { name: level, in: query, schema: { $ref: '#/components/schemas/CefrLevel' } }
         - { name: topic_id, in: query, schema: { type: string, format: uuid } }
@@ -244,6 +288,96 @@ paths:
         '404': { $ref: '#/components/responses/Problem' }
         '409': { $ref: '#/components/responses/Problem' }
         '422': { $ref: '#/components/responses/Problem' }
+        '429': { $ref: '#/components/responses/Problem' }
+
+  /api/v1/lessons/{id}/archive:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      tags: [Lessons]
+      operationId: archiveLesson
+      summary: Archive a lesson
+      description: It leaves the lists and the search, and its students lose it.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/VersionReference' }
+      responses:
+        '200': { $ref: '#/components/responses/Lesson' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+        '429': { $ref: '#/components/responses/Problem' }
+
+  /api/v1/lessons/{id}/restore:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      tags: [Lessons]
+      operationId: restoreLesson
+      summary: Restore an archived lesson
+      description: It becomes a draft. Its students have to get it again.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/VersionReference' }
+      responses:
+        '200': { $ref: '#/components/responses/Lesson' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+        '429': { $ref: '#/components/responses/Problem' }
+
+  /api/v1/lessons/{id}/versions:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      tags: [Versions]
+      operationId: listLessonVersions
+      summary: List the saved versions of a lesson
+      responses:
+        '200':
+          description: At most 1000 versions, the newest first
+          content:
+            application/json:
+              schema:
+                type: array
+                maxItems: 1000
+                items: { $ref: '#/components/schemas/LessonVersion' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '429': { $ref: '#/components/responses/Problem' }
+
+  /api/v1/lessons/{id}/versions/comparison:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      - { name: from, in: query, required: true, schema: { type: integer, minimum: 1, maximum: 2147483647 } }
+      - { name: to, in: query, required: true, schema: { type: integer, minimum: 1, maximum: 2147483647 } }
+    get:
+      tags: [Versions]
+      operationId: compareLessonVersions
+      summary: Show what changed between two versions of a lesson
+      description: Capital letters and punctuation do not count as changed words.
+      responses:
+        '200':
+          description: The changes
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/VersionComparison' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
         '429': { $ref: '#/components/responses/Problem' }
 
   /api/v1/media/files:
@@ -582,7 +716,7 @@ components:
     TopicCategory: { type: string, enum: [GRAMMAR, VOCABULARY, SPEAKING, LISTENING, READING, WRITING, CULTURE] }
     Topic:
       type: object
-      required: [id, level, category, title, description, position, created_at, updated_at]
+      required: [id, level, category, title, description, position, prerequisite_ids, created_at, updated_at]
       properties:
         id: { type: string, format: uuid }
         level: { $ref: '#/components/schemas/CefrLevel' }
@@ -590,6 +724,7 @@ components:
         title: { type: string, maxLength: 200 }
         description: { type: string, maxLength: 2000 }
         position: { type: integer, minimum: 0, maximum: 100000 }
+        prerequisite_ids: { type: array, maxItems: 100, uniqueItems: true, items: { type: string, format: uuid } }
         created_at: { type: string, format: date-time }
         updated_at: { type: string, format: date-time }
     NewTopic:
@@ -601,6 +736,7 @@ components:
         title: { type: string, minLength: 1, maxLength: 200, pattern: '.*\S.*' }
         description: { type: string, maxLength: 2000 }
         position: { type: integer, minimum: 0, maximum: 100000 }
+        prerequisite_ids: { type: array, maxItems: 100, uniqueItems: true, items: { type: string, format: uuid } }
     TopicUpdate:
       type: object
       minProperties: 1
@@ -610,6 +746,16 @@ components:
         title: { type: string, minLength: 1, maxLength: 200, pattern: '.*\S.*' }
         description: { type: string, maxLength: 2000 }
         position: { type: integer, minimum: 0, maximum: 100000 }
+        prerequisite_ids: { type: array, maxItems: 100, uniqueItems: true, items: { type: string, format: uuid } }
+    CoveredTopics:
+      type: object
+      required: [covered_topic_ids]
+      properties:
+        covered_topic_ids: { type: array, maxItems: 500, uniqueItems: true, items: { type: string, format: uuid } }
+    TopicSuggestion:
+      type: object
+      properties:
+        topic: { $ref: '#/components/schemas/Topic' }
     TopicContext:
       type: object
       required: [id, owner_id, level, category, title, description]
@@ -695,6 +841,55 @@ components:
           maxItems: 100
           description: Replaces all modules. If not sent, they are kept. An empty list or null removes them.
           items: { $ref: '#/components/schemas/Module' }
+    LessonVersion:
+      type: object
+      required: [number, ai_draft, title, created_at]
+      properties:
+        number: { type: integer, minimum: 1 }
+        ai_draft: { type: boolean, description: The state in which the AI delivered the lesson. }
+        title: { type: string, maxLength: 200 }
+        created_at: { type: string, format: date-time }
+    TextRun:
+      type: object
+      required: [change, text]
+      properties:
+        change: { type: string, enum: [KEPT, REMOVED, ADDED] }
+        text: { type: string }
+    FieldChange:
+      type: object
+      required: [field, text]
+      properties:
+        field: { type: string, enum: [TITLE, DESCRIPTION, LEVEL, TOPIC] }
+        text: { type: array, items: { $ref: '#/components/schemas/TextRun' } }
+    BlockChange:
+      type: object
+      required: [module_id, type, change, text]
+      properties:
+        module_id: { type: string }
+        type: { type: string }
+        change:
+          type: string
+          enum: [ADDED, REMOVED, MOVED, CHANGED]
+          description: >-
+            A changed block without changed words has other settings, files or correct answers. A
+            moved block can have changed words too.
+        text: { type: array, items: { $ref: '#/components/schemas/TextRun' } }
+    VersionComparison:
+      type: object
+      required: [from, to, fields, blocks]
+      properties:
+        from: { type: integer }
+        to: { type: integer }
+        fields: { type: array, items: { $ref: '#/components/schemas/FieldChange' } }
+        blocks: { type: array, items: { $ref: '#/components/schemas/BlockChange' } }
+        ai_draft_kept:
+          type: number
+          format: double
+          minimum: 0
+          maximum: 1
+          description: >-
+            Share of the words of the AI draft that the second version still has. Missing if the
+            lesson was not generated.
     VersionReference:
       type: object
       required: [version]

@@ -104,6 +104,23 @@ public class Lesson {
     updatedAt = now;
   }
 
+  public void archive(Instant now) {
+    if (status == LessonStatus.ARCHIVED) {
+      throw new LessonStateException("The lesson is already archived.");
+    }
+    status = LessonStatus.ARCHIVED;
+    updatedAt = now;
+  }
+
+  /** Brings an archived lesson back as a draft, so that it is checked before students see it. */
+  public void restore(Instant now) {
+    if (status != LessonStatus.ARCHIVED) {
+      throw new LessonStateException("Only an archived lesson can be restored.");
+    }
+    status = LessonStatus.DRAFT;
+    updatedAt = now;
+  }
+
   /** Refuses a request that is based on an older state of the lesson. */
   public void requireVersion(int expected) {
     if (version() != expected) {

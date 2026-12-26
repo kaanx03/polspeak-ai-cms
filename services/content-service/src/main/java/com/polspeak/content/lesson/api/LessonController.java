@@ -11,6 +11,7 @@ import com.polspeak.content.api.model.LessonUpdateDto;
 import com.polspeak.content.api.model.NewLessonDto;
 import com.polspeak.content.api.model.VersionReferenceDto;
 import com.polspeak.content.curriculum.domain.CefrLevel;
+import com.polspeak.content.lesson.application.ArchiveLessonUseCase;
 import com.polspeak.content.lesson.application.CreateLessonUseCase;
 import com.polspeak.content.lesson.application.DeleteLessonUseCase;
 import com.polspeak.content.lesson.application.GetLessonUseCase;
@@ -21,6 +22,7 @@ import com.polspeak.content.lesson.application.ListLessonsUseCase;
 import com.polspeak.content.lesson.application.ModuleMapper;
 import com.polspeak.content.lesson.application.PublishLessonUseCase;
 import com.polspeak.content.lesson.application.ReorderLessonsUseCase;
+import com.polspeak.content.lesson.application.RestoreLessonUseCase;
 import com.polspeak.content.lesson.application.UnpublishLessonUseCase;
 import com.polspeak.content.lesson.application.UpdateLessonUseCase;
 import com.polspeak.content.lesson.domain.LessonContent;
@@ -46,6 +48,8 @@ class LessonController implements LessonsApi {
   private final DeleteLessonUseCase deleteLesson;
   private final PublishLessonUseCase publishLesson;
   private final UnpublishLessonUseCase unpublishLesson;
+  private final ArchiveLessonUseCase archiveLesson;
+  private final RestoreLessonUseCase restoreLesson;
   private final ReorderLessonsUseCase reorderLessons;
   private final LessonDtoMapper mapper;
   private final ModuleMapper modules;
@@ -58,6 +62,8 @@ class LessonController implements LessonsApi {
       DeleteLessonUseCase deleteLesson,
       PublishLessonUseCase publishLesson,
       UnpublishLessonUseCase unpublishLesson,
+      ArchiveLessonUseCase archiveLesson,
+      RestoreLessonUseCase restoreLesson,
       ReorderLessonsUseCase reorderLessons,
       LessonDtoMapper mapper,
       ModuleMapper modules) {
@@ -68,6 +74,8 @@ class LessonController implements LessonsApi {
     this.deleteLesson = deleteLesson;
     this.publishLesson = publishLesson;
     this.unpublishLesson = unpublishLesson;
+    this.archiveLesson = archiveLesson;
+    this.restoreLesson = restoreLesson;
     this.reorderLessons = reorderLessons;
     this.mapper = mapper;
     this.modules = modules;
@@ -150,6 +158,18 @@ class LessonController implements LessonsApi {
   public ResponseEntity<LessonDto> unpublishLesson(UUID id, VersionReferenceDto request) {
     return ResponseEntity.ok(
         mapper.toDto(unpublishLesson.unpublish(CurrentUser.get().id(), id, request.getVersion())));
+  }
+
+  @Override
+  public ResponseEntity<LessonDto> archiveLesson(UUID id, VersionReferenceDto request) {
+    return ResponseEntity.ok(
+        mapper.toDto(archiveLesson.archive(CurrentUser.get().id(), id, request.getVersion())));
+  }
+
+  @Override
+  public ResponseEntity<LessonDto> restoreLesson(UUID id, VersionReferenceDto request) {
+    return ResponseEntity.ok(
+        mapper.toDto(restoreLesson.restore(CurrentUser.get().id(), id, request.getVersion())));
   }
 
   @Override

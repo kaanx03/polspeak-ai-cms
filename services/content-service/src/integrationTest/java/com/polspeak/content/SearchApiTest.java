@@ -61,6 +61,24 @@ class SearchApiTest extends AbstractApiTest {
   }
 
   @Test
+  void anArchivedLessonIsNotFound() {
+    var lesson = lesson(token, "Deserts", "Sand is dry.");
+    index.synchronise();
+    String path = "/api/v1/lessons/" + lesson.get("id").asString();
+
+    assertThat(send(HttpMethod.POST, path + "/archive", token, Map.of("version", 0)))
+        .hasStatus(200);
+    announce("lesson.archived", lesson);
+    assertThat(index.search(owner, "desert", 10)).isEmpty();
+    assertThat(index.synchronise()).as("nothing left to do").isZero();
+
+    assertThat(send(HttpMethod.POST, path + "/restore", token, Map.of("version", 1)))
+        .hasStatus(200);
+    announce("lesson.updated", lesson);
+    assertThat(titles("desert")).containsExactly("Deserts");
+  }
+
+  @Test
   void aComparisonFindsWhatNoEventTold() {
     var lesson = lesson(token, "Planets", "Mars is red.");
     index.synchronise();

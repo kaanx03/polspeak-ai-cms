@@ -2,6 +2,7 @@ package com.polspeak.content.search.application;
 
 import com.polspeak.content.lesson.application.LessonSnapshot;
 import com.polspeak.content.lesson.domain.LessonRepository;
+import com.polspeak.content.lesson.domain.LessonStatus;
 import com.polspeak.content.search.domain.Hit;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -37,6 +38,7 @@ public class LessonIndex {
     lessons
         .findById(lessonId)
         .map(LessonSnapshot::of)
+        .filter(lesson -> lesson.status() != LessonStatus.ARCHIVED)
         .ifPresentOrElse(this::put, () -> remove(lessonId));
   }
 

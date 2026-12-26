@@ -1,12 +1,21 @@
 package com.polspeak.content.curriculum.domain;
 
+import jakarta.persistence.CollectionTable;
+import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
 import jakarta.persistence.Table;
 import java.time.Instant;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.UUID;
+import org.hibernate.annotations.Fetch;
+import org.hibernate.annotations.FetchMode;
 
 /** A subject to teach at one level. */
 @Entity
@@ -25,6 +34,13 @@ public class CurriculumTopic {
   private String title;
   private String description;
   private int position;
+
+  @ElementCollection(fetch = FetchType.EAGER)
+  @Fetch(FetchMode.SUBSELECT)
+  @CollectionTable(name = "topic_prerequisites", joinColumns = @JoinColumn(name = "topic_id"))
+  @Column(name = "prerequisite_id")
+  private Set<UUID> prerequisites = new HashSet<>();
+
   private Instant createdAt;
   private Instant updatedAt;
 
@@ -68,6 +84,23 @@ public class CurriculumTopic {
     description = newDescription;
     position = newPosition;
     updatedAt = now;
+  }
+
+  /** Replaces the topics that come before this one. */
+  public void require(Set<UUID> topicIds) {
+    if (topicIds.contains(id)) {
+      throw new TopicRuleException("A topic cannot be its own prerequisite.");
+    }
+    prerequisites.retainAll(topicIds);
+    prerequisites.addAll(topicIds);
+  }
+
+  public Set<UUID> prerequisites() {
+    return Set.copyOf(prerequisites);
+  }
+
+  public TopicOrder.Entry orderEntry() {
+    return new TopicOrder.Entry(id, level, position, prerequisites);
   }
 
   public UUID id() {

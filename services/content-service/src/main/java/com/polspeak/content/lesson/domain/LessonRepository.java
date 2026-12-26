@@ -3,6 +3,7 @@ package com.polspeak.content.lesson.domain;
 import com.polspeak.content.curriculum.domain.CefrLevel;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
@@ -25,6 +26,11 @@ public interface LessonRepository
   @Query("select l.id from Lesson l where l.topicId = ?1")
   List<UUID> idsOfTopic(UUID topicId);
 
+  @Query(
+      "select distinct l.topicId from Lesson l"
+          + " where l.ownerId = ?1 and l.topicId is not null and l.status <> 'ARCHIVED'")
+  Set<UUID> topicsWithLesson(UUID ownerId);
+
   /** Bulk changes leave the version as it is. */
   @Modifying
   @Query("update Lesson l set l.topicId = null where l.topicId = ?1")
@@ -41,7 +47,8 @@ public interface LessonRepository
     int getVersion();
   }
 
-  @Query("select l.id as id, l.version as version from Lesson l")
+  /** All lessons that can be found; archived ones cannot. */
+  @Query("select l.id as id, l.version as version from Lesson l where l.status <> 'ARCHIVED'")
   List<LessonVersion> versions();
 
   /** Enough to name a lesson. */

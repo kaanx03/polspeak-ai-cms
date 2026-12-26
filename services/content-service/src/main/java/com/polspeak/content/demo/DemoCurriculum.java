@@ -3,11 +3,25 @@ package com.polspeak.content.demo;
 import com.polspeak.content.curriculum.domain.CefrLevel;
 import com.polspeak.content.curriculum.domain.TopicCategory;
 import java.util.List;
+import java.util.Map;
 
 /** Five topics for each level, in the order in which they can be taught. */
 final class DemoCurriculum {
 
   record Topic(CefrLevel level, TopicCategory category, String title, String description) {}
+
+  /** For a topic, the titles of earlier topics that it builds on. */
+  static final Map<String, List<String>> PREREQUISITES =
+      Map.of(
+          "Past simple", List.of("The verb to be"),
+          "Food and shopping", List.of("Numbers and prices"),
+          "Present perfect", List.of("Past simple"),
+          "Short news stories", List.of("Past simple"),
+          "Conditionals", List.of("Present perfect"),
+          "Debating an issue", List.of("Opinion essay"),
+          "Inversion for emphasis", List.of("Conditionals"),
+          "Formal proposals", List.of("Opinion essay", "Academic collocations"),
+          "Cleft sentences and fronting", List.of("Inversion for emphasis"));
 
   static final List<Topic> TOPICS =
       List.of(

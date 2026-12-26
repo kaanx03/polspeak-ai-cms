@@ -129,7 +129,7 @@ New addresses:
 | Service | Paths |
 |---|---|
 | user | `/auth/register`, `/users` and `/invite-codes` (administrator) |
-| content | `/lessons/{id}/versions`, `/search` |
+| content | `/lessons/{id}/versions`, `/lessons/{id}/archive` and `/restore`, `/curriculum/topics/next` and `/without-lesson`, `/search` |
 | notification | `/notifications`, and `/ws` for live delivery |
 | ai | `/ai/generations`, `/ai/blocks`, `/ai/rewrite`, `/ai/usage` |
 

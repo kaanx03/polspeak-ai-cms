@@ -93,6 +93,28 @@ class StudentAccessTest extends AbstractApiTest {
   }
 
   @Test
+  void anArchivedLessonHasToBeGivenAgain() {
+    var lesson = createLesson(teacher(owner), section("a"));
+    var state = body(publish(teacher(owner), lesson));
+    receive("learner.created", learnerPayload(account));
+    receive("lesson.assigned", assignment(lesson));
+
+    for (var step : List.of("archive", "restore", "publish")) {
+      var result =
+          send(
+              HttpMethod.POST,
+              "/api/v1/lessons/" + lesson.get("id").asString() + "/" + step,
+              teacher(owner),
+              Map.of("version", state.get("version").asInt()));
+      assertThat(result).hasStatus(200);
+      state = body(result);
+      assertThat(statusOfReading(lesson)).as(step).isEqualTo(404);
+    }
+    receive("lesson.assigned", assignment(lesson));
+    assertThat(statusOfReading(lesson)).isEqualTo(200);
+  }
+
+  @Test
   void studentsCannotListOrChangeLessons() {
     assertThat(send(HttpMethod.GET, "/api/v1/lessons", student(account), null)).hasStatus(403);
     assertThat(

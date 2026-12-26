@@ -35,6 +35,28 @@ export function updateCurriculumTopic(id: string, updates: Schemas["TopicUpdate"
   return apiFetch<CurriculumTopic>(`/curriculum/topics/${id}`, { method: "PATCH", body: updates });
 }
 
+/** The next topic for somebody who has covered these, or null when none is left. */
+export async function fetchNextTopic(coveredTopicIds: string[]): Promise<CurriculumTopic | null> {
+  const { topic } = await withFallback(
+    apiFetch<Schemas["TopicSuggestion"]>("/curriculum/topics/next", {
+      method: "POST",
+      body: { covered_topic_ids: coveredTopicIds },
+    }),
+    {},
+    "Error fetching the next topic",
+  );
+  return topic ?? null;
+}
+
+/** Topics that have no lesson yet, in the order of teaching. */
+export function fetchTopicsWithoutLesson(): Promise<CurriculumTopic[]> {
+  return withFallback(
+    apiFetch<CurriculumTopic[]>("/curriculum/topics/without-lesson"),
+    [],
+    "Error fetching topics without a lesson",
+  );
+}
+
 export function deleteCurriculumTopic(id: string): Promise<void> {
   return apiFetch<void>(`/curriculum/topics/${id}`, { method: "DELETE" });
 }
@@ -55,6 +77,14 @@ export function fetchLessonContent(level?: CefrLevel): Promise<LessonListItem[]>
     fetchAllPages<LessonListItem>("/lessons", { level }, LARGEST_PAGE),
     [],
     "Error fetching lessons",
+  );
+}
+
+export function fetchArchivedLessons(level: CefrLevel): Promise<LessonListItem[]> {
+  return withFallback(
+    fetchAllPages<LessonListItem>("/lessons", { level, status: "ARCHIVED" }, LARGEST_PAGE),
+    [],
+    "Error fetching archived lessons",
   );
 }
 
@@ -82,6 +112,29 @@ export function publishLessonContent(id: string, version: number): Promise<Lesso
 
 export function unpublishLessonContent(id: string, version: number): Promise<LessonContent> {
   return apiFetch<LessonContent>(`/lessons/${id}/unpublish`, { method: "POST", body: { version } });
+}
+
+/** Takes a lesson out of the lists and the search. Its students lose it. */
+export function archiveLessonContent(id: string, version: number): Promise<LessonContent> {
+  return apiFetch<LessonContent>(`/lessons/${id}/archive`, { method: "POST", body: { version } });
+}
+
+/** Brings an archived lesson back as a draft. */
+export function restoreLessonContent(id: string, version: number): Promise<LessonContent> {
+  return apiFetch<LessonContent>(`/lessons/${id}/restore`, { method: "POST", body: { version } });
+}
+
+export type LessonVersion = Schemas["LessonVersion"];
+export type VersionComparison = Schemas["VersionComparison"];
+export type TextRun = Schemas["TextRun"];
+
+/** The saved versions of a lesson, the newest first. */
+export function fetchLessonVersions(id: string): Promise<LessonVersion[]> {
+  return apiFetch<LessonVersion[]>(`/lessons/${id}/versions`);
+}
+
+export function compareLessonVersions(id: string, from: number, to: number): Promise<VersionComparison> {
+  return apiFetch<VersionComparison>(`/lessons/${id}/versions/comparison${query({ from, to })}`);
 }
 
 /** Saves the order of lessons in one request (one transaction on the server). */

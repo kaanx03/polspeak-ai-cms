@@ -24,10 +24,10 @@ The order in which PolSpeak is built, and what each step contributes to the two 
 | Area | Today |
 |---|---|
 | Frontend | All teacher and student pages exist, see [screens](product/screens.md). They work with the services through the gateway, with types generated from the OpenAPI files. |
-| Backend | user-service, content-service (curriculum, lessons, files and search), classroom-service, notification-service and ai-service (with the fake provider) work through the gateway. |
+| Backend | user-service, content-service (curriculum, lessons with versions, files and search), classroom-service, notification-service and ai-service (with the fake provider) work through the gateway. |
 | Infrastructure | PostgreSQL, Redis and Kafka in Docker Compose |
 | CI | Runs for every pull request. Builds and tests the libraries, every service and the frontend. |
-| Tests | Unit tests of the libraries, start-up test of each service, tests of the gateway with Redis, API tests of user-service on H2 and on PostgreSQL with Redis, of content-service on PostgreSQL with Redis, of classroom-service on PostgreSQL, of ai-service on PostgreSQL with Redis, and of notification-service on H2 and on PostgreSQL with Kafka. Contract tests cover the direct calls to user-service and content-service and the events `user.registered`, `homework.assigned`, `homework.deleted`, `learner.deleted` and `generation.completed`. Type check, lint and build of the frontend pass. Playwright tests cover the main path, search, AI errors, files, messages, homework and the schedule against the running system; they do not run in CI. |
+| Tests | Unit tests of the libraries, start-up test of each service, tests of the gateway with Redis, API tests of user-service on H2 and on PostgreSQL with Redis, of content-service on PostgreSQL with Redis, of classroom-service on PostgreSQL, of ai-service on PostgreSQL with Redis, and of notification-service on H2 and on PostgreSQL with Kafka. Contract tests cover the direct calls to user-service and content-service and the events `user.registered`, `homework.assigned`, `homework.deleted`, `learner.deleted` and `generation.completed`. Type check, lint and build of the frontend pass. Playwright tests cover the main path, search, versions, topic order, AI errors, files, messages, homework and the schedule against the running system; they do not run in CI. |
 
 ## Phase A: Preparation ✅
 
@@ -184,14 +184,15 @@ IT: A1, A2, A8
 
 *Done when* the tests for A1, A2 and A8 pass, and a labelled set of queries exists.
 
-### Step 16: Versions, workflow and curriculum order
+### Step 16: Versions, workflow and curriculum order ✅
 
 IT: A4, A5
 
-- [ ] Version history with comparison, and the share of an AI draft that was kept
-- [ ] Archive and restore
-- [ ] Prerequisites, refusal of cycles, suggestion of the next topic
-- [ ] *(optional)* Topic suggestions for generation, practice homework from a lesson
+- [x] Version history with comparison, and the share of an AI draft that was kept
+- [x] Archive and restore
+- [x] Prerequisites, refusal of cycles, suggestion of the next topic
+- [x] *(optional)* Topic suggestions for generation
+- [ ] *(optional)* Practice homework from a lesson
 
 *Done when* the tests for A4 and A5 pass, and the flow works in the browser.
 

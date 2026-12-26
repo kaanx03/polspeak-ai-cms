@@ -32,7 +32,7 @@ export default function ShareWithStudents({ lessonId, isPublished }: ShareWithSt
         fetchStudentsForSharedLesson(lessonId),
       ]);
       setStudents(all.filter((student) => student.status === "ACTIVE"));
-      setShared(new Set(assignments.map((assignment) => assignment.student_id)));
+      setShared(new Set(assignments.filter(({ available }) => available).map((assignment) => assignment.student_id)));
     });
   }, [lessonId]);
 

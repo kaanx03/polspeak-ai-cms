@@ -6,6 +6,8 @@ import com.polspeak.content.lesson.domain.Lesson;
 import com.polspeak.content.lesson.domain.LessonContent;
 import com.polspeak.content.lesson.domain.LessonContentException;
 import com.polspeak.content.lesson.domain.LessonRepository;
+import com.polspeak.content.lesson.domain.SavedVersion;
+import com.polspeak.content.lesson.domain.SavedVersionRepository;
 import com.polspeak.content.lesson.events.DraftCreatedEvent;
 import java.time.Clock;
 import java.time.temporal.ChronoUnit;
@@ -18,16 +20,19 @@ import org.springframework.transaction.annotation.Transactional;
 public class SaveGeneratedDraftUseCase {
 
   private final LessonRepository lessons;
+  private final SavedVersionRepository versions;
   private final CurriculumTopicRepository topics;
   private final EventPublisher events;
   private final Clock clock;
 
   SaveGeneratedDraftUseCase(
       LessonRepository lessons,
+      SavedVersionRepository versions,
       CurriculumTopicRepository topics,
       EventPublisher events,
       Clock clock) {
     this.lessons = lessons;
+    this.versions = versions;
     this.topics = topics;
     this.events = events;
     this.clock = clock;
@@ -54,6 +59,7 @@ public class SaveGeneratedDraftUseCase {
             lessons.lastPosition(ownerId, kept.level()) + 1,
             clock.instant().truncatedTo(ChronoUnit.MICROS));
     lessons.save(lesson);
+    versions.save(SavedVersion.first(lesson));
     events.publish(
         "lesson.draft-created",
         lesson.id(),

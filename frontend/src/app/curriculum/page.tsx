@@ -59,6 +59,8 @@ export default function CurriculumPage() {
     runAsync(loadTopics);
   }, []);
 
+  const titles = new Map(topics.map(({ id, title }) => [id, title]));
+
   const filteredTopics = topics
     .filter((t) => t.level === selectedLevel)
     .sort((a, b) => a.position - b.position);
@@ -82,6 +84,7 @@ export default function CurriculumPage() {
         title: updatedTopic.title,
         description: updatedTopic.description,
         position: updatedTopic.position,
+        prerequisite_ids: updatedTopic.prerequisite_ids,
       });
       await loadTopics();
       setEditingTopic(null);
@@ -114,7 +117,7 @@ export default function CurriculumPage() {
         {/* Header */}
         <div className="flex-shrink-0 bg-white border-b border-[#e2e8f0] px-3 md:px-6 py-4 md:py-5">
           <div className="max-w-7xl mx-auto">
-            <div className="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
+            <div className="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3 xl:pr-14">
               <div className="min-w-0 flex-1">
                 <h2 className="text-xl md:text-2xl lg:text-3xl font-bold text-[#1e293b] tracking-tight truncate">
                   Curriculum
@@ -203,6 +206,7 @@ export default function CurriculumPage() {
                       <div className="flex items-center gap-1 opacity-100 xl:opacity-0 xl:group-hover:opacity-100 transition-opacity flex-shrink-0">
                         <button
                           onClick={() => setEditingTopic(topic)}
+                          aria-label={`Edit ${topic.title}`}
                           className="p-1.5 hover:bg-slate-100 rounded transition-colors"
                         >
                           <span className="material-symbols-outlined text-[18px] text-slate-600">
@@ -211,6 +215,7 @@ export default function CurriculumPage() {
                         </button>
                         <button
                           onClick={() => handleDeleteTopic(topic)}
+                          aria-label={`Delete ${topic.title}`}
                           className="p-1.5 hover:bg-red-50 rounded transition-colors"
                         >
                           <span className="material-symbols-outlined text-[18px] text-red-600">
@@ -225,6 +230,9 @@ export default function CurriculumPage() {
                         format_list_numbered
                       </span>
                       <span>Order: {topic.position}</span>
+                      {topic.prerequisite_ids.length > 0 && (
+                        <span>· After {topic.prerequisite_ids.map((id) => titles.get(id)).join(", ")}</span>
+                      )}
                     </div>
                   </div>
                 ))}
@@ -238,6 +246,7 @@ export default function CurriculumPage() {
       {(showAddModal || editingTopic) && (
         <TopicModal
           topic={editingTopic}
+          topics={topics}
           currentLevel={selectedLevel}
           onSave={editingTopic ? handleUpdateTopic : handleAddTopic}
           onClose={() => {
@@ -290,11 +299,13 @@ export default function CurriculumPage() {
 // Topic Modal Component
 function TopicModal({
   topic,
+  topics,
   currentLevel,
   onSave,
   onClose,
 }: {
   topic: CurriculumTopic | null;
+  topics: CurriculumTopic[];
   currentLevel: CefrLevel;
   onSave: (topic: TopicInput) => void;
   onClose: () => void;
@@ -307,6 +318,21 @@ function TopicModal({
   const [description, setDescription] = useState(topic?.description || "");
   const [position, setPosition] = useState(topic?.position ?? 1);
 
+  const [prerequisites, setPrerequisites] = useState<ReadonlySet<string>>(new Set(topic?.prerequisite_ids));
+
+  const togglePrerequisite = (id: string) => {
+    const next = new Set(prerequisites);
+    if (!next.delete(id)) next.add(id);
+    setPrerequisites(next);
+  };
+
+  // Topics of later levels are offered only if they are chosen already
+  const possible = topics.filter(
+    (other) =>
+      other.id !== topic?.id &&
+      (CEFR_LEVELS.indexOf(other.level) <= CEFR_LEVELS.indexOf(level) || prerequisites.has(other.id)),
+  );
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
@@ -314,10 +340,11 @@ function TopicModal({
       return;
     }
 
+    const prerequisite_ids = [...prerequisites];
     if (topic) {
-      onSave({ ...topic, level, category, title, description, position });
+      onSave({ ...topic, level, category, title, description, position, prerequisite_ids });
     } else {
-      onSave({ level, category, title, description, position });
+      onSave({ level, category, title, description, position, prerequisite_ids });
     }
   };
 
@@ -425,10 +452,31 @@ function TopicModal({
               value={position}
               onChange={(e) => setPosition(Number(e.target.value))}
               className="w-full px-2.5 md:px-3 py-1.5 md:py-2 text-sm md:text-base border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-              min="1"
+              min="0"
               required
             />
           </div>
+
+          {possible.length > 0 && (
+            <fieldset>
+              <legend className="text-xs md:text-sm font-medium text-slate-700 mb-1.5 md:mb-2">
+                Topics that come before this one
+              </legend>
+              <div className="max-h-40 overflow-y-auto rounded-lg border border-slate-200 p-2 space-y-1 text-sm text-slate-700">
+                {possible.map((other) => (
+                  <label key={other.id} className="flex items-center gap-2">
+                    <input
+                      type="checkbox"
+                      checked={prerequisites.has(other.id)}
+                      onChange={() => togglePrerequisite(other.id)}
+                    />
+                    <span className="text-xs font-semibold text-slate-500">{other.level}</span>
+                    {other.title}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          )}
 
           {/* Actions */}
           <div className="flex gap-2 md:gap-3 pt-3 md:pt-4">

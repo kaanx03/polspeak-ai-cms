@@ -25,6 +25,27 @@ public final class LessonText {
         .toList();
   }
 
+  /** All words of a block that a teacher can write, also wrong options. */
+  public static List<String> all(LessonModule module) {
+    Stream<String> options =
+        switch (module) {
+          case FillInBlankModule m -> m.blanks().stream().flatMap(b -> b.alternatives().stream());
+          case InlineChoiceModule m ->
+              m.sentences().stream()
+                  .flatMap(s -> s.blanks().stream())
+                  .flatMap(b -> b.options().stream());
+          case QuizModule m ->
+              m.options().stream()
+                  .filter(o -> !Boolean.TRUE.equals(o.correct()))
+                  .flatMap(o -> line(o.text()));
+          case ImageChoiceModule m -> m.items().stream().flatMap(i -> i.options().stream());
+          default -> Stream.empty();
+        };
+    return Stream.of(headings(List.of(module)).stream(), sentences(module).stream(), options)
+        .flatMap(Function.identity())
+        .toList();
+  }
+
   private static @Nullable String heading(LessonModule module) {
     return switch (module) {
       case SectionModule m -> m.title();

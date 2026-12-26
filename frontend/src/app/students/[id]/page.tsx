@@ -25,6 +25,7 @@ import {
 } from "@/lib/api";
 import EditStudentDialog from "@/components/students/EditStudentDialog";
 import LessonHistoryList from "@/components/students/LessonHistoryList";
+import NextTopic from "@/components/students/NextTopic";
 import PickDialog from "@/components/students/PickDialog";
 import { weeklyTimeText } from "@/components/students/WeeklyTime";
 import { useToast } from "@/contexts/ToastContext";
@@ -114,7 +115,7 @@ export default function StudentDetailPage() {
         {/* Header */}
         <div className="flex-shrink-0 bg-white border-b border-[#e2e8f0] px-3 md:px-6 py-4 md:py-5">
           <div className="max-w-7xl mx-auto">
-            <div className="flex items-center gap-3 mb-4">
+            <div className="flex items-center gap-3 mb-4 pr-12">
               <button
                 onClick={() => router.push("/students")}
                 className="p-2 hover:bg-slate-100 rounded-lg transition-colors"
@@ -454,6 +455,10 @@ export default function StudentDetailPage() {
             {/* Topics Tab */}
             {activeTab === "topics" && (
               <div className="space-y-4">
+                <NextTopic
+                  coveredTopicIds={student.topics_covered}
+                  onCovered={(id) => void saveTopics({ topics_covered: [...student.topics_covered, id] })}
+                />
                 {/* Curriculum Topics */}
                 <div className="bg-white rounded-lg border border-slate-200 p-5">
                   <div className="flex items-center justify-between mb-4">

@@ -1,0 +1,21 @@
+meta {
+  name: List the versions
+  type: http
+  seq: 19
+}
+
+get {
+  url: {{gateway}}/api/v1/lessons/{{lesson_id}}/versions
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{teacher_token}}
+}
+
+assert {
+  res.status: eq 200
+  res.body[0].number: eq 2
+  res.body[1].number: eq 1
+}

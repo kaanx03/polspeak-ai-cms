@@ -26,6 +26,7 @@ import com.polspeak.content.search.application.RelatedLesson;
 import io.restassured.module.mockmvc.RestAssuredMockMvc;
 import java.time.Instant;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -119,6 +120,7 @@ public abstract class HttpBase {
                 "Past simple",
                 "Regular and irregular verbs",
                 0,
+                Set.of(),
                 TIME,
                 TIME))
         .when(topics)

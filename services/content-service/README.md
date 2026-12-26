@@ -1,6 +1,6 @@
 # content-service
 
-The curriculum, lessons, uploaded files, search, and who may open which of them. The API is described in [openapi.yaml](contracts/openapi.yaml).
+The curriculum, lessons and their versions, uploaded files, search, and who may open which of them. The API is described in [openapi.yaml](contracts/openapi.yaml).
 
 | | |
 |---|---|
@@ -48,6 +48,20 @@ Who is assigned what comes from the events of classroom-service. If Redis is dow
 - A `Range` header gets a part of a file, so that a player can jump in a recording.
 - `/media/files/{id}/lessons` lists the lessons that use a file. Deleting it is still allowed.
 - Attachments are deleted with their homework, conversation or student. Files of the library stay.
+
+## Versions and archive
+
+- Every save that changes the content of a lesson adds a version. Publishing does not.
+- The comparison finds the blocks that were added, removed, moved or changed, and in them the changed words. It follows Myers' algorithm. Above `polspeak.comparison.most-changes` changed words a text counts as replaced.
+- For a generated lesson it also gives the share of the words of the AI draft that is left.
+- Lessons that are older than the version history start with their present state as version 1.
+- An archived lesson leaves the lists, the search and its students. Restored, it is a draft and has to be shared again.
+
+## Order of topics
+
+- A topic can have prerequisites. A change that would close a circle gets 422, and the answer names the topics.
+- `/curriculum/topics/next` suggests the first topic, by level and position, that is not covered although all its prerequisites are.
+- `/curriculum/topics/without-lesson` lists topics that still need a lesson.
 
 ## Search
 

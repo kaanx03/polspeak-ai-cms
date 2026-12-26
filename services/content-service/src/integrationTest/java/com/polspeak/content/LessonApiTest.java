@@ -12,6 +12,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpMethod;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
+import org.springframework.test.web.servlet.assertj.MvcTestResult;
+import tools.jackson.databind.JsonNode;
 
 class LessonApiTest extends AbstractApiTest {
 
@@ -21,7 +23,7 @@ class LessonApiTest extends AbstractApiTest {
 
   @Autowired private LessonRepository lessons;
 
-  private static String path(tools.jackson.databind.JsonNode lesson) {
+  private static String path(JsonNode lesson) {
     return LESSONS + "/" + lesson.get("id").asString();
   }
 
@@ -172,5 +174,37 @@ class LessonApiTest extends AbstractApiTest {
     assertThat(send(HttpMethod.PUT, LESSONS + "/order", owner, broken)).hasStatus(404);
     assertThat(body(send(HttpMethod.GET, path(first), owner, null)).get("position").asInt())
         .isEqualTo(5);
+  }
+
+  private MvcTestResult act(String action, JsonNode lesson) {
+    return send(
+        HttpMethod.POST,
+        path(lesson) + "/" + action,
+        owner,
+        Map.of("version", lesson.get("version").asInt()));
+  }
+
+  @Test
+  void anArchivedLessonLeavesTheListAndComesBackAsADraft() {
+    var published = body(publish(owner, createLesson(owner, section("a"))));
+
+    var archived = act("archive", published);
+    assertThat(archived).hasStatus(200);
+    assertThat(body(archived).get("status").asString()).isEqualTo("ARCHIVED");
+    assertThat(body(send(HttpMethod.GET, LESSONS, owner, null)).get("total").asInt()).isZero();
+    assertThat(
+            body(send(HttpMethod.GET, LESSONS + "?status=ARCHIVED", owner, null))
+                .get("total")
+                .asInt())
+        .isEqualTo(1);
+    assertThat(act("archive", body(archived))).hasStatus(409);
+    assertThat(act("publish", body(archived))).hasStatus(409);
+
+    var restored = act("restore", body(archived));
+    assertThat(restored).hasStatus(200);
+    assertThat(body(restored).get("status").asString()).isEqualTo("DRAFT");
+    assertThat(act("restore", body(restored))).hasStatus(409);
+    assertThat(events.typesFor(UUID.fromString(published.get("id").asString())))
+        .containsExactly("lesson.created", "lesson.published", "lesson.archived", "lesson.updated");
   }
 }

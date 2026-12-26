@@ -3,14 +3,17 @@ package com.polspeak.content.curriculum.api;
 import com.polspeak.common.web.CurrentUser;
 import com.polspeak.content.api.CurriculumApi;
 import com.polspeak.content.api.model.CefrLevelDto;
+import com.polspeak.content.api.model.CoveredTopicsDto;
 import com.polspeak.content.api.model.NewTopicDto;
 import com.polspeak.content.api.model.TopicCategoryDto;
 import com.polspeak.content.api.model.TopicDto;
+import com.polspeak.content.api.model.TopicSuggestionDto;
 import com.polspeak.content.api.model.TopicUpdateDto;
 import com.polspeak.content.curriculum.application.CreateTopicUseCase;
 import com.polspeak.content.curriculum.application.DeleteTopicUseCase;
 import com.polspeak.content.curriculum.application.GetTopicUseCase;
 import com.polspeak.content.curriculum.application.ListTopicsUseCase;
+import com.polspeak.content.curriculum.application.SuggestTopicsUseCase;
 import com.polspeak.content.curriculum.application.TopicDraft;
 import com.polspeak.content.curriculum.application.TopicSnapshot;
 import com.polspeak.content.curriculum.application.UpdateTopicUseCase;
@@ -34,18 +37,21 @@ class CurriculumController implements CurriculumApi {
   private final CreateTopicUseCase createTopic;
   private final UpdateTopicUseCase updateTopic;
   private final DeleteTopicUseCase deleteTopic;
+  private final SuggestTopicsUseCase suggestTopics;
 
   CurriculumController(
       ListTopicsUseCase listTopics,
       GetTopicUseCase getTopic,
       CreateTopicUseCase createTopic,
       UpdateTopicUseCase updateTopic,
-      DeleteTopicUseCase deleteTopic) {
+      DeleteTopicUseCase deleteTopic,
+      SuggestTopicsUseCase suggestTopics) {
     this.listTopics = listTopics;
     this.getTopic = getTopic;
     this.createTopic = createTopic;
     this.updateTopic = updateTopic;
     this.deleteTopic = deleteTopic;
+    this.suggestTopics = suggestTopics;
   }
 
   @Override
@@ -69,7 +75,8 @@ class CurriculumController implements CurriculumApi {
             category(request.getCategory()),
             request.getTitle(),
             request.getDescription(),
-            request.getPosition());
+            request.getPosition(),
+            request.getPrerequisiteIds());
     return ResponseEntity.status(HttpStatus.CREATED)
         .body(toDto(createTopic.create(CurrentUser.get().id(), draft)));
   }
@@ -82,7 +89,8 @@ class CurriculumController implements CurriculumApi {
             category(request.getCategory()),
             request.getTitle(),
             request.getDescription(),
-            request.getPosition());
+            request.getPosition(),
+            request.getPrerequisiteIds());
     return ResponseEntity.ok(toDto(updateTopic.update(CurrentUser.get().id(), id, draft)));
   }
 
@@ -90,6 +98,24 @@ class CurriculumController implements CurriculumApi {
   public ResponseEntity<Void> deleteTopic(UUID id) {
     deleteTopic.delete(CurrentUser.get().id(), id);
     return ResponseEntity.noContent().build();
+  }
+
+  @Override
+  public ResponseEntity<TopicSuggestionDto> suggestNextTopic(CoveredTopicsDto request) {
+    var suggestion = new TopicSuggestionDto();
+    suggestTopics
+        .next(CurrentUser.get().id(), request.getCoveredTopicIds())
+        .map(CurriculumController::toDto)
+        .ifPresent(suggestion::setTopic);
+    return ResponseEntity.ok(suggestion);
+  }
+
+  @Override
+  public ResponseEntity<List<TopicDto>> listTopicsWithoutLesson() {
+    return ResponseEntity.ok(
+        suggestTopics.withoutLesson(CurrentUser.get().id()).stream()
+            .map(CurriculumController::toDto)
+            .toList());
   }
 
   private static @Nullable CefrLevel level(@Nullable CefrLevelDto level) {
@@ -108,6 +134,7 @@ class CurriculumController implements CurriculumApi {
         topic.title(),
         topic.description(),
         topic.position(),
+        topic.prerequisites(),
         topic.createdAt(),
         topic.updatedAt());
   }

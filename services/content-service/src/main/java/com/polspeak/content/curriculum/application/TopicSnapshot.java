@@ -4,6 +4,7 @@ import com.polspeak.content.curriculum.domain.CefrLevel;
 import com.polspeak.content.curriculum.domain.CurriculumTopic;
 import com.polspeak.content.curriculum.domain.TopicCategory;
 import java.time.Instant;
+import java.util.Set;
 import java.util.UUID;
 
 /** The state of a topic at one moment, safe to hand out and to cache. */
@@ -15,6 +16,7 @@ public record TopicSnapshot(
     String title,
     String description,
     int position,
+    Set<UUID> prerequisites,
     Instant createdAt,
     Instant updatedAt) {
 
@@ -27,6 +29,7 @@ public record TopicSnapshot(
         topic.title(),
         topic.description(),
         topic.position(),
+        topic.prerequisites(),
         topic.createdAt(),
         topic.updatedAt());
   }

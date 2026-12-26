@@ -2,6 +2,7 @@ package com.polspeak.content.lesson.application;
 
 import com.polspeak.content.curriculum.application.TopicLessons;
 import com.polspeak.content.lesson.domain.LessonRepository;
+import java.util.Set;
 import java.util.UUID;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
@@ -16,6 +17,11 @@ class UnlinkTopicLessons implements TopicLessons {
   UnlinkTopicLessons(LessonRepository lessons, ApplicationEventPublisher changes) {
     this.lessons = lessons;
     this.changes = changes;
+  }
+
+  @Override
+  public Set<UUID> topicsWithLesson(UUID ownerId) {
+    return lessons.topicsWithLesson(ownerId);
   }
 
   @Override

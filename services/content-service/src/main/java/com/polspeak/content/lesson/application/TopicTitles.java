@@ -1,6 +1,8 @@
 package com.polspeak.content.lesson.application;
 
 import com.polspeak.content.curriculum.application.TopicCatalog;
+import java.util.Optional;
+import java.util.UUID;
 import org.springframework.stereotype.Component;
 
 /**
@@ -16,10 +18,14 @@ public class TopicTitles {
     this.catalog = catalog;
   }
 
+  /** The title of a topic of the teacher, unless it was deleted. */
+  Optional<String> find(UUID ownerId, UUID topicId) {
+    return catalog.ofOwner(ownerId).titleOf(topicId);
+  }
+
   public LessonDetails describe(LessonSnapshot lesson) {
     var topicId = lesson.topicId();
     return new LessonDetails(
-        lesson,
-        topicId == null ? null : catalog.ofOwner(lesson.ownerId()).titleOf(topicId).orElse(null));
+        lesson, topicId == null ? null : find(lesson.ownerId(), topicId).orElse(null));
   }
 }

@@ -1,7 +1,7 @@
 meta {
-  name: Read a part of the file
+  name: Read the file without access
   type: http
-  seq: 24
+  seq: 31
 }
 
 get {
@@ -10,14 +10,10 @@ get {
   auth: bearer
 }
 
-headers {
-  Range: bytes=0-3
-}
-
 auth:bearer {
-  token: {{teacher_token}}
+  token: {{student_token}}
 }
 
 assert {
-  res.status: eq 206
+  res.status: eq 404
 }

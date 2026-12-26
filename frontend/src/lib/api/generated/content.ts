@@ -22,6 +22,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/curriculum/topics/next": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Suggest the next topic for a student
+         * @description The first topic, by level and position, that is not covered although all its prerequisites are. Nothing is changed; the covered topics are in the body because the list can be long.
+         */
+        post: operations["suggestNextTopic"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/curriculum/topics/without-lesson": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the topics that have no lesson yet */
+        get: operations["listTopicsWithoutLesson"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/curriculum/topics/{id}": {
         parameters: {
             query?: never;
@@ -53,7 +90,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List the own lessons */
+        /**
+         * List the own lessons
+         * @description Archived lessons are listed only with their status.
+         */
         get: operations["listLessons"];
         put?: never;
         /** Create a draft lesson */
@@ -143,6 +183,94 @@ export interface paths {
         put?: never;
         /** Return a published lesson to draft */
         post: operations["unpublishLesson"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/lessons/{id}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Archive a lesson
+         * @description It leaves the lists and the search, and its students lose it.
+         */
+        post: operations["archiveLesson"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/lessons/{id}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Restore an archived lesson
+         * @description It becomes a draft. Its students have to get it again.
+         */
+        post: operations["restoreLesson"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/lessons/{id}/versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        /** List the saved versions of a lesson */
+        get: operations["listLessonVersions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/lessons/{id}/versions/comparison": {
+        parameters: {
+            query: {
+                from: number;
+                to: number;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        /**
+         * Show what changed between two versions of a lesson
+         * @description Capital letters and punctuation do not count as changed words.
+         */
+        get: operations["compareLessonVersions"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -381,6 +509,7 @@ export interface components {
             title: string;
             description: string;
             position: number;
+            prerequisite_ids: string[];
             /** Format: date-time */
             created_at: string;
             /** Format: date-time */
@@ -392,6 +521,7 @@ export interface components {
             title: string;
             description?: string;
             position?: number;
+            prerequisite_ids?: string[];
         };
         TopicUpdate: {
             level?: components["schemas"]["CefrLevel"];
@@ -399,6 +529,13 @@ export interface components {
             title?: string;
             description?: string;
             position?: number;
+            prerequisite_ids?: string[];
+        };
+        CoveredTopics: {
+            covered_topic_ids: string[];
+        };
+        TopicSuggestion: {
+            topic?: components["schemas"]["Topic"];
         };
         TopicContext: {
             /** Format: uuid */
@@ -472,6 +609,45 @@ export interface components {
             topic_id?: string | null;
             /** @description Replaces all modules. If not sent, they are kept. An empty list or null removes them. */
             modules?: components["schemas"]["Module"][] | null;
+        };
+        LessonVersion: {
+            number: number;
+            /** @description The state in which the AI delivered the lesson. */
+            ai_draft: boolean;
+            title: string;
+            /** Format: date-time */
+            created_at: string;
+        };
+        TextRun: {
+            /** @enum {string} */
+            change: "KEPT" | "REMOVED" | "ADDED";
+            text: string;
+        };
+        FieldChange: {
+            /** @enum {string} */
+            field: "TITLE" | "DESCRIPTION" | "LEVEL" | "TOPIC";
+            text: components["schemas"]["TextRun"][];
+        };
+        BlockChange: {
+            module_id: string;
+            type: string;
+            /**
+             * @description A changed block without changed words has other settings, files or correct answers. A moved block can have changed words too.
+             * @enum {string}
+             */
+            change: "ADDED" | "REMOVED" | "MOVED" | "CHANGED";
+            text: components["schemas"]["TextRun"][];
+        };
+        VersionComparison: {
+            from: number;
+            to: number;
+            fields: components["schemas"]["FieldChange"][];
+            blocks: components["schemas"]["BlockChange"][];
+            /**
+             * Format: double
+             * @description Share of the words of the AI draft that the second version still has. Missing if the lesson was not generated.
+             */
+            ai_draft_kept?: number;
         };
         VersionReference: {
             version: number;
@@ -929,6 +1105,57 @@ export interface operations {
             429: components["responses"]["Problem"];
         };
     };
+    suggestNextTopic: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CoveredTopics"];
+            };
+        };
+        responses: {
+            /** @description The topic, or nothing if none is left */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TopicSuggestion"];
+                };
+            };
+            400: components["responses"]["Problem"];
+            401: components["responses"]["Problem"];
+            403: components["responses"]["Problem"];
+            429: components["responses"]["Problem"];
+        };
+    };
+    listTopicsWithoutLesson: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Topics in the order of teaching */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Topic"][];
+                };
+            };
+            401: components["responses"]["Problem"];
+            403: components["responses"]["Problem"];
+            429: components["responses"]["Problem"];
+        };
+    };
     getTopic: {
         parameters: {
             query?: never;
@@ -1192,6 +1419,113 @@ export interface operations {
             404: components["responses"]["Problem"];
             409: components["responses"]["Problem"];
             422: components["responses"]["Problem"];
+            429: components["responses"]["Problem"];
+        };
+    };
+    archiveLesson: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionReference"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Lesson"];
+            400: components["responses"]["Problem"];
+            401: components["responses"]["Problem"];
+            403: components["responses"]["Problem"];
+            404: components["responses"]["Problem"];
+            409: components["responses"]["Problem"];
+            422: components["responses"]["Problem"];
+            429: components["responses"]["Problem"];
+        };
+    };
+    restoreLesson: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionReference"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Lesson"];
+            400: components["responses"]["Problem"];
+            401: components["responses"]["Problem"];
+            403: components["responses"]["Problem"];
+            404: components["responses"]["Problem"];
+            409: components["responses"]["Problem"];
+            422: components["responses"]["Problem"];
+            429: components["responses"]["Problem"];
+        };
+    };
+    listLessonVersions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description At most 1000 versions, the newest first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LessonVersion"][];
+                };
+            };
+            400: components["responses"]["Problem"];
+            401: components["responses"]["Problem"];
+            403: components["responses"]["Problem"];
+            404: components["responses"]["Problem"];
+            429: components["responses"]["Problem"];
+        };
+    };
+    compareLessonVersions: {
+        parameters: {
+            query: {
+                from: number;
+                to: number;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The changes */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VersionComparison"];
+                };
+            };
+            400: components["responses"]["Problem"];
+            401: components["responses"]["Problem"];
+            403: components["responses"]["Problem"];
+            404: components["responses"]["Problem"];
             429: components["responses"]["Problem"];
         };
     };

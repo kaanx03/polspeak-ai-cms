@@ -5,6 +5,7 @@ import java.util.Locale;
 import java.util.Set;
 import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
+import java.util.stream.IntStream;
 
 /** Splits a text into words, and words into the terms that are searched for. */
 public final class Words {
@@ -21,6 +22,27 @@ public final class Words {
           "you", "your");
 
   private Words() {}
+
+  /**
+   * A word of a text.
+   *
+   * @param word in lower case, with a plain apostrophe
+   * @param shown as in the text, with everything up to the next word
+   */
+  public record Piece(String word, String shown) {}
+
+  /** The words of a text together with what stands between them; joined, they are the text. */
+  public static List<Piece> pieces(String text) {
+    List<MatchResult> found = WORD.matcher(text.replace('’', '\'')).results().toList();
+    return IntStream.range(0, found.size())
+        .mapToObj(i -> {
+          int start = i == 0 ? 0 : found.get(i).start();
+          int end = i + 1 == found.size() ? text.length() : found.get(i + 1).start();
+          return new Piece(
+              found.get(i).group().toLowerCase(Locale.ROOT), text.substring(start, end));
+        })
+        .toList();
+  }
 
   /** All words in lower case, with a plain apostrophe. */
   public static List<String> of(String text) {

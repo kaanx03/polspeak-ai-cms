@@ -1,17 +1,13 @@
 meta {
-  name: Search lessons
+  name: List the lessons with the file
   type: http
-  seq: 28
+  seq: 32
 }
 
 get {
-  url: {{gateway}}/api/v1/search?q=learning
+  url: {{gateway}}/api/v1/media/files/{{file_id}}/lessons
   body: none
   auth: bearer
-}
-
-params:query {
-  q: learning
 }
 
 auth:bearer {
@@ -20,4 +16,5 @@ auth:bearer {
 
 assert {
   res.status: eq 200
+  res.body: length 0
 }

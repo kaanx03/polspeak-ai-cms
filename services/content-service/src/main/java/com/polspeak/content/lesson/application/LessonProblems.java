@@ -13,6 +13,10 @@ final class LessonProblems {
     return new ProblemException(HttpStatus.NOT_FOUND, "The lesson was not found.");
   }
 
+  static ProblemException versionNotFound() {
+    return new ProblemException(HttpStatus.NOT_FOUND, "This version of the lesson was not found.");
+  }
+
   static ProblemException unknownTopic() {
     return new ProblemException(HttpStatus.UNPROCESSABLE_CONTENT, "The topic does not exist.");
   }
