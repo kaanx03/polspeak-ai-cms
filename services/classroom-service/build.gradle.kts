@@ -21,3 +21,28 @@ dependencies {
     testImplementation("org.testcontainers:testcontainers-junit-jupiter")
     testImplementation("org.testcontainers:testcontainers-postgresql")
 }
+
+generatedClient(
+    "user-service",
+    apis = listOf("LearnerAccounts"),
+    models = listOf("NewLearnerAccount", "LearnerAccount", "Problem", "FieldError"),
+)
+
+generatedClient(
+    "content-service",
+    apis = listOf("Internal"),
+    // All data classes of the group, also of the operations that are not called here.
+    models =
+        listOf(
+            "TopicContext",
+            "LessonSummary",
+            "RelatedLessonsRequest",
+            "LessonExcerpt",
+            "LessonDuplicate",
+            "Problem",
+            "FieldError",
+            "CefrLevel",
+            "TopicCategory",
+            "LessonStatus",
+        ),
+)
