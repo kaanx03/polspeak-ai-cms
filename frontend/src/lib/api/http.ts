@@ -70,9 +70,9 @@ export function friendlyMessage(status: number, detail?: string): string {
     case 409:
       return detail || "This item was changed elsewhere. Reload the page and try again.";
     case 413:
-      return "The file is too large.";
+      return detail || "The file is too large.";
     case 415:
-      return "This file type is not supported.";
+      return detail || "This file type is not supported.";
     case 429:
       return detail || "Too many requests. Please wait a moment and try again.";
     default:
@@ -90,7 +90,8 @@ export function errorMessage(error: unknown): string {
 export async function apiFetch<T>(path: string, options: ApiRequestOptions = {}): Promise<T> {
   const { body, redirectOnUnauthorized = true, headers, method = "GET", ...rest } = options;
   const requestHeaders = new Headers(headers);
-  requestHeaders.set("Accept", "application/json");
+  // A failed request is answered with problem details, which have a media type of their own.
+  requestHeaders.set("Accept", "application/json, application/problem+json");
 
   let requestBody: BodyInit | undefined;
   if (body !== undefined) {

@@ -13,6 +13,8 @@ interface MessageRepository extends JpaRepository<Message, UUID> {
 
   Page<Message> findByLearnerId(UUID learnerId, Pageable page);
 
+  List<Message> findByLearnerIdAndFilesIsNotNull(UUID learnerId);
+
   long countByLearnerIdAndSenderAndReadAtIsNull(UUID learnerId, Sender sender);
 
   @Query(

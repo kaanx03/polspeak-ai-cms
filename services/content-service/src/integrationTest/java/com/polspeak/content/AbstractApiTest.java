@@ -1,5 +1,6 @@
 package com.polspeak.content;
 
+import java.nio.file.Path;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
@@ -43,11 +44,15 @@ abstract class AbstractApiTest {
     REDIS.start();
   }
 
+  /** Files of the tests, apart from those of a service that runs on the same computer. */
+  protected static final Path FILES = Path.of("build", "test-files");
+
   @DynamicPropertySource
   static void containers(DynamicPropertyRegistry registry) {
     registry.add("spring.datasource.url", POSTGRES::getJdbcUrl);
     registry.add("spring.datasource.username", POSTGRES::getUsername);
     registry.add("spring.datasource.password", POSTGRES::getPassword);
+    registry.add("polspeak.files.folder", FILES::toString);
     registry.add("spring.data.redis.host", REDIS::getHost);
     registry.add("spring.data.redis.port", () -> REDIS.getMappedPort(6379));
   }

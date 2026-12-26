@@ -12,6 +12,7 @@ openapi-generator = "7.28.0"
 jackson-nullable = "0.2.13"
 shedlock = "7.13.0"
 resilience4j = "2.4.0"
+tika = "3.4.0"
 wiremock = "3.13.3"
 stubborn-contract = "0.2.5"
 # Own libraries
@@ -27,6 +28,7 @@ jqwik = { module = "net.jqwik:jqwik", version.ref = "jqwik" }
 jackson-nullable = { module = "org.openapitools:jackson-databind-nullable", version.ref = "jackson-nullable" }
 shedlock-spring = { module = "net.javacrumbs.shedlock:shedlock-spring", version.ref = "shedlock" }
 shedlock-jdbc = { module = "net.javacrumbs.shedlock:shedlock-provider-jdbc-template", version.ref = "shedlock" }
+tika-core = { module = "org.apache.tika:tika-core", version.ref = "tika" }
 resilience4j-circuitbreaker = { module = "io.github.resilience4j:resilience4j-circuitbreaker", version.ref = "resilience4j" }
 resilience4j-timelimiter = { module = "io.github.resilience4j:resilience4j-timelimiter", version.ref = "resilience4j" }
 wiremock = { module = "org.wiremock:wiremock-standalone", version.ref = "wiremock" }

@@ -5,7 +5,6 @@ import Sidebar from "@/components/Sidebar";
 import { useToast } from "@/contexts/ToastContext";
 import Avatar from "@/components/Avatar";
 import { runAsync } from "@/lib/async";
-import { features } from "@/lib/features";
 import { formatDate, toIsoDate } from "@/lib/format";
 import { homeworkState } from "@/lib/homework";
 import {
@@ -17,6 +16,7 @@ import {
   deleteStudentHomework,
   gradeHomework,
   uploadFile,
+  ACCEPTED_FILES,
   type Student,
   type StudentHomework,
   type HomeworkFile,
@@ -117,7 +117,7 @@ export default function HomeworkPage() {
     try {
       const uploadedFiles: HomeworkFile[] = [];
       for (const file of selectedFiles) {
-        const result = await uploadFile(file, `homework/teacher/${form.student_id}`);
+        const result = await uploadFile(file, { learnerId: form.student_id });
         uploadedFiles.push({ url: result.url, name: file.name });
       }
 
@@ -593,14 +593,13 @@ export default function HomeworkPage() {
                 />
               </div>
 
-              {features.files && (
               <div>
                 <label className="block text-sm font-semibold text-navy-dark mb-1.5">Attachments</label>
                 <input
                   ref={fileInputRef}
                   type="file"
                   multiple
-                  accept=".pdf,.doc,.docx,.png,.jpg,.jpeg,.mp3,.mp4,.zip"
+                  accept={ACCEPTED_FILES}
                   onChange={handleFileAdd}
                   className="hidden"
                 />
@@ -653,11 +652,10 @@ export default function HomeworkPage() {
                   <span className="material-symbols-outlined text-slate-400 group-hover:text-indigo-500 text-xl transition-colors">cloud_upload</span>
                   <div className="text-left">
                     <p className="text-sm text-slate-500 group-hover:text-indigo-600 transition-colors font-medium">Add files</p>
-                    <p className="text-xs text-slate-400">PDF, DOC, PNG, JPG, MP3, MP4, ZIP</p>
+                    <p className="text-xs text-slate-400">PDF, Word, Excel, PowerPoint, text, pictures, audio, video</p>
                   </div>
                 </button>
               </div>
-              )}
 
               <div>
                 <label className="block text-sm font-semibold text-navy-dark mb-1.5">

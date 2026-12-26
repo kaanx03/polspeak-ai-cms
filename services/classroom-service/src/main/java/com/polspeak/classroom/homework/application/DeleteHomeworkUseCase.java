@@ -5,7 +5,9 @@ import com.polspeak.classroom.homework.domain.HomeworkRepository;
 import com.polspeak.classroom.homework.events.HomeworkDeletedPayload;
 import com.polspeak.common.events.EventPublisher;
 import com.polspeak.common.web.CurrentUser;
+import java.util.List;
 import java.util.UUID;
+import java.util.stream.Stream;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -25,11 +27,15 @@ public class DeleteHomeworkUseCase {
   @Transactional
   public void delete(CurrentUser teacher, UUID homeworkId) {
     Homework task = access.visible(teacher, homeworkId);
+    List<UUID> files =
+        Stream.concat(task.getTeacherFiles().stream(), task.getStudentFiles().stream())
+            .flatMap(file -> file.uploadedId().stream())
+            .toList();
     homework.delete(task);
     events.publish(
         "homework.deleted",
         task.getStudentId(),
         task.getOwnerId(),
-        new HomeworkDeletedPayload(homeworkId, task.getStudentId(), task.getOwnerId()));
+        new HomeworkDeletedPayload(homeworkId, task.getStudentId(), task.getOwnerId(), files));
   }
 }

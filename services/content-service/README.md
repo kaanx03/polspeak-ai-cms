@@ -1,6 +1,6 @@
 # content-service
 
-The curriculum, lessons, and who may open which lesson. The API is described in [openapi.yaml](contracts/openapi.yaml).
+The curriculum, lessons, uploaded files, and who may open which of them. The API is described in [openapi.yaml](contracts/openapi.yaml).
 
 | | |
 |---|---|
@@ -10,7 +10,8 @@ The curriculum, lessons, and who may open which lesson. The API is described in 
 | Database | PostgreSQL, schema `content` |
 | Redis | Cache of single lessons and of the topic list of each teacher |
 | Events sent | `polspeak.lesson-events` |
-| Events read | `polspeak.classroom-events`, `polspeak.generation-events` |
+| Events read | `polspeak.classroom-events`, `polspeak.generation-events`, `polspeak.conversation-events` |
+| Files | A folder that all copies share |
 
 ## Run it
 
@@ -37,6 +38,17 @@ Requests need a token of [user-service](../user-service/README.md). With `DEMO_D
 
 Who is assigned what comes from the events of classroom-service. If Redis is down, everything is read from the database.
 
+## Files
+
+- Pictures, recordings, videos, PDF, Word, Excel, PowerPoint and plain text up to 100 MB. A larger file gets 413.
+- The content decides about the type, not the name or what the browser says. Other types get 415.
+- A file is stored under its id, so no name a person types becomes part of a path.
+- Without `learner_id` an upload goes to the library of the teacher. With it, and always for a student, it is an attachment that only this student and the teacher can open.
+- A student can also open the files of published lessons that are assigned to them.
+- A `Range` header gets a part of a file, so that a player can jump in a recording.
+- `/media/files/{id}/lessons` lists the lessons that use a file. Deleting it is still allowed.
+- Attachments are deleted with their homework, conversation or student. Files of the library stay.
+
 ## Settings
 
 | Variable | Meaning |
@@ -46,7 +58,8 @@ Who is assigned what comes from the events of classroom-service. If Redis is dow
 | `REDIS_HOST`, `REDIS_PORT` | Cache, by default `localhost:6379` |
 | `KAFKA_BOOTSTRAP_SERVERS` | Kafka, by default `localhost:9092` |
 | `JWKS_URI` | Public key of user-service |
-| `DEMO_DATA` | `true` adds the demonstration data once |
+| `FILES_FOLDER` | Folder of the uploaded files, by default `data/files` in the folder of the service |
+| `DEMO_DATA` | `true` adds the demonstration data once, and three sample files whenever the library is empty |
 
 ## Tests
 

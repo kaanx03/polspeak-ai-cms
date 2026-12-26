@@ -7,7 +7,10 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 import org.jspecify.annotations.Nullable;
 
 @Entity
@@ -21,17 +24,22 @@ public class Message {
   private Sender sender;
 
   private String text;
+
+  @JdbcTypeCode(SqlTypes.JSON)
+  private @Nullable List<MessageFile> files;
+
   private Instant createdAt;
   private @Nullable Instant readAt;
   @Version private Integer version;
 
   protected Message() {}
 
-  Message(UUID learnerId, Sender sender, String text, Instant createdAt) {
+  Message(UUID learnerId, Sender sender, String text, List<MessageFile> files, Instant createdAt) {
     this.id = UUID.randomUUID();
     this.learnerId = learnerId;
     this.sender = sender;
     this.text = text;
+    this.files = files.isEmpty() ? null : List.copyOf(files);
     this.createdAt = createdAt;
   }
 
@@ -49,6 +57,10 @@ public class Message {
 
   String getText() {
     return text;
+  }
+
+  List<MessageFile> getFiles() {
+    return files == null ? List.of() : files;
   }
 
   Instant getCreatedAt() {

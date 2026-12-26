@@ -23,6 +23,10 @@ public class Learner {
     this.userId = userId;
   }
 
+  public UUID id() {
+    return learnerId;
+  }
+
   public UUID ownerId() {
     return ownerId;
   }

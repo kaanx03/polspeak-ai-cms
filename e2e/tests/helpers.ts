@@ -24,7 +24,11 @@ export async function callApi(page: Page, method: string, path: string, body?: u
       const token = /(?:^|; )XSRF-TOKEN=([^;]*)/.exec(document.cookie)?.[1] ?? "";
       const response = await fetch(`/api/v1${address}`, {
         method: verb,
-        headers: { "Content-Type": "application/json", "X-XSRF-TOKEN": decodeURIComponent(token) },
+        headers: {
+          Accept: "application/json, application/problem+json",
+          "Content-Type": "application/json",
+          "X-XSRF-TOKEN": decodeURIComponent(token),
+        },
         body: json,
       });
       const text = await response.text();

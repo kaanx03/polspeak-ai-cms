@@ -107,7 +107,7 @@ Events never contain a token. A background worker that has to call another servi
 - **WebSocket.** notification-service pushes notifications and messages to the browser. Messages are sent over REST. Everything pushed is also stored, so a lost connection loses nothing.
 - **Redis between user-service and the gateway.** user-service writes which sessions have ended, and the gateway checks it on each request. Only user-service may write it.
 - **Public key.** Services load the key for checking tokens from user-service once and keep it. People who are signed in can go on working while user-service is down.
-- **Files.** The browser uploads files to content-service. Other services store only the file id.
+- **Files.** The browser uploads files to content-service. Other services store only its address, which ends with the file id. Events about deleted homework and conversations name these ids.
 
 ## Examples
 

@@ -24,8 +24,13 @@ export function fetchLatestMessages(): Promise<Message[]> {
   return withFallback(apiFetch<Message[]>("/messages/latest"), [], "Error fetching latest messages");
 }
 
-export function sendMessage(studentId: string, text: string): Promise<Message> {
-  return apiFetch<Message>("/messages", { method: "POST", body: { student_id: studentId, text } });
+export function sendMessage(studentId: string, text: string, files: Message["files"] = []): Promise<Message> {
+  return apiFetch<Message>("/messages", { method: "POST", body: { student_id: studentId, text, files } });
+}
+
+/** Deletes all messages with a student and the files in them. */
+export function clearConversation(studentId: string): Promise<void> {
+  return apiFetch<void>(`/messages${query({ student_id: studentId })}`, { method: "DELETE" });
 }
 
 /** Marks the other person's messages in a conversation as read. */

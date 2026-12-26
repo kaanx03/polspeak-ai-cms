@@ -78,7 +78,11 @@ export interface paths {
          * @description The sender is the signed-in user.
          */
         post: operations["sendMessage"];
-        delete?: never;
+        /**
+         * Delete all messages of a conversation
+         * @description For the teacher of the student. The attached files are deleted as well.
+         */
+        delete: operations["clearConversation"];
         options?: never;
         head?: never;
         patch?: never;
@@ -190,8 +194,9 @@ export interface components {
             /** Format: uuid */
             student_id: string;
             sender: components["schemas"]["MessageSender"];
-            /** @description Plain text, as it was sent. */
+            /** @description Plain text, as it was sent. Empty for files alone. */
             text: string;
+            files: components["schemas"]["MessageFile"][];
             /** Format: date-time */
             created_at: string;
             /**
@@ -207,10 +212,17 @@ export interface components {
             /** Format: int64 */
             total: number;
         };
+        /** @description Needs a text or a file. */
         NewMessage: {
             /** Format: uuid */
             student_id: string;
-            text: string;
+            text?: string;
+            files?: components["schemas"]["MessageFile"][];
+        };
+        /** @description A file uploaded to content-service for this student. */
+        MessageFile: {
+            name: string;
+            url: string;
         };
         Conversation: {
             /** Format: uuid */
@@ -371,6 +383,30 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Message"];
                 };
+            };
+            400: components["responses"]["Problem"];
+            401: components["responses"]["Problem"];
+            403: components["responses"]["Problem"];
+            404: components["responses"]["Problem"];
+        };
+    };
+    clearConversation: {
+        parameters: {
+            query: {
+                student_id: components["parameters"]["StudentId"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             400: components["responses"]["Problem"];
             401: components["responses"]["Problem"];

@@ -4,6 +4,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.polspeak.common.events.EventEnvelope;
 import com.polspeak.common.events.EventHandler;
+import com.polspeak.content.media.domain.FileFormat;
+import com.polspeak.content.media.domain.MediaFile;
+import com.polspeak.content.media.domain.MediaFileRepository;
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -24,13 +28,16 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /** Handles the events of other services exactly as their published contracts describe them. */
-@AutoConfigureStubRunner(ids = "com.polspeak:ai-service", stubsMode = StubsMode.LOCAL)
+@AutoConfigureStubRunner(
+    ids = {"com.polspeak:ai-service", "com.polspeak:classroom-service"},
+    stubsMode = StubsMode.LOCAL)
 class EventContractsTest extends AbstractApiTest {
 
   /** The teacher of the example. */
   private static final UUID OWNER = UUID.fromString("00000000-0000-4000-8000-000000000001");
 
   @Autowired private StubTrigger stubs;
+  @Autowired private MediaFileRepository files;
 
   @Test
   void aGeneratedLessonIsSavedAsADraft() {
@@ -47,6 +54,16 @@ class EventContractsTest extends AbstractApiTest {
           String path = "/api/v1/lessons/" + lesson.get("id").asString();
           assertThat(send(HttpMethod.DELETE, path, teacher(OWNER), null)).hasStatus(204);
         });
+  }
+
+  @Test
+  void theFilesOfDeletedHomeworkAreDeleted() {
+    var learner = UUID.fromString("6f1d1c52-6b7e-4a3a-9a55-0c5c8f1a2b11");
+    var fileId = UUID.fromString("5d6e7f80-9a1b-4c2d-8e3f-4a5b6c7d8e9f");
+    files.save(new MediaFile(fileId, OWNER, learner, "a.pdf", FileFormat.PDF, 1, Instant.EPOCH));
+
+    assertThat(stubs.trigger("homework_deleted")).isTrue();
+    assertThat(files.existsById(fileId)).isFalse();
   }
 
   /** Hands the example of a contract to the handlers, as the receiver does with a real event. */

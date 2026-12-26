@@ -120,7 +120,7 @@ The data shapes are in `frontend/src/lib/api/`, one file per area.
 | Service | Paths below `/api/v1` |
 |---|---|
 | user | `/auth/login`, `/auth/logout`, `/auth/logout-all`, `/auth/password`, `/auth/me`, `/users/me` |
-| content | `/curriculum/topics`, `/lessons`, `/lessons/order`, `/media/uploads`, `/media/files/{key}`, `/media/folders`, `/media/library` |
+| content | `/curriculum/topics`, `/lessons`, `/lessons/order`, `/media/files`, `/media/files/{id}`, `/media/files/{id}/lessons`, `/media/folders` |
 | classroom | `/students`, `/students/by-user/{userId}`, `/students/{id}/account`, `/groups`, `/schedule/lessons`, `/lesson-history`, `/homework`, `/homework/{id}/submission`, `/homework/{id}/grade`, `/assignments` |
 | notification | `/messages`, `/messages/latest`, `/messages/read`, `/messages/unread-counts`, `/messages/unread-count` |
 

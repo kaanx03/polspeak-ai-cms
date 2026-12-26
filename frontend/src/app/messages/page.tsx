@@ -2,9 +2,13 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Avatar from "@/components/Avatar";
+import ConfirmDialog from "@/components/ConfirmDialog";
 import Conversation from "@/components/Conversation";
 import Sidebar from "@/components/Sidebar";
+import { useToast } from "@/contexts/ToastContext";
 import {
+  clearConversation,
+  errorMessage,
   fetchLatestMessages,
   fetchStudents,
   fetchUnreadMessageCounts,
@@ -24,6 +28,25 @@ export default function MessagesPage() {
   const [unread, setUnread] = useState<Record<string, number>>({});
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [search, setSearch] = useState("");
+  const [confirmsClear, setConfirmsClear] = useState(false);
+  /** Counts up so that a cleared conversation is loaded again. */
+  const [cleared, setCleared] = useState(0);
+  const { showToast } = useToast();
+
+  const clear = async (studentId: string) => {
+    setConfirmsClear(false);
+    try {
+      await clearConversation(studentId);
+      setLatest((previous) => {
+        const next = { ...previous };
+        delete next[studentId];
+        return next;
+      });
+      setCleared((count) => count + 1);
+    } catch (error) {
+      showToast(errorMessage(error), "error");
+    }
+  };
 
   const keepLatest = useCallback(
     (message: Message) => setLatest((previous) => ({ ...previous, [message.student_id]: message })),
@@ -104,7 +127,7 @@ export default function MessagesPage() {
                     </span>
                     <span className="flex items-center justify-between gap-1 mt-0.5">
                       <span className={`text-[11px] truncate ${count > 0 ? "text-slate-600 font-medium" : "text-slate-400"}`}>
-                        {last?.text ?? student.level}
+                        {last ? last.text || last.files[0]?.name : student.level}
                       </span>
                       {count > 0 && (
                         <span className="min-w-4 h-4 px-1 bg-indigo-600 text-white text-[10px] font-bold rounded-full flex items-center justify-center shrink-0">
@@ -136,9 +159,16 @@ export default function MessagesPage() {
                 <h2 className="font-semibold text-slate-800 text-sm">{selected.name}</h2>
                 <p className="text-xs text-slate-400">{selected.level}</p>
               </div>
+              <button
+                type="button"
+                onClick={() => setConfirmsClear(true)}
+                className="ml-auto px-3 py-2 rounded-lg text-xs font-medium text-slate-500 hover:bg-slate-100"
+              >
+                Clear conversation
+              </button>
             </div>
             <Conversation
-              key={selected.id}
+              key={`${selected.id}-${cleared}`}
               studentId={selected.id}
               me="teacher"
               hint={`Say hello to ${selected.name}!`}
@@ -153,6 +183,16 @@ export default function MessagesPage() {
           </div>
         )}
       </div>
+      {confirmsClear && selected && (
+        <ConfirmDialog
+          title="Clear conversation"
+          confirmLabel="Delete messages"
+          onCancel={() => setConfirmsClear(false)}
+          onConfirm={() => void clear(selected.id)}
+        >
+          All messages with {selected.name} and the files in them will be deleted for both of you. This cannot be undone.
+        </ConfirmDialog>
+      )}
     </div>
   );
 }

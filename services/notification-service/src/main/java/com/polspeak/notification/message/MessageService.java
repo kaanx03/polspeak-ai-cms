@@ -1,5 +1,6 @@
 package com.polspeak.notification.message;
 
+import com.polspeak.common.events.EventPublisher;
 import com.polspeak.common.web.CurrentUser;
 import com.polspeak.common.web.ProblemException;
 import com.polspeak.notification.directory.Person;
@@ -29,13 +30,19 @@ public class MessageService {
   private final MessageRepository messages;
   private final PersonRepository people;
   private final LiveDelivery live;
+  private final EventPublisher events;
   private final Clock clock;
 
   MessageService(
-      MessageRepository messages, PersonRepository people, LiveDelivery live, Clock clock) {
+      MessageRepository messages,
+      PersonRepository people,
+      LiveDelivery live,
+      EventPublisher events,
+      Clock clock) {
     this.messages = messages;
     this.people = people;
     this.live = live;
+    this.events = events;
     this.clock = clock;
   }
 
@@ -46,14 +53,17 @@ public class MessageService {
     return messages.findByLearnerId(learnerId, PageRequest.of(page, size, newestFirst));
   }
 
-  Message send(CurrentUser user, UUID learnerId, String text) {
+  Message send(CurrentUser user, UUID learnerId, String text, List<MessageFile> files) {
     Person person = conversation(user, learnerId);
-    if (text.indexOf('\0') >= 0) {
+    if (text.isBlank() && files.isEmpty()) {
+      throw new ProblemException(HttpStatus.BAD_REQUEST, "Write a message or add a file.");
+    }
+    if (text.indexOf('\0') >= 0 || files.stream().anyMatch(f -> f.name().indexOf('\0') >= 0)) {
       throw new ProblemException(
           HttpStatus.BAD_REQUEST, "The message contains a character that cannot be stored.");
     }
     Sender sender = senderOf(user);
-    Message saved = messages.save(new Message(learnerId, sender, text, now()));
+    Message saved = messages.save(new Message(learnerId, sender, text, files, now()));
     UUID recipient = sender == Sender.TEACHER ? person.getUserId() : person.getOwnerId();
     if (recipient != null) {
       live.push(recipient, learnerId, person.getOwnerId(), "message", MessageMapper.toDto(saved));
@@ -92,7 +102,23 @@ public class MessageService {
             .values());
   }
 
-  /** Removes all messages with a student. */
+  /** Removes all messages with a student, and tells content-service which files can go. */
+  void clear(CurrentUser teacher, UUID learnerId) {
+    Person person = conversation(teacher, learnerId);
+    List<UUID> files =
+        messages.findByLearnerIdAndFilesIsNotNull(learnerId).stream()
+            .flatMap(m -> m.getFiles().stream())
+            .map(MessageFile::id)
+            .toList();
+    messages.deleteConversation(learnerId);
+    events.publish(
+        "conversation.cleared",
+        learnerId,
+        person.getOwnerId(),
+        new ConversationCleared(learnerId, person.getOwnerId(), files));
+  }
+
+  /** Removes all messages with a deleted student. */
   public void deleteConversation(UUID learnerId) {
     messages.deleteConversation(learnerId);
   }

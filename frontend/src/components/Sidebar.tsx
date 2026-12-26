@@ -6,7 +6,6 @@ import Image from "next/image";
 import Link from "next/link";
 import NotificationBell from "@/components/NotificationBell";
 import { fetchTeacherUnreadTotal, getCurrentUser, logout } from "@/lib/api";
-import { features } from "@/lib/features";
 import { onLiveEvent } from "@/lib/live";
 
 interface SidebarProps {
@@ -24,7 +23,7 @@ interface NavItem {
 
 const NAV_ITEMS: NavItem[] = [
   { href: "/dashboard", icon: "dashboard", label: "Dashboard" },
-  ...(features.files ? [{ href: "/library", icon: "library_books", label: "Library" }] : []),
+  { href: "/library", icon: "library_books", label: "Library" },
   { href: "/students", icon: "groups", label: "Students" },
   { href: "/lessons", icon: "book_2", label: "Lessons" },
   { href: "/schedule", icon: "calendar_month", label: "Schedule" },

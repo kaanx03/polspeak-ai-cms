@@ -9,13 +9,21 @@ import org.jspecify.annotations.Nullable;
 /** Keeps published events instead of sending them. */
 public class RecordingEvents implements EventPublisher {
 
-  private record Sent(String type, UUID key) {}
+  private record Sent(String type, UUID key, Object payload) {}
 
   private final List<Sent> sent = new CopyOnWriteArrayList<>();
 
   @Override
   public void publish(String type, UUID key, @Nullable UUID ownerId, Object payload) {
-    sent.add(new Sent(type, key));
+    sent.add(new Sent(type, key, payload));
+  }
+
+  /** What was sent with the events of one type under a key. */
+  List<Object> payloads(String type, UUID key) {
+    return sent.stream()
+        .filter(e -> e.type().equals(type) && e.key().equals(key))
+        .map(Sent::payload)
+        .toList();
   }
 
   /** How many live pushes were announced under a key. */

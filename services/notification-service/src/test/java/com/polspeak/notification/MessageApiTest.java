@@ -2,9 +2,11 @@ package com.polspeak.notification;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
+import org.springframework.http.HttpMethod;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
 import tools.jackson.databind.JsonNode;
 
@@ -83,6 +85,34 @@ public class MessageApiTest extends ApiTest {
 
     assertThat(write(teacher, learnerId, "  \n ")).hasStatus(400);
     assertThat(write(teacher, learnerId, "a".repeat(4001))).hasStatus(400);
+  }
+
+  @Test
+  void aMessageCanCarryFilesAndClearingReportsThem() {
+    UUID learnerId = addStudent(teacher, student);
+    UUID fileId = UUID.randomUUID();
+    var file = Map.of("name", "voice.webm", "url", "/api/v1/media/files/" + fileId);
+
+    var sent = post(PATH, student, Map.of("student_id", learnerId, "files", List.of(file)));
+    assertThat(sent).hasStatus(201);
+    write(teacher, learnerId, "Thank you");
+    JsonNode items = read(get(PATH + "?student_id=" + learnerId, teacher)).get("items");
+    assertThat(items.get(1).get("text").asString()).isEmpty();
+    assertThat(items.get(1).get("files").get(0).get("name").asString()).isEqualTo("voice.webm");
+
+    var foreign = Map.of("name", "a", "url", "https://example.org/a.pdf");
+    assertThat(post(PATH, student, Map.of("student_id", learnerId, "files", List.of(foreign))))
+        .hasStatus(400);
+
+    String conversation = PATH + "?student_id=" + learnerId;
+    assertThat(send(HttpMethod.DELETE, conversation, student, null)).hasStatus(403);
+    assertThat(send(HttpMethod.DELETE, conversation, Caller.teacher(), null)).hasStatus(404);
+    assertThat(send(HttpMethod.DELETE, conversation, teacher, null)).hasStatus(204);
+    assertThat(read(get(conversation, teacher)).get("total").asInt()).isZero();
+    assertThat(events.payloads("conversation.cleared", learnerId))
+        .singleElement()
+        .extracting("fileIds")
+        .isEqualTo(List.of(fileId));
   }
 
   @Test

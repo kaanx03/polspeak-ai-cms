@@ -1,120 +1,72 @@
+import { formatFileSize } from "../format";
+import type { components } from "./generated/content";
 import { API_BASE, apiFetch, withFallback } from "./http";
 
-export interface UploadedFile {
-  url: string;
-  name: string;
-  storagePath: string;
+type Schemas = components["schemas"];
+
+export type LibraryFile = Schemas["MediaFile"];
+export type LibraryFolder = Schemas["Folder"];
+export type LessonReference = Schemas["LessonReference"];
+
+/** content-service enforces the same limit. Checking first saves a long upload. */
+const MAX_UPLOAD_BYTES = 100 * 1024 * 1024;
+
+/** For the `accept` attribute. The server looks at the content. */
+export const ACCEPTED_FILES = "image/*,audio/*,video/*,.pdf,.docx,.xlsx,.pptx,.txt";
+
+interface UploadTarget {
+  /** A folder of the library. */
+  folderId?: string | null;
+  /** Makes the file an attachment for one student. A student's own uploads always are. */
+  learnerId?: string;
 }
 
-export interface LibraryFile {
-  id: string;
-  name: string;
-  type: "pdf" | "image" | "audio" | "video" | "document";
-  category: string;
-  size: number;
-  url: string;
-  storage_path?: string;
-  is_pinned: boolean;
-  folder_id?: string | null;
-  created_at?: string;
-  updated_at?: string;
-}
-
-export interface LibraryFolder {
-  id: string;
-  name: string;
-  color: string;
-  created_at?: string;
-  updated_at?: string;
-}
-
-/** Public path under which content-service serves stored files. */
-const FILES_PATH = `${API_BASE}/media/files/`;
-
-// ---------------------------------------------------------------------------
-// Uploads
-// ---------------------------------------------------------------------------
-
-/** Uploads a file to content-service. `folder` groups files (e.g. "lessons/a1/<id>"). */
-export function uploadFile(file: File, folder = "uploads"): Promise<UploadedFile> {
+export async function uploadFile(file: File, { folderId, learnerId }: UploadTarget = {}): Promise<LibraryFile> {
+  if (file.size > MAX_UPLOAD_BYTES) {
+    throw new Error(`The file is too large. It can have up to ${formatFileSize(MAX_UPLOAD_BYTES)}.`);
+  }
   const form = new FormData();
   form.append("file", file);
-  form.append("folder", folder);
-  return apiFetch<UploadedFile>("/media/uploads", { method: "POST", body: form });
+  if (folderId) form.append("folder_id", folderId);
+  if (learnerId) form.append("learner_id", learnerId);
+  return apiFetch<LibraryFile>("/media/files", { method: "POST", body: form });
 }
 
-export async function deleteFile(storagePath: string): Promise<boolean> {
-  await apiFetch<void>(`/media/uploads?key=${encodeURIComponent(storagePath)}`, { method: "DELETE" });
-  return true;
+/** Address that saves a stored file instead of showing it. */
+export function downloadUrl(file: { url: string }): string {
+  return file.url.startsWith(API_BASE) ? `${file.url}?download=true` : file.url;
 }
 
-/** Returns the storage key of an uploaded file, or null for external URLs. */
-export function getFilePathFromUrl(url: string): string | null {
-  try {
-    const { pathname } = new URL(url, typeof window === "undefined" ? "http://localhost" : window.location.origin);
-    if (!pathname.startsWith(FILES_PATH)) return null;
-    return decodeURIComponent(pathname.slice(FILES_PATH.length)) || null;
-  } catch {
-    return null;
-  }
+export function fetchLibraryFiles(): Promise<LibraryFile[]> {
+  return withFallback(apiFetch<LibraryFile[]>("/media/files"), [], "Error fetching library files");
 }
 
-/** URL that downloads a stored file as an attachment with the given file name. */
-export function getDownloadUrl(url: string, fileName: string): string {
-  const separator = url.includes("?") ? "&" : "?";
-  return `${url}${separator}download=true&filename=${encodeURIComponent(fileName)}`;
+export function updateLibraryFile(id: string, changes: Schemas["MediaFileUpdate"]): Promise<LibraryFile> {
+  return apiFetch<LibraryFile>(`/media/files/${id}`, { method: "PATCH", body: changes });
 }
 
-// ---------------------------------------------------------------------------
-// Library folders
-// ---------------------------------------------------------------------------
+export function deleteLibraryFile(id: string): Promise<void> {
+  return apiFetch<void>(`/media/files/${id}`, { method: "DELETE" });
+}
+
+/** The own lessons in which a file would be missing after it is deleted. */
+export function fetchLessonsWithFile(id: string): Promise<LessonReference[]> {
+  return apiFetch<LessonReference[]>(`/media/files/${id}/lessons`);
+}
 
 export function fetchLibraryFolders(): Promise<LibraryFolder[]> {
   return withFallback(apiFetch<LibraryFolder[]>("/media/folders"), [], "Error fetching library folders");
 }
 
-export function createLibraryFolder(folder: { name: string; color: string }): Promise<LibraryFolder> {
+export function createLibraryFolder(folder: Schemas["NewFolder"]): Promise<LibraryFolder> {
   return apiFetch<LibraryFolder>("/media/folders", { method: "POST", body: folder });
 }
 
-export function updateLibraryFolder(id: string, updates: Partial<LibraryFolder>): Promise<LibraryFolder> {
-  return apiFetch<LibraryFolder>(`/media/folders/${id}`, { method: "PATCH", body: updates });
+export function updateLibraryFolder(id: string, changes: Schemas["FolderUpdate"]): Promise<LibraryFolder> {
+  return apiFetch<LibraryFolder>(`/media/folders/${id}`, { method: "PATCH", body: changes });
 }
 
-/** Deletes a folder; the files in it move back to the library root. */
-export async function deleteLibraryFolder(id: string): Promise<boolean> {
-  await apiFetch<void>(`/media/folders/${id}`, { method: "DELETE" });
-  return true;
-}
-
-// ---------------------------------------------------------------------------
-// Library files
-// ---------------------------------------------------------------------------
-
-export function fetchLibraryFiles(): Promise<LibraryFile[]> {
-  return withFallback(apiFetch<LibraryFile[]>("/media/library"), [], "Error fetching library files");
-}
-
-export function createLibraryFile(
-  file: Omit<LibraryFile, "id" | "created_at" | "updated_at">,
-): Promise<LibraryFile> {
-  return apiFetch<LibraryFile>("/media/library", { method: "POST", body: file });
-}
-
-export function updateLibraryFile(id: string, updates: Partial<LibraryFile>): Promise<LibraryFile> {
-  return apiFetch<LibraryFile>(`/media/library/${id}`, { method: "PATCH", body: updates });
-}
-
-export async function moveFileToFolder(fileId: string, folderId: string | null): Promise<void> {
-  await updateLibraryFile(fileId, { folder_id: folderId });
-}
-
-export function toggleLibraryFilePin(id: string, isPinned: boolean): Promise<LibraryFile> {
-  return updateLibraryFile(id, { is_pinned: isPinned });
-}
-
-/** Deletes a library entry and its stored file. */
-export async function deleteLibraryFile(id: string): Promise<boolean> {
-  await apiFetch<void>(`/media/library/${id}`, { method: "DELETE" });
-  return true;
+/** Deletes a folder. The files in it stay in the library. */
+export function deleteLibraryFolder(id: string): Promise<void> {
+  return apiFetch<void>(`/media/folders/${id}`, { method: "DELETE" });
 }

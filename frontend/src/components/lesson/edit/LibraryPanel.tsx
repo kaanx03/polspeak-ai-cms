@@ -2,38 +2,29 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { useLibrary, type LibraryFile } from "@/contexts/LibraryContext";
+import type { LibraryFile, LibraryFolder } from "@/lib/api";
 import { newId } from "@/lib/id";
+import { KINDS } from "@/components/library/kinds";
 import type { LessonModule } from "@/lib/lesson/modules";
 
 export const LIBRARY_FILE = "library-file";
 
-const KINDS = [
-  { type: "all", label: "All" },
-  { type: "pdf", label: "PDF" },
-  { type: "image", label: "Images" },
-  { type: "audio", label: "Audio" },
-] as const;
-
-const ICONS: Partial<Record<LibraryFile["type"], string>> = {
-  pdf: "picture_as_pdf",
-  image: "image",
-  audio: "headphones",
-};
+/** The kinds that lessons can show */
+const SHOWN = ["PDF", "IMAGE", "AUDIO"] as const;
 
 /** A module that shows a library file, or null for a kind that lessons cannot show. */
 export function moduleFromFile({ type, url, name }: LibraryFile): LessonModule | null {
   const id = newId();
   switch (type) {
-    case "pdf":
+    case "PDF":
       return { id, type: "pdf", url, name };
-    case "image":
+    case "IMAGE":
       return {
         id,
         type: "image",
         items: [{ id: newId(), image_url: url, image_name: name, caption: name, orientation: "LANDSCAPE" }],
       };
-    case "audio":
+    case "AUDIO":
       return {
         id,
         type: "audio",
@@ -45,13 +36,20 @@ export function moduleFromFile({ type, url, name }: LibraryFile): LessonModule |
   }
 }
 
+interface LibraryPanelProps {
+  files: LibraryFile[];
+  folders: LibraryFolder[];
+  onPick: (file: LibraryFile) => void;
+}
+
 /** Library files that are added to the lesson by a click or by dragging. */
-export default function LibraryPanel({ onPick }: { onPick: (file: LibraryFile) => void }) {
-  const { files, folders } = useLibrary();
-  const [kind, setKind] = useState<(typeof KINDS)[number]["type"]>("all");
+export default function LibraryPanel({ files, folders, onPick }: LibraryPanelProps) {
+  const [kind, setKind] = useState<(typeof SHOWN)[number] | "ALL">("ALL");
   const [folderId, setFolderId] = useState("");
   const shown = files.filter(
-    (file) => file.type in ICONS && (kind === "all" || file.type === kind) && (file.folderId ?? "") === folderId,
+    (file) =>
+      (kind === "ALL" ? (SHOWN as readonly string[]).includes(file.type) : file.type === kind) &&
+      (file.folder_id ?? "") === folderId,
   );
 
   return (
@@ -76,7 +74,7 @@ export default function LibraryPanel({ onPick }: { onPick: (file: LibraryFile) =
         </select>
       )}
       <div className="flex gap-1 flex-wrap">
-        {KINDS.map(({ type, label }) => (
+        {(["ALL", ...SHOWN] as const).map((type) => (
           <button
             key={type}
             type="button"
@@ -86,7 +84,7 @@ export default function LibraryPanel({ onPick }: { onPick: (file: LibraryFile) =
               kind === type ? "bg-indigo-100 text-indigo-700" : "bg-slate-100 text-slate-600 hover:bg-slate-200"
             }`}
           >
-            {label}
+            {type === "ALL" ? "All" : KINDS[type].label}
           </button>
         ))}
       </div>
@@ -101,7 +99,7 @@ export default function LibraryPanel({ onPick }: { onPick: (file: LibraryFile) =
             onClick={() => onPick(file)}
             className="flex items-center gap-2 p-2 rounded-lg bg-slate-50 hover:bg-indigo-50 border border-slate-200 hover:border-indigo-300 text-left"
           >
-            <span aria-hidden="true" className="material-symbols-outlined text-[18px] text-slate-500">{ICONS[file.type]}</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-[18px] text-slate-500">{KINDS[file.type].icon}</span>
             <span className="text-xs font-medium text-slate-900 truncate">{file.name}</span>
           </button>
         ))}

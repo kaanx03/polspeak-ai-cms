@@ -3,9 +3,7 @@
 import { useId, useRef, useState, type ReactNode, type RefObject } from "react";
 import { useToast } from "@/contexts/ToastContext";
 import { errorMessage, uploadFile } from "@/lib/api";
-import { features } from "@/lib/features";
 import { addressFrom } from "@/lib/lesson/addresses";
-import { processFileForUpload } from "@/lib/upload";
 
 const BOX =
   "w-full bg-white rounded border border-slate-200 px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-transparent";
@@ -176,9 +174,7 @@ export function MediaField({ kind, label, url, onChange }: MediaFieldProps) {
     if (!file) return;
     setUploading(true);
     try {
-      const { processedFile, valid, message } = await processFileForUpload(file);
-      if (!valid) throw new Error(message);
-      const stored = await uploadFile(processedFile, "lessons");
+      const stored = await uploadFile(file);
       onChange({ url: stored.url, name: stored.name });
     } catch (error) {
       showToast(errorMessage(error), "error");
@@ -198,8 +194,7 @@ export function MediaField({ kind, label, url, onChange }: MediaFieldProps) {
           onChange={(e) => onChange({ url: e.target.value.trim() || undefined })}
           className={BOX}
         />
-        {features.files && (
-          <label
+        <label
             htmlFor={id}
             className="flex-shrink-0 px-3 py-2 rounded border border-slate-200 bg-white hover:bg-slate-100 text-xs font-medium cursor-pointer"
           >
@@ -213,7 +208,6 @@ export function MediaField({ kind, label, url, onChange }: MediaFieldProps) {
               onChange={(e) => void upload(e.target.files?.[0])}
             />
           </label>
-        )}
         {url && <RemoveButton label={`Remove ${label.toLowerCase()}`} onClick={() => onChange({})} />}
       </div>
       {url && kind === "image" && (

@@ -2,10 +2,23 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useToast } from "@/contexts/ToastContext";
-import { errorMessage, fetchMessages, markMessagesRead, sendMessage, type Message } from "@/lib/api";
+import MessageFiles from "@/components/MessageFiles";
+import { useRecorder } from "@/hooks/useRecorder";
+import {
+  ACCEPTED_FILES,
+  errorMessage,
+  fetchMessages,
+  markMessagesRead,
+  sendMessage,
+  uploadFile,
+  type Message,
+} from "@/lib/api";
 import { runAsync } from "@/lib/async";
 import { formatDayLabel, formatTime } from "@/lib/format";
 import { onLiveEvent } from "@/lib/live";
+
+/** The server accepts this many files in one message. */
+const MOST_FILES = 10;
 
 interface ConversationProps {
   studentId: string;
@@ -17,14 +30,27 @@ interface ConversationProps {
   onSent?: (message: Message) => void;
 }
 
+const TOOL = "size-10 flex items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100 shrink-0";
+
 /** One conversation with its input field. Use the student id as `key`. */
 export default function Conversation({ studentId, me, hint, onRead, onSent }: ConversationProps) {
   const { showToast } = useToast();
   const [messages, setMessages] = useState<Message[] | null>(null);
   const [text, setText] = useState("");
+  const [files, setFiles] = useState<File[]>([]);
   const [sending, setSending] = useState(false);
   const end = useRef<HTMLDivElement>(null);
   const read = useRef(onRead);
+  const addFiles = (added: File[]) => setFiles((previous) => [...previous, ...added].slice(0, MOST_FILES));
+  const { recording, start, stop } = useRecorder((file) => addFiles([file]));
+
+  const record = async () => {
+    try {
+      await start();
+    } catch {
+      showToast("The microphone cannot be used. Check the permission in your browser.", "error");
+    }
+  };
 
   useEffect(() => {
     read.current = onRead;
@@ -56,12 +82,18 @@ export default function Conversation({ studentId, me, hint, onRead, onSent }: Co
   const send = async (event: FormEvent) => {
     event.preventDefault();
     const trimmed = text.trim();
-    if (!trimmed || sending) return;
+    if ((!trimmed && files.length === 0) || sending) return;
     setSending(true);
     try {
-      const sent = await sendMessage(studentId, trimmed);
+      const uploaded: Message["files"] = [];
+      for (const file of files) {
+        const { name, url } = await uploadFile(file, { learnerId: studentId });
+        uploaded.push({ name, url });
+      }
+      const sent = await sendMessage(studentId, trimmed, uploaded);
       setMessages((previous) => [...(previous ?? []), sent]);
       setText("");
+      setFiles([]);
       onSent?.(sent);
     } catch (error) {
       showToast(errorMessage(error), "error");
@@ -98,7 +130,10 @@ export default function Conversation({ studentId, me, hint, onRead, onSent }: Co
                       : "bg-white text-slate-800 border border-slate-200 rounded-bl-sm"
                   }`}
                 >
-                  <p className="text-sm leading-relaxed break-words whitespace-pre-wrap">{message.text}</p>
+                  <MessageFiles files={message.files} />
+                  {message.text && (
+                    <p className="text-sm leading-relaxed break-words whitespace-pre-wrap">{message.text}</p>
+                  )}
                   <time
                     dateTime={message.created_at}
                     className={`block text-[10px] mt-1 text-right ${mine ? "text-indigo-200" : "text-slate-400"}`}
@@ -115,8 +150,47 @@ export default function Conversation({ studentId, me, hint, onRead, onSent }: Co
 
       <form
         onSubmit={(event) => void send(event)}
-        className="bg-white border-t border-slate-200 px-4 pt-3 pb-[5.5rem] xl:pb-4 shrink-0 flex items-center gap-2"
+        className="bg-white border-t border-slate-200 px-4 pt-3 pb-[5.5rem] xl:pb-4 shrink-0 flex flex-wrap items-center gap-2"
       >
+        {files.length > 0 && (
+          <ul aria-label="Files to send" className="w-full flex flex-wrap gap-2">
+            {files.map((file, index) => (
+              <li key={index} className="flex items-center gap-1 pl-3 pr-1 py-1 rounded-full bg-slate-100 text-xs">
+                <span className="max-w-40 truncate">{file.name}</span>
+                <button
+                  type="button"
+                  aria-label={`Remove ${file.name}`}
+                  onClick={() => setFiles((previous) => previous.filter((_, i) => i !== index))}
+                  className="size-6 rounded-full hover:bg-slate-200 flex items-center justify-center"
+                >
+                  <span aria-hidden="true" className="material-symbols-outlined text-[16px]">close</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+        <label className={`${TOOL} cursor-pointer focus-within:ring-2 ring-indigo-300`}>
+          <span aria-hidden="true" className="material-symbols-outlined text-[20px]">attach_file</span>
+          <input
+            type="file"
+            multiple
+            aria-label="Add files"
+            accept={ACCEPTED_FILES}
+            className="sr-only"
+            onChange={(e) => {
+              addFiles(Array.from(e.target.files ?? []));
+              e.target.value = "";
+            }}
+          />
+        </label>
+        <button
+          type="button"
+          aria-label={recording ? "Stop recording" : "Record a voice message"}
+          onClick={() => (recording ? stop() : void record())}
+          className={recording ? `${TOOL} bg-red-100 text-red-600` : TOOL}
+        >
+          <span aria-hidden="true" className="material-symbols-outlined text-[20px]">{recording ? "stop" : "mic"}</span>
+        </button>
         <input
           type="text"
           aria-label="Message"
@@ -124,12 +198,12 @@ export default function Conversation({ studentId, me, hint, onRead, onSent }: Co
           onChange={(e) => setText(e.target.value)}
           maxLength={2000}
           placeholder="Write a message…"
-          className="flex-1 h-10 px-4 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300"
+          className="flex-1 min-w-0 h-10 px-4 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300"
         />
         <button
           type="submit"
           aria-label="Send"
-          disabled={sending || !text.trim()}
+          disabled={sending || recording || (!text.trim() && files.length === 0)}
           className="size-10 flex items-center justify-center rounded-xl bg-indigo-600 text-white hover:bg-indigo-700 transition-colors disabled:opacity-40 shrink-0"
         >
           <span aria-hidden="true" className="material-symbols-outlined text-[20px]">send</span>

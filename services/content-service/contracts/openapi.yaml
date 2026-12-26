@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: content-service
-  description: Curriculum topics and lessons.
+  description: Curriculum topics, lessons and files.
   version: 1.0.0
 servers:
   - url: http://localhost:8082
@@ -10,6 +10,7 @@ security:
 tags:
   - name: Curriculum
   - name: Lessons
+  - name: Media
   - name: Internal
 
 paths:
@@ -244,6 +245,206 @@ paths:
         '422': { $ref: '#/components/responses/Problem' }
         '429': { $ref: '#/components/responses/Problem' }
 
+  /api/v1/media/files:
+    get:
+      tags: [Media]
+      operationId: listFiles
+      summary: List the files in the own library
+      responses:
+        '200':
+          description: Files, newest first
+          content:
+            application/json:
+              schema:
+                type: array
+                maxItems: 1000
+                items: { $ref: '#/components/schemas/MediaFile' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '429': { $ref: '#/components/responses/Problem' }
+    post:
+      tags: [Media]
+      operationId: uploadFile
+      summary: Upload a file
+      description: >-
+        Without learner_id the file goes to the library of the teacher. With it, the file is an
+        attachment that only this student and the teacher can open. The files of a student are
+        always attachments of their own.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file: { type: string, format: binary }
+                folder_id: { type: string, format: uuid }
+                learner_id: { type: string, format: uuid }
+      responses:
+        '201':
+          description: The stored file
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MediaFile' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '413': { $ref: '#/components/responses/Problem' }
+        '415': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+        '429': { $ref: '#/components/responses/Problem' }
+  /api/v1/media/files/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      tags: [Media]
+      operationId: openFile
+      summary: Read the content of a file
+      description: >-
+        For the owner, for the student it was sent to, and for students with an assigned lesson
+        that uses it. A Range header asks for a part.
+      parameters:
+        - name: download
+          in: query
+          description: Save the file instead of showing it
+          schema: { type: boolean, default: false }
+      responses:
+        '200':
+          description: The content
+          content:
+            '*/*':
+              schema: { type: string, format: binary }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '429': { $ref: '#/components/responses/Problem' }
+    patch:
+      tags: [Media]
+      operationId: updateFile
+      summary: Rename, move or pin a file of the library
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/MediaFileUpdate' }
+      responses:
+        '200':
+          description: The file
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MediaFile' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+        '429': { $ref: '#/components/responses/Problem' }
+    delete:
+      tags: [Media]
+      operationId: deleteFile
+      summary: Delete a file
+      responses:
+        '204': { description: Deleted }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '429': { $ref: '#/components/responses/Problem' }
+  /api/v1/media/files/{id}/lessons:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      tags: [Media]
+      operationId: listLessonsWithFile
+      summary: List the own lessons that use a file
+      responses:
+        '200':
+          description: Lessons ordered by title
+          content:
+            application/json:
+              schema:
+                type: array
+                maxItems: 100
+                items: { $ref: '#/components/schemas/LessonReference' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '429': { $ref: '#/components/responses/Problem' }
+  /api/v1/media/folders:
+    get:
+      tags: [Media]
+      operationId: listFolders
+      summary: List the own folders
+      responses:
+        '200':
+          description: Folders ordered by name
+          content:
+            application/json:
+              schema:
+                type: array
+                maxItems: 1000
+                items: { $ref: '#/components/schemas/Folder' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '429': { $ref: '#/components/responses/Problem' }
+    post:
+      tags: [Media]
+      operationId: createFolder
+      summary: Create a folder
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NewFolder' }
+      responses:
+        '201':
+          description: The folder
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Folder' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+        '429': { $ref: '#/components/responses/Problem' }
+  /api/v1/media/folders/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    patch:
+      tags: [Media]
+      operationId: updateFolder
+      summary: Change a folder
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/FolderUpdate' }
+      responses:
+        '200':
+          description: The folder
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Folder' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '429': { $ref: '#/components/responses/Problem' }
+    delete:
+      tags: [Media]
+      operationId: deleteFolder
+      summary: Delete a folder. The files in it stay in the library.
+      responses:
+        '204': { description: Deleted }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '429': { $ref: '#/components/responses/Problem' }
   /internal/lessons/{id}/summary:
     parameters:
       - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
@@ -305,6 +506,7 @@ components:
   schemas:
     CefrLevel: { type: string, enum: [A1, A2, B1, B2, C1, C2] }
     LessonStatus: { type: string, enum: [DRAFT, PUBLISHED, ARCHIVED] }
+    MediaType: { type: string, enum: [PDF, IMAGE, AUDIO, VIDEO, DOCUMENT] }
     LessonOrigin: { type: string, enum: [MANUAL, AI] }
     TopicCategory: { type: string, enum: [GRAMMAR, VOCABULARY, SPEAKING, LISTENING, READING, WRITING, CULTURE] }
     Topic:
@@ -443,6 +645,50 @@ components:
         title: { type: string, maxLength: 200 }
         status: { $ref: '#/components/schemas/LessonStatus' }
 
+    MediaFile:
+      type: object
+      required: [id, name, type, size, url, is_pinned, created_at]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        type: { $ref: '#/components/schemas/MediaType' }
+        size: { type: integer, format: int64, description: Bytes }
+        url: { type: string, description: "The address to use in lessons, homework and messages" }
+        is_pinned: { type: boolean }
+        folder_id: { type: string, format: uuid }
+        created_at: { type: string, format: date-time }
+    MediaFileUpdate:
+      type: object
+      properties:
+        name: { type: string, minLength: 1, maxLength: 255, pattern: '.*\S.*' }
+        folder_id: { type: string, format: uuid, nullable: true, description: "null moves the file out of its folder." }
+        is_pinned: { type: boolean }
+    LessonReference:
+      type: object
+      required: [id, title, level]
+      properties:
+        id: { type: string, format: uuid }
+        title: { type: string }
+        level: { $ref: '#/components/schemas/CefrLevel' }
+    Folder:
+      type: object
+      required: [id, name, color, created_at]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        color: { type: string }
+        created_at: { type: string, format: date-time }
+    NewFolder:
+      type: object
+      required: [name, color]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 100, pattern: '.*\S.*' }
+        color: { type: string, minLength: 1, maxLength: 40 }
+    FolderUpdate:
+      type: object
+      properties:
+        name: { type: string, minLength: 1, maxLength: 100, pattern: '.*\S.*' }
+        color: { type: string, minLength: 1, maxLength: 40 }
     Module:
       description: One block of a lesson. The field type selects the schema.
       oneOf:

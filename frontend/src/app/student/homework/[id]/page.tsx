@@ -15,7 +15,6 @@ import {
 } from "@/lib/api";
 import PdfViewer from "@/components/PdfViewer";
 import { runAsync } from "@/lib/async";
-import { features } from "@/lib/features";
 import { formatDate } from "@/lib/format";
 import { homeworkState } from "@/lib/homework";
 
@@ -114,7 +113,7 @@ export default function HomeworkDetailPage() {
     try {
       const uploaded: HomeworkFile[] = [];
       for (const file of staged) {
-        const result = await uploadFile(file, `homework/student/${studentId}`);
+        const result = await uploadFile(file);
         uploaded.push({ url: result.url, name: file.name });
       }
 
@@ -388,7 +387,6 @@ export default function HomeworkDetailPage() {
             )}
 
             <div className="flex gap-2.5">
-              {features.files && (
               <button
                 type="button"
                 onClick={() => fileRef.current?.click()}
@@ -398,7 +396,6 @@ export default function HomeworkDetailPage() {
                 <span className="material-symbols-outlined text-base">attach_file</span>
                 {t.addFiles}
               </button>
-              )}
               <button
                 type="button"
                 onClick={handleSubmit}

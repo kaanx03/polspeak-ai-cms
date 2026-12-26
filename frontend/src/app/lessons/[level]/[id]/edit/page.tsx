@@ -10,7 +10,7 @@ import ShareWithStudents from "@/components/lesson/edit/ShareWithStudents";
 import { isWritable } from "@/components/lesson/edit/Suggestion";
 import { useLessonDraft, type SaveState } from "@/components/lesson/edit/useLessonDraft";
 import Sidebar from "@/components/Sidebar";
-import { useLibrary, type LibraryFile } from "@/contexts/LibraryContext";
+import { useLibrary } from "@/hooks/useLibrary";
 import { useToast } from "@/contexts/ToastContext";
 import {
   deleteLessonContent,
@@ -19,9 +19,9 @@ import {
   fetchCurriculumTopics,
   type CefrLevel,
   type CurriculumTopic,
+  type LibraryFile,
 } from "@/lib/api";
 import { runAsync } from "@/lib/async";
-import { features } from "@/lib/features";
 import { CATALOG, newModule } from "@/lib/lesson/catalog";
 import type { LessonModule, ModuleType } from "@/lib/lesson/modules";
 import EditLoading from "./loading";
@@ -67,7 +67,7 @@ export default function LessonEditorPage() {
   const params = useParams<{ level: string; id: string }>();
   const router = useRouter();
   const { showToast } = useToast();
-  const { files } = useLibrary();
+  const { files, folders } = useLibrary();
   const { lesson, draft, saveState, change, publish, unpublish, reload } = useLessonDraft(params.id);
   const [topics, setTopics] = useState<CurriculumTopic[]>([]);
   const [revisions, setRevisions] = useState<ReadonlyMap<string, number>>(new Map());
@@ -210,7 +210,7 @@ export default function LessonEditorPage() {
             </div>
 
             <div className="hidden md:block">
-              {features.files && <LibraryPanel onPick={addFile} />}
+              <LibraryPanel files={files} folders={folders} onPick={addFile} />
 
               <div className="mt-8 pt-8 border-t border-slate-200">
                 <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider">

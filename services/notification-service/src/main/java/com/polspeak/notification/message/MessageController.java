@@ -4,11 +4,13 @@ import com.polspeak.common.web.CurrentUser;
 import com.polspeak.notification.api.MessagesApi;
 import com.polspeak.notification.api.model.ConversationDto;
 import com.polspeak.notification.api.model.MessageDto;
+import com.polspeak.notification.api.model.MessageFileDto;
 import com.polspeak.notification.api.model.MessagePageDto;
 import com.polspeak.notification.api.model.NewMessageDto;
 import com.polspeak.notification.api.model.UnreadCountDto;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -35,7 +37,13 @@ class MessageController implements MessagesApi {
 
   @Override
   public ResponseEntity<MessageDto> sendMessage(NewMessageDto request) {
-    Message sent = messages.send(CurrentUser.get(), request.getStudentId(), request.getText());
+    List<MessageFileDto> files = Objects.requireNonNullElse(request.getFiles(), List.of());
+    Message sent =
+        messages.send(
+            CurrentUser.get(),
+            request.getStudentId(),
+            Objects.requireNonNullElse(request.getText(), ""),
+            files.stream().map(f -> new MessageFile(f.getName(), f.getUrl())).toList());
     return ResponseEntity.status(HttpStatus.CREATED).body(MessageMapper.toDto(sent));
   }
 
@@ -46,6 +54,13 @@ class MessageController implements MessagesApi {
         messages.latestOfTeacher(CurrentUser.get().id()).stream()
             .map(MessageMapper::toDto)
             .toList());
+  }
+
+  @Override
+  @PreAuthorize("hasRole('TEACHER')")
+  public ResponseEntity<Void> clearConversation(UUID studentId) {
+    messages.clear(CurrentUser.get(), studentId);
+    return ResponseEntity.noContent().build();
   }
 
   @Override

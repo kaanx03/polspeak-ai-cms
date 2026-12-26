@@ -97,6 +97,19 @@ paths:
         '401': { $ref: '#/components/responses/Problem' }
         '403': { $ref: '#/components/responses/Problem' }
         '404': { $ref: '#/components/responses/Problem' }
+    delete:
+      tags: [Messages]
+      operationId: clearConversation
+      summary: Delete all messages of a conversation
+      description: For the teacher of the student. The attached files are deleted as well.
+      parameters:
+        - { $ref: '#/components/parameters/StudentId' }
+      responses:
+        '204': { description: Deleted }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
   /api/v1/messages/latest:
     get:
       tags: [Messages]
@@ -211,12 +224,13 @@ components:
       enum: [student, teacher]
     Message:
       type: object
-      required: [id, student_id, sender, text, created_at]
+      required: [id, student_id, sender, text, files, created_at]
       properties:
         id: { type: string, format: uuid }
         student_id: { type: string, format: uuid }
         sender: { $ref: '#/components/schemas/MessageSender' }
-        text: { type: string, maxLength: 4000, description: "Plain text, as it was sent." }
+        text: { type: string, maxLength: 4000, description: "Plain text, as it was sent. Empty for files alone." }
+        files: { type: array, maxItems: 10, items: { $ref: '#/components/schemas/MessageFile' } }
         created_at: { type: string, format: date-time }
         read_at: { type: string, format: date-time, description: Absent while unread. }
     MessagePage:
@@ -229,10 +243,22 @@ components:
         total: { type: integer, format: int64 }
     NewMessage:
       type: object
-      required: [student_id, text]
+      description: Needs a text or a file.
+      required: [student_id]
       properties:
         student_id: { type: string, format: uuid }
-        text: { type: string, minLength: 1, maxLength: 4000, pattern: '\s*\S[\s\S]*' }
+        text: { type: string, maxLength: 4000 }
+        files: { type: array, maxItems: 10, items: { $ref: '#/components/schemas/MessageFile' } }
+    MessageFile:
+      type: object
+      description: A file uploaded to content-service for this student.
+      required: [name, url]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 255 }
+        url:
+          type: string
+          maxLength: 100
+          pattern: '^/api/v1/media/files/[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$'
     Conversation:
       type: object
       required: [student_id]

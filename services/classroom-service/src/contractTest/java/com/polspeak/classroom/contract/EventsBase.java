@@ -1,16 +1,20 @@
 package com.polspeak.classroom.contract;
 
 import com.polspeak.classroom.ClassroomServiceApplication;
+import com.polspeak.classroom.api.model.HomeworkFileDto;
 import com.polspeak.classroom.api.model.NewHomeworkDto;
 import com.polspeak.classroom.homework.application.CreateHomeworkUseCase;
+import com.polspeak.classroom.homework.application.DeleteHomeworkUseCase;
 import com.polspeak.classroom.student.application.DeleteStudentUseCase;
 import com.polspeak.classroom.student.domain.CefrLevel;
 import com.polspeak.classroom.student.domain.Student;
 import com.polspeak.classroom.student.domain.StudentRepository;
 import com.polspeak.common.events.EventEnvelope;
 import com.polspeak.common.events.EventPublisher;
+import com.polspeak.common.web.CurrentUser;
 import java.time.Clock;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.BlockingQueue;
@@ -56,12 +60,25 @@ public abstract class EventsBase {
   @Autowired private StudentRepository students;
   @Autowired private CreateHomeworkUseCase homework;
   @Autowired private DeleteStudentUseCase deletion;
+  @Autowired private DeleteHomeworkUseCase homeworkDeletion;
   @Autowired private Clock clock;
 
   protected void assignHomework() {
     homework.create(
         OWNER,
         new NewHomeworkDto(studentWithLogin().getId(), "Essay").dueDate(LocalDate.of(2027, 1, 20)));
+  }
+
+  protected void deleteHomework() {
+    var file =
+        new HomeworkFileDto("a.pdf", "/api/v1/media/files/5d6e7f80-9a1b-4c2d-8e3f-4a5b6c7d8e9f");
+    var link = new HomeworkFileDto("b.pdf", "https://example.org/b.pdf");
+    var task =
+        homework.create(
+            OWNER,
+            new NewHomeworkDto(studentWithLogin().getId(), "Essay")
+                .teacherFiles(List.of(file, link)));
+    homeworkDeletion.delete(new CurrentUser(OWNER, "TEACHER"), task.getId());
   }
 
   protected void deleteStudent() {
