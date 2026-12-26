@@ -65,6 +65,7 @@ class EventsAndLiveDeliveryTest {
     @ServiceConnection
     KafkaContainer kafka() {
       return new KafkaContainer("apache/kafka:4.4.0")
+          .withStartupAttempts(3) // its start script sometimes cannot run at the first attempt
           .withEnv("KAFKA_HEAP_OPTS", "-Xms256m -Xmx256m");
     }
 
