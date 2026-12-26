@@ -1,21 +1,21 @@
 package com.polspeak.notification.notification;
 
 import com.polspeak.common.web.CurrentUser;
-import com.polspeak.notification.api.NotificationsApi;
+import com.polspeak.notification.api.NotificationsApiDelegate;
 import com.polspeak.notification.api.model.NotificationDto;
 import com.polspeak.notification.api.model.NotificationPageDto;
 import java.util.UUID;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.stereotype.Component;
 
-@RestController
+@Component
 @PreAuthorize("hasAnyRole('TEACHER', 'STUDENT', 'ADMIN')")
-class NotificationController implements NotificationsApi {
+class NotificationDelegate implements NotificationsApiDelegate {
 
   private final NotificationService notifications;
 
-  NotificationController(NotificationService notifications) {
+  NotificationDelegate(NotificationService notifications) {
     this.notifications = notifications;
   }
 
