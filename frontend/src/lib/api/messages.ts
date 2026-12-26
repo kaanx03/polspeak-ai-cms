@@ -1,26 +1,19 @@
-import { apiFetch, withFallback } from "./http";
+import type { components } from "./generated/notification";
+import { apiFetch, query, withFallback } from "./http";
 
-/** One teacher–student conversation per student. The sender is derived from the session. */
-export interface Message {
-  id: string;
-  student_id: string;
-  sender: "student" | "teacher";
-  text?: string | null;
-  image_url?: string | null;
-  audio_url?: string | null;
-  read_at?: string | null;
-  created_at: string;
-}
+type Schemas = components["schemas"];
 
-export interface MessagePayload {
-  text?: string;
-  image_url?: string;
-  audio_url?: string;
-}
+/** One conversation between teacher and student per student. The server knows who the sender is. */
+export type Message = Schemas["Message"];
 
+const NEWEST = 100;
+
+/** The newest messages of a conversation, oldest first. */
 export function fetchMessages(studentId: string): Promise<Message[]> {
   return withFallback(
-    apiFetch<Message[]>(`/messages?studentId=${encodeURIComponent(studentId)}`),
+    apiFetch<Schemas["MessagePage"]>(`/messages${query({ student_id: studentId, size: NEWEST })}`).then(
+      (page) => page.items.reverse(),
+    ),
     [],
     "Error fetching messages",
   );
@@ -31,26 +24,14 @@ export function fetchLatestMessages(): Promise<Message[]> {
   return withFallback(apiFetch<Message[]>("/messages/latest"), [], "Error fetching latest messages");
 }
 
-/**
- * Sends a message in the conversation of `studentId`.
- * `sender` is kept for the UI's optimistic rendering; the backend takes it from the session.
- */
-export async function sendMessage(
-  studentId: string,
-  sender: "student" | "teacher",
-  payload: MessagePayload,
-): Promise<Message | null> {
-  return withFallback(
-    apiFetch<Message>("/messages", { method: "POST", body: { student_id: studentId, sender, ...payload } }),
-    null,
-    "Error sending message",
-  );
+export function sendMessage(studentId: string, text: string): Promise<Message> {
+  return apiFetch<Message>("/messages", { method: "POST", body: { student_id: studentId, text } });
 }
 
-/** Marks the other party's messages in a conversation as read. */
-export async function markMessagesRead(studentId: string, readerRole: "student" | "teacher"): Promise<void> {
-  await withFallback(
-    apiFetch<void>("/messages/read", { method: "POST", body: { student_id: studentId, reader: readerRole } }),
+/** Marks the other person's messages in a conversation as read. */
+export function markMessagesRead(studentId: string): Promise<void> {
+  return withFallback(
+    apiFetch<void>("/messages/read", { method: "POST", body: { student_id: studentId } }),
     undefined,
     "Error marking messages as read",
   );
@@ -74,24 +55,9 @@ export async function fetchTeacherUnreadTotal(): Promise<number> {
 /** Unread messages from the teacher in one student's conversation (student view). */
 export async function fetchStudentUnreadCount(studentId: string): Promise<number> {
   const result = await withFallback(
-    apiFetch<{ count: number }>(`/messages/unread-count?studentId=${encodeURIComponent(studentId)}`),
+    apiFetch<Schemas["UnreadCount"]>(`/messages/unread-count${query({ student_id: studentId })}`),
     { count: 0 },
     "Error fetching unread count",
   );
   return result.count;
-}
-
-export async function deleteMessage(id: string): Promise<boolean> {
-  try {
-    await apiFetch<void>(`/messages/${id}`, { method: "DELETE" });
-    return true;
-  } catch (error) {
-    console.error("Error deleting message:", error);
-    return false;
-  }
-}
-
-/** Deletes a whole conversation, including its attachments. */
-export async function clearConversation(studentId: string): Promise<void> {
-  await apiFetch<void>(`/messages?studentId=${encodeURIComponent(studentId)}`, { method: "DELETE" });
 }

@@ -23,20 +23,17 @@ The order in which PolSpeak is built, and what each step contributes to the two 
 
 | Area | Today |
 |---|---|
-| Frontend | All teacher and student pages exist, see [screens](product/screens.md). They call the API at `/api/v1` and show empty pages until it exists. |
+| Frontend | All teacher and student pages exist, see [screens](product/screens.md). They work with the services through the gateway, with types generated from the OpenAPI files. The library and uploads are hidden until content-service stores files (Step 14). |
 | Backend | user-service, content-service (curriculum and lessons), classroom-service, notification-service and ai-service (with the fake provider) work through the gateway. |
 | Infrastructure | PostgreSQL, Redis and Kafka in Docker Compose |
 | CI | Runs for every pull request. Builds and tests the libraries, every service and the frontend. |
-| Tests | Unit tests of the libraries, start-up test of each service, tests of the gateway with Redis, API tests of user-service on H2 and on PostgreSQL with Redis, of content-service on PostgreSQL with Redis, of classroom-service on PostgreSQL, of ai-service on PostgreSQL with Redis, and of notification-service on H2 and on PostgreSQL with Kafka. Contract tests cover the direct calls to user-service and content-service and the events `user.registered`, `homework.assigned`, `learner.deleted` and `generation.completed`. Type check, lint and build of the frontend pass. |
+| Tests | Unit tests of the libraries, start-up test of each service, tests of the gateway with Redis, API tests of user-service on H2 and on PostgreSQL with Redis, of content-service on PostgreSQL with Redis, of classroom-service on PostgreSQL, of ai-service on PostgreSQL with Redis, and of notification-service on H2 and on PostgreSQL with Kafka. Contract tests cover the direct calls to user-service and content-service and the events `user.registered`, `homework.assigned`, `learner.deleted` and `generation.completed`. Type check, lint and build of the frontend pass. Playwright tests cover the main path, AI errors, messages, homework and the schedule against the running system; they do not run in CI. |
 
 **Known gaps in the frontend**
 
 | Gap | Solved in |
 |---|---|
-| The editor (5,329 lines) and the presentation page (1,604 lines) are single components with untyped data | Step 13 |
-| Blanks are recognised by a pattern in the text, and embedded links are stored as entered. content-service already refuses both | Step 13 |
 | Lesson files are plain addresses instead of file ids | Step 14 |
-| Messages and unread counts are fetched every minute | Steps 13 and 17 |
 
 ## Phase A: Preparation ✅
 
@@ -161,14 +158,14 @@ Lab: 5 (orders) · IT: A6, functional completeness
 
 ## Phase D: Integrated system (M4)
 
-### Step 13: Frontend connection
+### Step 13: Frontend connection ✅
 
 IT: W6, code quality
 
-- [ ] TypeScript types generated from the OpenAPI files
-- [ ] Every existing page connected; menus without a backend hidden by a setting
-- [ ] Editor and presentation page split into one component per module type, without untyped data
-- [ ] New parts: generate with AI, generation list, editor actions, estimated level, notifications
+- [x] TypeScript types generated from the OpenAPI files
+- [x] Every existing page connected; menus without a backend hidden by a setting
+- [x] Editor and presentation page split into one component per module type, without untyped data
+- [x] New parts: generate with AI, generation list, editor actions, estimated level, notifications
 
 *Done when* AC-1 to AC-7 pass in the browser, and a Playwright test covers the main path.
 

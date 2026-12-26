@@ -1,95 +1,64 @@
-import { apiFetch, withFallback } from "./http";
+import type { components } from "./generated/classroom";
+import { apiFetch, query, withFallback } from "./http";
 
-/** A scheduled (calendar) lesson. Not to be confused with lesson content (see lessons.ts). */
-export interface Lesson {
-  id: string;
-  student_id?: string;
-  group_id?: string;
-  student_name?: string;
-  group_name?: string;
-  group_color?: string;
-  title: string;
-  notes?: string;
-  day: number;
-  date: string;
-  start_time: string;
-  end_time: string;
-  duration: number;
-  type: "regular" | "trial" | "makeup";
-  completed: boolean;
-  is_recurring: boolean;
-  created_at?: string;
-  updated_at?: string;
-}
-
-export interface LessonHistory {
-  id: string;
-  student_id?: string;
-  group_id?: string;
-  lesson_id?: string;
-  date: string;
-  topic: string;
-  time?: string;
-  duration: number;
-  notes?: string;
-  created_at?: string;
-}
+type Schemas = components["schemas"];
 
 // ---------------------------------------------------------------------------
 // Scheduled lessons
 // ---------------------------------------------------------------------------
 
-export function fetchLessons(): Promise<Lesson[]> {
-  return withFallback(apiFetch<Lesson[]>("/schedule/lessons"), [], "Error fetching lessons");
+/**
+ * One date in the calendar. A weekly lesson appears once for every date, always with the same id,
+ * so `id` and `date` together name an entry. Not to be confused with lesson content (content.ts).
+ */
+export type Lesson = Schemas["ScheduledLesson"];
+export type NewScheduledLesson = Schemas["NewScheduledLesson"];
+export type ScheduledLessonUpdate = Schemas["ScheduledLessonUpdate"];
+
+/** Lessons from the first to the last date, both included (YYYY-MM-DD). */
+export function fetchLessons(from: string, to: string): Promise<Lesson[]> {
+  return withFallback(
+    apiFetch<Lesson[]>(`/schedule/lessons${query({ from, to })}`),
+    [],
+    "Error fetching scheduled lessons",
+  );
 }
 
-export function fetchLessonById(id: string): Promise<Lesson | null> {
-  return withFallback(apiFetch<Lesson>(`/schedule/lessons/${id}`), null, "Error fetching lesson");
-}
-
-export function createLesson(lesson: Omit<Lesson, "id" | "created_at" | "updated_at">): Promise<Lesson> {
+export function createLesson(lesson: NewScheduledLesson): Promise<Lesson> {
   return apiFetch<Lesson>("/schedule/lessons", { method: "POST", body: lesson });
 }
 
-export function updateLesson(id: string, updates: Partial<Lesson>): Promise<Lesson> {
+export function updateLesson(id: string, updates: ScheduledLessonUpdate): Promise<Lesson> {
   return apiFetch<Lesson>(`/schedule/lessons/${id}`, { method: "PATCH", body: updates });
 }
 
-/** Deletes a scheduled lesson together with its lesson-history entries. */
-export async function deleteLesson(id: string): Promise<boolean> {
-  await apiFetch<void>(`/schedule/lessons/${id}`, { method: "DELETE" });
-  return true;
+/** Deletes a scheduled lesson on all its dates, together with its lesson-history entries. */
+export function deleteLesson(id: string): Promise<void> {
+  return apiFetch<void>(`/schedule/lessons/${id}`, { method: "DELETE" });
 }
 
 // ---------------------------------------------------------------------------
 // Lesson history (completed lessons)
 // ---------------------------------------------------------------------------
 
-export function fetchAllLessonHistory(): Promise<LessonHistory[]> {
-  return withFallback(apiFetch<LessonHistory[]>("/lesson-history"), [], "Error fetching lesson history");
-}
+export type LessonHistory = Schemas["LessonHistoryEntry"];
 
-export function fetchStudentLessonHistory(studentId: string): Promise<LessonHistory[]> {
+export function fetchLessonHistory(
+  of: { student_id?: string; group_id?: string } = {},
+): Promise<LessonHistory[]> {
   return withFallback(
-    apiFetch<LessonHistory[]>(`/lesson-history?studentId=${encodeURIComponent(studentId)}`),
+    apiFetch<LessonHistory[]>(`/lesson-history${query(of)}`),
     [],
-    "Error fetching student lesson history",
+    "Error fetching lesson history",
   );
 }
 
-export function fetchGroupLessonHistory(groupId: string): Promise<LessonHistory[]> {
-  return withFallback(
-    apiFetch<LessonHistory[]>(`/lesson-history?groupId=${encodeURIComponent(groupId)}`),
-    [],
-    "Error fetching group lesson history",
-  );
+/** Records a lesson that took place. With `lesson_id` the calendar shows that date as completed. */
+export function createLessonHistory(entry: Schemas["NewLessonHistoryEntry"]): Promise<LessonHistory> {
+  return apiFetch<LessonHistory>("/lesson-history", { method: "POST", body: entry });
 }
 
-export function createLessonHistory(history: Omit<LessonHistory, "id" | "created_at">): Promise<LessonHistory> {
-  return apiFetch<LessonHistory>("/lesson-history", { method: "POST", body: history });
-}
-
-export async function deleteLessonHistoryByLessonId(lessonId: string): Promise<boolean> {
-  await apiFetch<void>(`/lesson-history?lessonId=${encodeURIComponent(lessonId)}`, { method: "DELETE" });
-  return true;
+/** Removes the record of one date, so that the lesson is open again. */
+export function deleteLessonHistory(lessonId: string, date: string): Promise<void> {
+  return apiFetch<void>(`/lesson-history${query({ lesson_id: lessonId, date })}`, { method: "DELETE" });
 }

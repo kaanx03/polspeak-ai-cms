@@ -1,17 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { splitNumberedBlanks } from "@/lib/lesson/blanks";
-import type {
-  InlineChoiceBlank,
-  InlineChoiceModule as InlineChoiceData,
-  InlineChoiceSentence,
-} from "@/lib/lesson/modules";
+import { splitBlanks } from "@/lib/lesson/blanks";
+import type { ChoiceBlank, InlineChoiceSentence, ModuleOf } from "@/lib/lesson/modules";
 import CheckButton from "./CheckButton";
 import { choiceClass, shuffledChoices } from "./choices";
+import { InlineText } from "./FormattedText";
 
 interface DropdownProps {
-  blank: InlineChoiceBlank;
+  blank: ChoiceBlank;
   options: string[];
   label: string;
   selected: string;
@@ -20,7 +17,7 @@ interface DropdownProps {
 }
 
 function Dropdown({ blank, options, label, selected, showResults, onSelect }: DropdownProps) {
-  const isWrong = showResults && selected !== "" && selected !== blank.correctAnswer;
+  const isWrong = showResults && selected !== "" && selected !== blank.correct_option;
 
   return (
     <span className="inline-flex items-center align-middle mx-1">
@@ -29,7 +26,7 @@ function Dropdown({ blank, options, label, selected, showResults, onSelect }: Dr
           aria-label={label}
           value={selected}
           onChange={(e) => onSelect(e.target.value)}
-          className={`px-2 py-0.5 pr-6 rounded border text-sm appearance-none cursor-pointer transition-colors ${choiceClass(showResults, selected, blank.correctAnswer, "border-slate-300 text-slate-600")}`}
+          className={`px-2 py-0.5 pr-6 rounded border text-sm appearance-none cursor-pointer transition-colors ${choiceClass(showResults, selected, blank.correct_option, "border-slate-300 text-slate-600")}`}
         >
           <option value="">Select...</option>
           {options.map((option, i) => (
@@ -40,7 +37,7 @@ function Dropdown({ blank, options, label, selected, showResults, onSelect }: Dr
           expand_more
         </span>
       </span>
-      {isWrong && <span className="text-green-600 text-xs font-medium ml-1">{blank.correctAnswer}</span>}
+      {isWrong && <span className="text-green-600 text-xs font-medium ml-1">{blank.correct_option}</span>}
     </span>
   );
 }
@@ -53,17 +50,16 @@ interface SentenceProps {
 
 function Sentence({ sentence, number, showResults }: SentenceProps) {
   const [options] = useState(() =>
-    sentence.blanks.map((blank) => shuffledChoices(blank.correctAnswer, blank.options)),
+    sentence.blanks.map((blank) => shuffledChoices(blank.options)),
   );
   const [selections, setSelections] = useState(() => new Map<number, string>());
 
   return (
     <p className="text-slate-700 leading-loose">
       <span className="font-semibold text-slate-500 mr-2">{number}.</span>
-      {splitNumberedBlanks(sentence.text).map((segment, part) => {
-        if (segment.kind === "text") return <span key={part}>{segment.text}</span>;
+      {splitBlanks(sentence.text ?? "").map((segment, part) => {
+        if (segment.kind === "text") return <InlineText key={part} text={segment.text} />;
 
-        // Markers count from 1 and pick the blank with that number
         const index = segment.number - 1;
         const blank = sentence.blanks[index];
         if (!blank) return null;
@@ -84,16 +80,16 @@ function Sentence({ sentence, number, showResults }: SentenceProps) {
   );
 }
 
-export default function InlineChoiceModule({ content }: InlineChoiceData) {
+export default function InlineChoiceModule({ data }: { data: ModuleOf<"inline_choice"> }) {
   const [showResults, setShowResults] = useState(false);
 
   return (
     <div className="space-y-4">
-      {content.inlineChoiceTitle && (
-        <h3 className="text-lg font-medium text-slate-800 mb-4">{content.inlineChoiceTitle}</h3>
+      {data.title && (
+        <h3 className="text-lg font-medium text-slate-800 mb-4">{data.title}</h3>
       )}
       <div className="space-y-4">
-        {content.inlineChoiceSentences.map((sentence, index) => (
+        {data.sentences.map((sentence, index) => (
           <Sentence key={sentence.id} sentence={sentence} number={index + 1} showResults={showResults} />
         ))}
       </div>

@@ -12,7 +12,7 @@ import {
 } from "@/components/lesson/present";
 import { fetchLessonContentById, getCurrentUser, isStudent } from "@/lib/api";
 import { runAsync } from "@/lib/async";
-import { toLessonModules, type LessonModule } from "@/lib/lesson/modules";
+import type { LessonModule } from "@/lib/lesson/modules";
 
 interface Section {
   title: string;
@@ -21,7 +21,7 @@ interface Section {
 
 function toSections(modules: LessonModule[]): Section[] {
   return modules.flatMap((data, moduleIndex) =>
-    data.type === "section" ? [{ title: data.content.title || "Section", moduleIndex }] : [],
+    data.type === "section" ? [{ title: data.title || "Section", moduleIndex }] : [],
   );
 }
 
@@ -175,7 +175,7 @@ function MobileTopBar({ backHref, lessonTitle, position, total }: MobileTopBarPr
 
 /** A section divider, or a numbered module with its content */
 function ModuleBlock({ data, number }: { data: LessonModule; number: number }) {
-  if (data.type === "section") return <SectionModule {...data} />;
+  if (data.type === "section") return <SectionModule data={data} />;
   return (
     <>
       <div className="flex items-center gap-2 mb-6">
@@ -212,8 +212,8 @@ export default function PresentationPage() {
   const router = useRouter();
   const [lessonTitle, setLessonTitle] = useState("Loading...");
   const [modules, setModules] = useState<LessonModule[]>([]);
+  const [notFound, setNotFound] = useState(false);
   const [activeModuleIndex, setActiveModuleIndex] = useState(0);
-  // Students finish a lesson in their portal, teachers in the lesson list
   const [isStudentViewer, setIsStudentViewer] = useState(false);
   const contentRef = useRef<HTMLDivElement>(null);
   const moduleRefs = useRef<(HTMLDivElement | null)[]>([]);
@@ -223,8 +223,9 @@ export default function PresentationPage() {
       const lesson = await fetchLessonContentById(params.id);
       if (lesson) {
         setLessonTitle(lesson.title || "Untitled Lesson");
-        setModules(toLessonModules(lesson.modules));
+        setModules(lesson.modules);
       } else {
+        setNotFound(true);
         setLessonTitle("Lesson not found");
       }
     });
@@ -251,7 +252,8 @@ export default function PresentationPage() {
   };
 
   const sections = toSections(modules);
-  const lessonsHref = `/lessons/${params.level}`;
+  // Students go back to their portal, teachers to the lesson list
+  const exitHref = isStudentViewer ? "/student" : `/lessons/${params.level}`;
 
   return (
     <LightboxProvider>
@@ -263,11 +265,11 @@ export default function PresentationPage() {
               sections={sections}
               activeModuleIndex={activeModuleIndex}
               onSelect={scrollToModule}
-              onFinish={() => router.push(isStudentViewer ? "/student" : lessonsHref)}
+              onFinish={() => router.push(exitHref)}
             />
           ) : (
             <DotSidebar
-              backHref={lessonsHref}
+              backHref={exitHref}
               modules={modules}
               activeModuleIndex={activeModuleIndex}
               onSelect={scrollToModule}
@@ -276,13 +278,22 @@ export default function PresentationPage() {
 
           <div className="flex-1 flex flex-col overflow-hidden">
             <MobileTopBar
-              backHref={lessonsHref}
+              backHref={exitHref}
               lessonTitle={lessonTitle}
               position={activeModuleIndex + 1}
               total={modules.length}
             />
             <div ref={contentRef} className="flex-1 overflow-y-auto bg-white">
               <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-12">
+                {notFound && (
+                  <div className="py-16 text-center">
+                    <h1 className="text-xl font-bold text-slate-900">Lesson not found</h1>
+                    <p className="mt-2 text-slate-600">It does not exist, or it is not shared with you.</p>
+                    <Link href={exitHref} className="mt-6 inline-block font-medium text-indigo-600 hover:underline">
+                      Go back
+                    </Link>
+                  </div>
+                )}
                 <div className="space-y-10">
                   {modules.map((data, index) => (
                     <div key={data.id} ref={(element) => { moduleRefs.current[index] = element; }}>

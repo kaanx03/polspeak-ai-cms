@@ -34,7 +34,7 @@ export default function SettingsPage() {
   useEffect(() => {
     getCurrentUser().then((user) => {
       if (user) {
-        setDisplayName(user.displayName);
+        setDisplayName(user.display_name);
         setEmail(user.email);
       }
     });
@@ -82,7 +82,7 @@ export default function SettingsPage() {
     setFormError("");
     setIsSaving(true);
     try {
-      await updateProfile({ displayName: displayName.trim() });
+      await updateProfile({ display_name: displayName.trim() });
       window.dispatchEvent(new Event("settings-updated"));
 
       if (changingPassword) {

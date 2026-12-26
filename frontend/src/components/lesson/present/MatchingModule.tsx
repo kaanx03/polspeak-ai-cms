@@ -1,6 +1,6 @@
 "use client";
 
-import type { MatchingModule as MatchingData } from "@/lib/lesson/modules";
+import type { ModuleOf } from "@/lib/lesson/modules";
 import { useMatching, type Card, type Side } from "./useMatching";
 
 const SIDES: Record<Side, { alt: string; selected: string; idle: string }> = {
@@ -49,9 +49,9 @@ function CardButton({ card, side, isMatched, isSelected, onClick }: CardButtonPr
   );
 }
 
-export default function MatchingModule({ content }: MatchingData) {
-  const { cards, selected, matched, select } = useMatching(content.pairs);
-  const total = content.pairs.length;
+export default function MatchingModule({ data }: { data: ModuleOf<"matching"> }) {
+  const { cards, selected, matched, select } = useMatching(data.pairs);
+  const total = data.pairs.length;
 
   return (
     <div className="space-y-4">

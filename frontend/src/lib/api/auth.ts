@@ -1,13 +1,10 @@
+import type { components } from "./generated/user";
 import { apiFetch } from "./http";
 
-export type UserRole = "TEACHER" | "STUDENT" | "ADMIN";
+type Schemas = components["schemas"];
 
-export interface CurrentUser {
-  id: string;
-  email: string;
-  displayName: string;
-  role: UserRole;
-}
+export type UserRole = Schemas["UserRole"];
+export type CurrentUser = Schemas["User"];
 
 /**
  * Development-only switch that lets the UI run without the backend.
@@ -21,8 +18,10 @@ const DEV_AUTH_ROLE: UserRole =
 const DEV_USER: CurrentUser = {
   id: "dev-user",
   email: "dev@polspeak.local",
-  displayName: DEV_AUTH_ROLE === "STUDENT" ? "Dev Student" : "Dev Teacher",
+  display_name: DEV_AUTH_ROLE === "STUDENT" ? "Dev Student" : "Dev Teacher",
   role: DEV_AUTH_ROLE,
+  status: "ACTIVE",
+  created_at: "2026-01-01T00:00:00Z",
 };
 
 let currentUserRequest: Promise<CurrentUser | null> | null = null;
@@ -78,11 +77,11 @@ export async function logoutEverywhere(): Promise<void> {
 export async function changePassword(currentPassword: string, newPassword: string): Promise<void> {
   await apiFetch<void>("/auth/password", {
     method: "POST",
-    body: { currentPassword, newPassword },
+    body: { current_password: currentPassword, new_password: newPassword },
   });
 }
 
-export async function updateProfile(updates: { displayName: string }): Promise<CurrentUser> {
+export async function updateProfile(updates: Schemas["ProfileUpdate"]): Promise<CurrentUser> {
   const user = await apiFetch<CurrentUser>("/users/me", { method: "PATCH", body: updates });
   currentUserRequest = Promise.resolve(user);
   return user;

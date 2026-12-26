@@ -1,34 +1,44 @@
-/** All reading of blanks from exercise text lives here. */
+/** All reading and changing of placeholders such as {{1}} in exercise text lives here. */
 
 export type BlankSegment = { kind: "text"; text: string } | { kind: "blank"; number: number };
 
-export type FillBlankSentence =
-  /** "The cat 1. on the 2." with one row per non-empty line */
-  | { style: "numbered"; lines: BlankSegment[][] }
-  /** Older "The cat {} on the {}" form */
-  | { style: "braces"; lead: string; blanks: { after: string }[] };
+const PLACEHOLDER = /(\{\{\d+\}\})/;
 
-const NUMBERED_BLANK = /(\d+\.)/g;
-
-/** Splits text at every "1.", "2.", ... marker, keeping the markers as blanks. */
-export function splitNumberedBlanks(text: string): BlankSegment[] {
-  return text.split(NUMBERED_BLANK).map((part) => {
-    const marker = part.match(/^(\d+)\.$/);
-    return marker
-      ? { kind: "blank", number: Number(marker[1]) }
-      : { kind: "text", text: part };
-  });
+/** Splits "The cat {{1}} on the {{2}}" into its text and its blanks. */
+export function splitBlanks(text: string): BlankSegment[] {
+  return text
+    .split(PLACEHOLDER)
+    .filter((part) => part !== "")
+    .map((part) => {
+      const number = part.match(/^\{\{(\d+)\}\}$/)?.[1];
+      return number ? { kind: "blank", number: Number(number) } : { kind: "text", text: part };
+    });
 }
 
-export function parseFillBlankSentence(sentence: string): FillBlankSentence {
-  if (/\d+\./.test(sentence)) {
-    const lines = sentence.split("\n").filter((line) => line.trim() !== "");
-    return { style: "numbered", lines: lines.map(splitNumberedBlanks) };
-  }
-  const [lead, ...rest] = sentence.split("{");
-  return {
-    style: "braces",
-    lead,
-    blanks: rest.map((part) => ({ after: part.split("}")[1] ?? "" })),
-  };
+export interface TextWithBlanks<Blank> {
+  text: string;
+  blanks: Blank[];
+}
+
+/**
+ * Brings text and blanks back in step after the text was edited: blanks are numbered in reading
+ * order, a blank whose placeholder was deleted disappears, and a new or repeated placeholder gets
+ * a new blank.
+ */
+export function alignBlanks<Blank>(
+  text: string,
+  blanks: Blank[],
+  newBlank: () => Blank,
+): TextWithBlanks<Blank> {
+  const used = new Set<number>();
+  const aligned: Blank[] = [];
+  const parts = splitBlanks(text).map((segment) => {
+    if (segment.kind === "text") return segment.text;
+    const index = segment.number - 1;
+    const known = index in blanks && !used.has(index);
+    if (known) used.add(index);
+    aligned.push(known ? blanks[index] : newBlank());
+    return `{{${aligned.length}}}`;
+  });
+  return { text: parts.join(""), blanks: aligned };
 }

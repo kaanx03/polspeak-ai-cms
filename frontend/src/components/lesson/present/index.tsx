@@ -1,10 +1,7 @@
 import type { LessonModule, ModuleType } from "@/lib/lesson/modules";
 import AudioModule from "./AudioModule";
-import BaamboozleModule from "./BaamboozleModule";
+import EmbedModule from "./EmbedModule";
 import FillBlankModule from "./FillBlankModule";
-import FrameEmbedModule from "./FrameEmbedModule";
-import HtmlEmbedModule from "./HtmlEmbedModule";
-import IframeModule from "./IframeModule";
 import ImageChoiceModule from "./ImageChoiceModule";
 import ImageModule from "./ImageModule";
 import InlineChoiceModule from "./InlineChoiceModule";
@@ -20,13 +17,13 @@ export { LightboxProvider } from "./Lightbox";
 export { default as SectionModule } from "./SectionModule";
 export { SharedAudioProvider } from "./SharedAudio";
 
-const TYPE_NAMES: Record<Exclude<ModuleType, "unknown">, string> = {
-  fillblank: "Fill in the blanks",
+const TYPE_NAMES: Record<ModuleType, string> = {
+  fill_in_blank: "Fill in the blanks",
   text: "Text",
   quiz: "Choose the answer",
-  truefalse: "True or False",
-  imagechoice: "Choose the word",
-  inlinechoice: "Choose the correct word",
+  true_false: "True or False",
+  image_choice: "Choose the word",
+  inline_choice: "Choose the correct word",
   image: "Image",
   pdf: "PDF Document",
   audio: "Audio",
@@ -36,54 +33,49 @@ const TYPE_NAMES: Record<Exclude<ModuleType, "unknown">, string> = {
   quizlet: "Quizlet",
   genially: "Genially",
   miro: "Miro Board",
-  iframe: "Link",
+  link: "Link",
   youtube: "YouTube Video",
   vocabulary: "Vocabulary Cards",
   section: "Section Header",
 };
 
 export function moduleTypeName(data: LessonModule): string {
-  return data.type === "unknown" ? data.content.storedType : TYPE_NAMES[data.type];
+  return TYPE_NAMES[data.type];
 }
 
 /** The body of any module except a section header. */
 export function ModuleContent({ data }: { data: Exclude<LessonModule, { type: "section" }> }) {
   switch (data.type) {
     case "text":
-      return <TextModule {...data} />;
-    case "fillblank":
-      return <FillBlankModule {...data} />;
+      return <TextModule data={data} />;
+    case "fill_in_blank":
+      return <FillBlankModule data={data} />;
     case "quiz":
-      return <QuizModule {...data} />;
-    case "truefalse":
-      return <TrueFalseModule {...data} />;
-    case "imagechoice":
-      return <ImageChoiceModule {...data} />;
-    case "inlinechoice":
-      return <InlineChoiceModule {...data} />;
+      return <QuizModule data={data} />;
+    case "true_false":
+      return <TrueFalseModule data={data} />;
+    case "image_choice":
+      return <ImageChoiceModule data={data} />;
+    case "inline_choice":
+      return <InlineChoiceModule data={data} />;
     case "matching":
-      return <MatchingModule {...data} />;
+      return <MatchingModule data={data} />;
     case "vocabulary":
-      return <VocabularyModule {...data} />;
+      return <VocabularyModule data={data} />;
     case "audio":
-      return <AudioModule {...data} />;
+      return <AudioModule data={data} />;
     case "image":
-      return <ImageModule {...data} />;
+      return <ImageModule data={data} />;
     case "pdf":
-      return <PdfModule {...data} />;
+      return <PdfModule data={data} />;
     case "youtube":
-      return <YouTubeModule {...data} />;
-    case "iframe":
-      return <IframeModule {...data} />;
+      return <YouTubeModule data={data} />;
+    case "link":
     case "wordwall":
     case "quizlet":
-      return <HtmlEmbedModule {...data} />;
     case "genially":
     case "miro":
-      return <FrameEmbedModule {...data} />;
     case "baamboozle":
-      return <BaamboozleModule {...data} />;
-    case "unknown":
-      return null;
+      return <EmbedModule data={data} />;
   }
 }

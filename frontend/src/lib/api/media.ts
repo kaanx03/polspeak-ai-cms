@@ -28,14 +28,14 @@ export interface LibraryFolder {
   updated_at?: string;
 }
 
-/** Public path under which the media-service serves stored files. */
+/** Public path under which content-service serves stored files. */
 const FILES_PATH = `${API_BASE}/media/files/`;
 
 // ---------------------------------------------------------------------------
 // Uploads
 // ---------------------------------------------------------------------------
 
-/** Uploads a file to the media-service. `folder` groups files (e.g. "lessons/a1/<id>"). */
+/** Uploads a file to content-service. `folder` groups files (e.g. "lessons/a1/<id>"). */
 export function uploadFile(file: File, folder = "uploads"): Promise<UploadedFile> {
   const form = new FormData();
   form.append("file", file);
@@ -48,7 +48,7 @@ export async function deleteFile(storagePath: string): Promise<boolean> {
   return true;
 }
 
-/** Returns the storage key of a media-service URL, or null for external URLs. */
+/** Returns the storage key of an uploaded file, or null for external URLs. */
 export function getFilePathFromUrl(url: string): string | null {
   try {
     const { pathname } = new URL(url, typeof window === "undefined" ? "http://localhost" : window.location.origin);

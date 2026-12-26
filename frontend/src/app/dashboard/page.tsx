@@ -3,8 +3,11 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Sidebar from "@/components/Sidebar";
-import { fetchStudents, fetchGroups, fetchLessons, fetchLessonContent, fetchCurriculumTopics } from "@/lib/api";
+import { fetchStudents, fetchGroups, fetchLessons, fetchLessonContent, fetchCurriculumTopics, type Lesson, type LessonListItem } from "@/lib/api";
 import { runAsync } from "@/lib/async";
+import { addDays, fromIsoDate, toIsoDate } from "@/lib/format";
+
+const DAYS_AHEAD = 6;
 
 interface DashboardStats {
   totalLessons: number;
@@ -20,8 +23,8 @@ interface RecentLesson {
   id: string;
   level: string;
   title: string;
-  modules: unknown[];
-  status: "draft" | "published";
+  modules: number;
+  status: LessonListItem["status"];
   lastModified: string;
   curriculumTopicId?: string;
 }
@@ -32,11 +35,10 @@ interface UpcomingLesson {
   groupId?: string;
   studentName: string;
   title: string;
-  day: number;
   date: string;
   startTime: string;
   endTime: string;
-  type: "regular" | "trial" | "makeup";
+  type: Lesson["type"];
   isGroup?: boolean;
 }
 
@@ -59,7 +61,7 @@ export default function DashboardPage() {
     const [studentsData, groupsData, lessonsData, lessonContentData, curriculumTopics] = await Promise.all([
       fetchStudents(),
       fetchGroups(),
-      fetchLessons(),
+      fetchLessons(toIsoDate(new Date()), toIsoDate(addDays(new Date(), DAYS_AHEAD))),
       fetchLessonContent(),
       fetchCurriculumTopics(),
     ]);
@@ -67,16 +69,15 @@ export default function DashboardPage() {
     // Map lesson content to the RecentLesson format
     let totalModules = 0;
     const allLessons: RecentLesson[] = lessonContentData.map((lesson) => {
-      const modules = lesson.modules || [];
-      totalModules += modules.length;
+      totalModules += lesson.module_count;
       return {
         id: lesson.id,
         level: lesson.level,
         title: lesson.title || "Untitled Lesson",
-        modules: modules,
-        status: lesson.status || "draft",
-        lastModified: lesson.updated_at || lesson.created_at || new Date().toISOString(),
-        curriculumTopicId: lesson.curriculum_topic_id,
+        modules: lesson.module_count,
+        status: lesson.status,
+        lastModified: lesson.updated_at,
+        curriculumTopicId: lesson.topic_id ?? undefined,
       };
     });
 
@@ -86,16 +87,10 @@ export default function DashboardPage() {
     const scheduledLessons = lessonsData;
 
     // Process upcoming lessons (today and future, next 7 days)
-    const now = new Date();
-    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     const upcomingList: UpcomingLesson[] = [];
 
     scheduledLessons.forEach((lesson) => {
-      const lessonDate = new Date(lesson.date);
-      const daysDiff = Math.floor((lessonDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
-
-      // Only show lessons from today onwards (next 7 days) and not completed
-      if (daysDiff >= 0 && daysDiff <= 7 && !lesson.completed) {
+      if (!lesson.completed) {
         let studentName = "Unknown";
         let isGroup = false;
 
@@ -112,11 +107,10 @@ export default function DashboardPage() {
 
         upcomingList.push({
           id: lesson.id,
-          studentId: lesson.student_id,
-          groupId: lesson.group_id,
+          studentId: lesson.student_id ?? undefined,
+          groupId: lesson.group_id ?? undefined,
           studentName,
           title: lesson.title,
-          day: lesson.day,
           date: lesson.date,
           startTime: lesson.start_time,
           endTime: lesson.end_time,
@@ -142,8 +136,8 @@ export default function DashboardPage() {
     setUpcomingLessons(upcomingList.slice(0, 5));
     setStats({
       totalLessons: allLessons.length,
-      publishedLessons: allLessons.filter((l) => l.status === "published").length,
-      draftLessons: allLessons.filter((l) => l.status === "draft").length,
+      publishedLessons: allLessons.filter((l) => l.status === "PUBLISHED").length,
+      draftLessons: allLessons.filter((l) => l.status === "DRAFT").length,
       totalStudents: students.length,
       totalModules,
       curriculumTopics: curriculumTopics.length,
@@ -157,39 +151,39 @@ export default function DashboardPage() {
 
   const getLevelColor = (level: string) => {
     const colors: Record<string, string> = {
-      a1: "bg-emerald-50 text-emerald-700 border-emerald-200",
-      a2: "bg-blue-50 text-blue-700 border-blue-200",
-      b1: "bg-indigo-50 text-indigo-700 border-indigo-200",
-      b2: "bg-purple-50 text-purple-700 border-purple-200",
-      c1: "bg-rose-50 text-rose-700 border-rose-200",
-      c2: "bg-amber-50 text-amber-700 border-amber-200",
+      A1: "bg-emerald-50 text-emerald-700 border-emerald-200",
+      A2: "bg-blue-50 text-blue-700 border-blue-200",
+      B1: "bg-indigo-50 text-indigo-700 border-indigo-200",
+      B2: "bg-purple-50 text-purple-700 border-purple-200",
+      C1: "bg-rose-50 text-rose-700 border-rose-200",
+      C2: "bg-amber-50 text-amber-700 border-amber-200",
     };
     return colors[level] || "bg-slate-50 text-slate-700 border-slate-200";
   };
 
   const getLevelLabel = (level: string) => {
     const labels: Record<string, string> = {
-      a1: "A1 Beginner",
-      a2: "A2 Elementary",
-      b1: "B1 Intermediate",
-      b2: "B2 Upper Int.",
-      c1: "C1 Advanced",
-      c2: "C2 Proficient",
+      A1: "A1 Beginner",
+      A2: "A2 Elementary",
+      B1: "B1 Intermediate",
+      B2: "B2 Upper Int.",
+      C1: "C1 Advanced",
+      C2: "C2 Proficient",
     };
     return labels[level] || level.toUpperCase();
   };
 
   const getLessonTypeColor = (type: string) => {
     const colors: Record<string, string> = {
-      regular: "bg-blue-50 text-blue-700 border-blue-200",
-      trial: "bg-amber-50 text-amber-700 border-amber-200",
-      makeup: "bg-purple-50 text-purple-700 border-purple-200",
+      REGULAR: "bg-blue-50 text-blue-700 border-blue-200",
+      TRIAL: "bg-amber-50 text-amber-700 border-amber-200",
+      MAKEUP: "bg-purple-50 text-purple-700 border-purple-200",
     };
     return colors[type] || "bg-slate-50 text-slate-700 border-slate-200";
   };
 
   const formatUpcomingDate = (dateStr: string) => {
-    const date = new Date(dateStr);
+    const date = fromIsoDate(dateStr);
     const today = new Date();
     const tomorrow = new Date(today);
     tomorrow.setDate(tomorrow.getDate() + 1);
@@ -506,7 +500,7 @@ export default function DashboardPage() {
                       key={`${lesson.level}-${lesson.id}`}
                       className="px-4 md:px-6 py-4 hover:bg-slate-50 transition-colors cursor-pointer"
                       onClick={() =>
-                        router.push(`/lessons/${lesson.level}/${lesson.id}/edit`)
+                        router.push(`/lessons/${lesson.level.toLowerCase()}/${lesson.id}/edit`)
                       }
                     >
                       <div className="flex items-center justify-between gap-3">
@@ -528,7 +522,7 @@ export default function DashboardPage() {
                               <span className="material-symbols-outlined text-[14px]">
                                 widgets
                               </span>
-                              {lesson.modules.length} modules
+                              {lesson.modules} modules
                             </span>
                             <span>•</span>
                             <span>
@@ -537,7 +531,7 @@ export default function DashboardPage() {
                                 day: "numeric",
                               })}
                             </span>
-                            {lesson.status === "published" ? (
+                            {lesson.status === "PUBLISHED" ? (
                               <span className="flex items-center gap-1 text-emerald-600">
                                 <span className="size-1.5 rounded-full bg-emerald-500"></span>
                                 Published
@@ -555,7 +549,7 @@ export default function DashboardPage() {
                           <button
                             onClick={(e) => {
                               e.stopPropagation();
-                              router.push(`/lessons/${lesson.level}/${lesson.id}/present`);
+                              router.push(`/lessons/${lesson.level.toLowerCase()}/${lesson.id}/present`);
                             }}
                             className="p-2 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors"
                           >

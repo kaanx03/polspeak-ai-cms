@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef } from "react";
 import Sidebar from "@/components/Sidebar";
 import { useLibrary, LibraryFile, LibraryFolder } from "@/contexts/LibraryContext";
 import { uploadFile, createLibraryFile, getDownloadUrl } from "@/lib/api";

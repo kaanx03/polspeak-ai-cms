@@ -1,11 +1,11 @@
 import PdfViewer from "@/components/PdfViewer";
-import type { PdfModule as PdfData } from "@/lib/lesson/modules";
+import type { ModuleOf } from "@/lib/lesson/modules";
 
-export default function PdfModule({ content }: PdfData) {
+export default function PdfModule({ data }: { data: ModuleOf<"pdf"> }) {
   return (
     <div>
-      {content.pdfUrl ? (
-        <PdfViewer url={content.pdfUrl} className="h-[500px] lg:h-[700px]" />
+      {data.url ? (
+        <PdfViewer url={data.url} className="h-[500px] lg:h-[700px]" />
       ) : (
         <p className="text-slate-500 text-sm">No PDF uploaded</p>
       )}

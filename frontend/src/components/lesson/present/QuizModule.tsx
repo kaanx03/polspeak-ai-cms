@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { QuizModule as QuizData, QuizOption } from "@/lib/lesson/modules";
+import type { ModuleOf, QuizOption } from "@/lib/lesson/modules";
 import { InlineText } from "./FormattedText";
 import { Zoomable } from "./Lightbox";
 
@@ -26,8 +26,8 @@ interface OptionButtonProps {
 }
 
 function OptionButton({ option, isSelected, answered, onSelect }: OptionButtonProps) {
-  const classes = optionClasses(isSelected, option.isCorrect, answered);
-  const showCheck = answered && option.isCorrect;
+  const classes = optionClasses(isSelected, option.correct === true, answered);
+  const showCheck = answered && option.correct;
 
   return (
     <button
@@ -45,11 +45,12 @@ function OptionButton({ option, isSelected, answered, onSelect }: OptionButtonPr
       </span>
       <span className="text-slate-700">{option.text}</span>
       {showCheck && <span className="sr-only">(correct answer)</span>}
+      {answered && isSelected && !option.correct && <span className="sr-only">(wrong answer)</span>}
     </button>
   );
 }
 
-function QuestionMedia({ imageUrl, audioUrl }: { imageUrl: string; audioUrl: string }) {
+function QuestionMedia({ imageUrl, audioUrl }: { imageUrl?: string; audioUrl?: string }) {
   if (!imageUrl && !audioUrl) return null;
   return (
     <div className="space-y-3 mb-4">
@@ -71,23 +72,23 @@ function QuestionMedia({ imageUrl, audioUrl }: { imageUrl: string; audioUrl: str
   );
 }
 
-export default function QuizModule({ content }: QuizData) {
-  const [selected, setSelected] = useState<number | null>(null);
+export default function QuizModule({ data }: { data: ModuleOf<"quiz"> }) {
+  const [selected, setSelected] = useState<string | null>(null);
 
   return (
     <div className="space-y-4">
       <h3 className="text-lg font-medium text-slate-800 mb-4">
-        <InlineText text={content.question} />
+        <InlineText text={data.question ?? ""} />
       </h3>
-      <QuestionMedia imageUrl={content.questionImageUrl} audioUrl={content.questionAudioUrl} />
+      <QuestionMedia imageUrl={data.image_url} audioUrl={data.audio_url} />
       <div className="space-y-2">
-        {content.options.map((option, i) => (
+        {data.options.map((option) => (
           <OptionButton
-            key={i}
+            key={option.id}
             option={option}
-            isSelected={selected === i}
+            isSelected={selected === option.id}
             answered={selected !== null}
-            onSelect={() => setSelected(i)}
+            onSelect={() => setSelected(option.id)}
           />
         ))}
       </div>

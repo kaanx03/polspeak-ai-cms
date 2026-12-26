@@ -59,7 +59,7 @@ export function LightboxProvider({ children }: { children: ReactNode }) {
 }
 
 interface ZoomableProps {
-  url: string;
+  url?: string;
   label: string;
   className: string;
   children: ReactNode;

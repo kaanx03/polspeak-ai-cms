@@ -3,8 +3,13 @@
 import { useState, useEffect, useRef } from "react";
 import Sidebar from "@/components/Sidebar";
 import { useToast } from "@/contexts/ToastContext";
+import Avatar from "@/components/Avatar";
 import { runAsync } from "@/lib/async";
+import { features } from "@/lib/features";
+import { formatDate, toIsoDate } from "@/lib/format";
+import { homeworkState } from "@/lib/homework";
 import {
+  errorMessage,
   fetchStudents,
   fetchAllStudentHomework,
   createStudentHomework,
@@ -12,7 +17,6 @@ import {
   deleteStudentHomework,
   gradeHomework,
   uploadFile,
-  deleteFile,
   type Student,
   type StudentHomework,
   type HomeworkFile,
@@ -46,7 +50,7 @@ export default function HomeworkPage() {
   const toggleHw = (id: string) => {
     setExpandedHw((prev) => {
       const next = new Set(prev);
-      next.has(id) ? next.delete(id) : next.add(id);
+      if (!next.delete(id)) next.add(id);
       return next;
     });
   };
@@ -61,12 +65,6 @@ export default function HomeworkPage() {
   };
 
   useEffect(() => { runAsync(loadData); }, []);
-
-  const getStudentName = (id: string) =>
-    students.find((s) => s.id === id)?.name || "Unknown";
-
-  const getInitials = (name: string) =>
-    name.split(" ").map((n) => n[0]).slice(0, 2).join("").toUpperCase();
 
   const filteredHomework =
     filterStudent === "all"
@@ -89,7 +87,7 @@ export default function HomeworkPage() {
       student_id: hw.student_id,
       title: hw.title,
       description: hw.description || "",
-      due_date: hw.due_date ? hw.due_date.slice(0, 10) : "",
+      due_date: hw.due_date ?? "",
     });
     setSelectedFiles([]);
     setRemovedAttachments(new Set());
@@ -120,23 +118,17 @@ export default function HomeworkPage() {
       const uploadedFiles: HomeworkFile[] = [];
       for (const file of selectedFiles) {
         const result = await uploadFile(file, `homework/teacher/${form.student_id}`);
-        uploadedFiles.push({ url: result.url, name: file.name, type: file.type, storagePath: result.storagePath });
+        uploadedFiles.push({ url: result.url, name: file.name });
       }
 
       if (editingHw) {
-        const existingFiles = (editingHw.teacher_files || []).filter((_, i) => !removedAttachments.has(i));
-        // Delete removed files from storage
-        for (const idx of removedAttachments) {
-          const f = (editingHw.teacher_files || [])[idx];
-          if (f?.storagePath) deleteFile(f.storagePath).catch(() => {});
-        }
+        const existingFiles = editingHw.teacher_files.filter((_, i) => !removedAttachments.has(i));
         await updateStudentHomework(editingHw.id, {
-          student_id: form.student_id,
           title: form.title,
-          description: form.description || undefined,
+          description: form.description || null,
           teacher_files: [...existingFiles, ...uploadedFiles],
           teacher_links: links,
-          due_date: form.due_date || undefined,
+          due_date: form.due_date || null,
         });
         showToast("Homework updated!", "success");
       } else {
@@ -144,19 +136,17 @@ export default function HomeworkPage() {
           student_id: form.student_id,
           title: form.title,
           description: form.description || undefined,
-          type: uploadedFiles.length > 0 || links.length > 0 ? "file" : "lesson",
           teacher_files: uploadedFiles,
           teacher_links: links,
           due_date: form.due_date || undefined,
-          status: "pending",
         });
         showToast("Homework assigned!", "success");
       }
 
       resetForm();
       loadData();
-    } catch {
-      showToast("Failed to save homework.", "error");
+    } catch (error) {
+      showToast(errorMessage(error), "error");
     } finally {
       setUploading(false);
     }
@@ -164,54 +154,35 @@ export default function HomeworkPage() {
 
   const handleDelete = async (id: string) => {
     try {
-      const hw = homework.find((h) => h.id === id);
-      if (hw) {
-        const allFiles = [...(hw.teacher_files || []), ...(hw.student_files || [])];
-        for (const file of allFiles) {
-          if (file.storagePath) {
-            try { await deleteFile(file.storagePath); } catch { /* continue if one fails */ }
-          }
-        }
-      }
       await deleteStudentHomework(id);
       setHomework((prev) => prev.filter((h) => h.id !== id));
       setConfirmDeleteId(null);
       showToast("Homework removed.", "success");
-    } catch {
-      showToast("Failed to delete homework.", "error");
+    } catch (error) {
+      showToast(errorMessage(error), "error");
     }
   };
 
   const handleGradeSave = async (id: string) => {
     try {
-      await gradeHomework(id, gradeInput);
+      const graded = await gradeHomework(id, gradeInput);
       setHomework((prev) =>
-        prev.map((hw) => hw.id === id ? { ...hw, grade: gradeInput, status: "graded" } : hw)
+        prev.map((hw) => (hw.id === id ? graded : hw))
       );
       setGradingId(null);
       showToast("Grade saved!", "success");
-    } catch {
-      showToast("Failed to save grade.", "error");
+    } catch (error) {
+      showToast(errorMessage(error), "error");
     }
   };
 
-  const getStatusBadge = (hw: StudentHomework) => {
-    const status = hw.status || "pending";
-    const isLate = hw.submitted_at && hw.due_date && new Date(hw.submitted_at) > new Date(hw.due_date);
-    if (status === "graded") return { label: "Graded", cls: "bg-emerald-100 text-emerald-700", border: "border-l-emerald-500" };
-    if (status === "submitted") return { label: isLate ? "Late" : "Submitted", cls: isLate ? "bg-orange-100 text-orange-700" : "bg-blue-100 text-blue-700", border: isLate ? "border-l-orange-400" : "border-l-blue-400" };
-    const isOverdue = hw.due_date && new Date(hw.due_date) < new Date() && status === "pending";
-    if (isOverdue) return { label: "Overdue", cls: "bg-red-100 text-red-600", border: "border-l-red-400" };
-    return { label: "Pending", cls: "bg-amber-100 text-amber-700", border: "border-l-amber-400" };
-  };
-
-  const activeStudents = students.filter((s) => s.status === "active");
+  const activeStudents = students.filter((s) => s.status === "ACTIVE");
 
   // Stats
   const totalCount = homework.length;
-  const pendingCount = homework.filter((h) => !h.status || h.status === "pending").length;
-  const submittedCount = homework.filter((h) => h.status === "submitted").length;
-  const gradedCount = homework.filter((h) => h.status === "graded").length;
+  const pendingCount = homework.filter((h) => h.status === "PENDING").length;
+  const submittedCount = homework.filter((h) => h.status === "SUBMITTED").length;
+  const gradedCount = homework.filter((h) => h.status === "GRADED").length;
 
   return (
     <div className="flex h-screen bg-bg-main overflow-hidden">
@@ -290,41 +261,39 @@ export default function HomeworkPage() {
           ) : (
             <div className="space-y-3">
               {filteredHomework.map((hw) => {
-                const badge = getStatusBadge(hw);
+                const state = homeworkState(hw);
                 const teacherFiles = hw.teacher_files || [];
                 const studentFiles = hw.student_files || [];
-                const isLate = hw.submitted_at && hw.due_date && new Date(hw.submitted_at) > new Date(hw.due_date);
-                const hasSubmission = hw.status === "submitted" || hw.status === "graded";
-                const studentName = getStudentName(hw.student_id);
+                const isLate = hw.submitted_at && hw.due_date && toIsoDate(new Date(hw.submitted_at)) > hw.due_date;
+                const hasSubmission = hw.status === "SUBMITTED" || hw.status === "GRADED";
+                const student = students.find((s) => s.id === hw.student_id);
 
                 const isExpanded = expandedHw.has(hw.id);
 
                 return (
-                  <div key={hw.id} className={`bg-white rounded-2xl border border-slate-200 border-l-4 ${badge.border} overflow-hidden shadow-sm hover:shadow-md transition-shadow`}>
+                  <div key={hw.id} className={`bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-md transition-shadow`}>
                     {/* Collapsed header — always visible, clickable to expand */}
                     <div
                       className="p-4 sm:p-5 flex items-center gap-3 cursor-pointer select-none"
                       onClick={() => toggleHw(hw.id)}
                     >
                       {/* Student avatar */}
-                      <div className="size-9 sm:size-10 rounded-xl bg-navy-dark flex items-center justify-center shrink-0">
-                        <span className="text-white text-xs font-bold">{getInitials(studentName)}</span>
-                      </div>
+                      {student && <Avatar initials={student.initials} color={student.color} />}
 
                       {/* Title + student + meta */}
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 flex-wrap mb-0.5">
                           <p className="font-bold text-navy-dark text-sm sm:text-base">{hw.title}</p>
-                          <span className={`text-xs font-semibold px-2.5 py-0.5 rounded-full ${badge.cls}`}>
-                            {badge.label}
+                          <span className={`text-xs font-semibold px-2.5 py-0.5 rounded-full ${state.badge}`}>
+                            {state.label}
                           </span>
                         </div>
                         <div className="flex items-center gap-3 flex-wrap">
-                          <p className="text-xs sm:text-sm text-indigo-600 font-medium">{studentName}</p>
+                          <p className="text-xs sm:text-sm text-indigo-600 font-medium">{student?.name ?? "Unknown"}</p>
                           {hw.due_date && (
                             <span className="text-xs text-slate-400 flex items-center gap-1">
                               <span className="material-symbols-outlined text-sm">calendar_today</span>
-                              {new Date(hw.due_date).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}
+                              {formatDate(hw.due_date)}
                             </span>
                           )}
                           {teacherFiles.length > 0 && (
@@ -575,12 +544,13 @@ export default function HomeworkPage() {
                 <select
                   value={form.student_id}
                   onChange={(e) => setForm({ ...form, student_id: e.target.value })}
-                  className="w-full h-11 px-3 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:ring-2 focus:ring-navy-dark outline-none"
+                  className="w-full h-11 px-3 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:ring-2 focus:ring-navy-dark outline-none disabled:opacity-60"
                   required
+                  disabled={editingHw !== null}
                 >
                   <option value="">Select a student...</option>
                   {activeStudents.map((s) => (
-                    <option key={s.id} value={s.id}>{s.name} ({s.level.toUpperCase()})</option>
+                    <option key={s.id} value={s.id}>{s.name} ({s.level})</option>
                   ))}
                 </select>
               </div>
@@ -623,6 +593,7 @@ export default function HomeworkPage() {
                 />
               </div>
 
+              {features.files && (
               <div>
                 <label className="block text-sm font-semibold text-navy-dark mb-1.5">Attachments</label>
                 <input
@@ -686,6 +657,7 @@ export default function HomeworkPage() {
                   </div>
                 </button>
               </div>
+              )}
 
               <div>
                 <label className="block text-sm font-semibold text-navy-dark mb-1.5">

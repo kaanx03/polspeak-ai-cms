@@ -21,8 +21,8 @@ const MISMATCH_DELAY_MS = 800;
 /** Game state of one matching exercise. Selections are positions in the shuffled columns. */
 export function useMatching(pairs: MatchingPair[]) {
   const [cards] = useState(() => ({
-    left: shuffle(pairs.map((p, pair): Card => ({ pair, text: p.left, image: p.leftImage }))),
-    right: shuffle(pairs.map((p, pair): Card => ({ pair, text: p.right, image: p.rightImage }))),
+    left: shuffle(pairs.map((p, pair): Card => ({ pair, text: p.left ?? "", image: "" }))),
+    right: shuffle(pairs.map((p, pair): Card => ({ pair, text: p.right ?? "", image: p.right_image_url ?? "" }))),
   }));
   const [selected, setSelected] = useState<Selection>(NOTHING_SELECTED);
   const [matched, setMatched] = useState<ReadonlySet<number>>(() => new Set());

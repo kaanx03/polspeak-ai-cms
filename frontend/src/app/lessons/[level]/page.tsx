@@ -2,44 +2,64 @@
 
 import Sidebar from "@/components/Sidebar";
 import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
-import { useState, useEffect } from "react";
-import { fetchLessonContentByLevel, createLessonContent, updateLessonsOrder, type CefrLevel } from "@/lib/api";
+import { notFound, useParams, useRouter } from "next/navigation";
+import { useCallback, useEffect, useState } from "react";
+import GenerateDialog from "@/components/lesson/generate/GenerateDialog";
+import GenerationList from "@/components/lesson/generate/GenerationList";
+import { useToast } from "@/contexts/ToastContext";
+import {
+  createLessonContent,
+  errorMessage,
+  fetchGenerations,
+  fetchLessonContent,
+  toCefrLevel,
+  updateLessonsOrder,
+  type CefrLevel,
+  type Generation,
+  type LessonListItem,
+} from "@/lib/api";
 import { runAsync } from "@/lib/async";
 
-interface Lesson {
-  id: string;
-  title: string;
-  modules: number;
-  status: "published" | "draft";
-  order?: number;
-}
+/** How many generations the page looks through for those of its level, and how many it shows. */
+const GENERATIONS = { loaded: 30, shown: 5 };
 
 export default function LevelLessonsPage() {
-  const params = useParams();
+  const params = useParams<{ level: string }>();
+  const level = toCefrLevel(params.level);
+  if (!level) notFound();
+  return <LevelLessons key={level} level={level} />;
+}
+
+function LevelLessons({ level }: { level: CefrLevel }) {
   const router = useRouter();
-  const level = (params.level as string)?.toUpperCase();
-  const [lessons, setLessons] = useState<Lesson[]>([]);
+  const { showToast } = useToast();
+  const address = `/lessons/${level.toLowerCase()}`;
+  const [lessons, setLessons] = useState<LessonListItem[] | null>(null);
+  const [jobs, setJobs] = useState<Generation[]>([]);
+  const [isGenerating, setIsGenerating] = useState(false);
   const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
   const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
 
-  const loadLessons = async () => {
-    const lessonsData = await fetchLessonContentByLevel(params.level as string);
+  const loadLessons = useCallback(async () => setLessons(await fetchLessonContent(level)), [level]);
 
-    const mappedLessons: Lesson[] = lessonsData.map((lesson, index: number) => ({
-      id: lesson.id,
-      title: lesson.title || "Untitled Lesson",
-      modules: lesson.modules?.length || 0,
-      status: lesson.status || "draft",
-      order: lesson.order ?? index,
-    }));
+  const changeJob = useCallback(
+    (job: Generation) => setJobs((previous) => previous.map((other) => (other.id === job.id ? job : other))),
+    [],
+  );
 
-    setLessons(mappedLessons);
+  const addJob = (job: Generation) => {
+    setIsGenerating(false);
+    if (job.level === level) setJobs((previous) => [job, ...previous].slice(0, GENERATIONS.shown));
+    else router.push(`/lessons/${job.level.toLowerCase()}`);
   };
 
   useEffect(() => {
     runAsync(loadLessons);
-  }, [params.level]);
+    runAsync(async () => {
+      const all = await fetchGenerations(GENERATIONS.loaded);
+      setJobs(all.filter((job) => job.level === level).slice(0, GENERATIONS.shown));
+    });
+  }, [loadLessons, level]);
 
   const handleDragStart = (index: number) => {
     setDraggedIndex(index);
@@ -57,37 +77,23 @@ export default function LevelLessonsPage() {
   };
 
   const handleDrop = async (dropIndex: number) => {
-    if (draggedIndex === null || draggedIndex === dropIndex) {
-      setDraggedIndex(null);
-      setDragOverIndex(null);
-      return;
-    }
-
-    const newLessons = [...lessons];
-    const [draggedLesson] = newLessons.splice(draggedIndex, 1);
-    newLessons.splice(dropIndex, 0, draggedLesson);
-
-    // Update order values
-    const updatedLessons = newLessons.map((lesson, index) => ({
-      ...lesson,
-      order: index,
-    }));
-
-    setLessons(updatedLessons);
     setDraggedIndex(null);
     setDragOverIndex(null);
+    if (!lessons || draggedIndex === null || draggedIndex === dropIndex) return;
+    await moveLesson(draggedIndex, dropIndex);
+  };
 
-    // Save to database
+  const moveLesson = async (from: number, to: number) => {
+    if (!lessons) return;
+    const reordered = [...lessons];
+    const [moved] = reordered.splice(from, 1);
+    reordered.splice(to, 0, moved);
+    setLessons(reordered);
     try {
-      await updateLessonsOrder(
-        updatedLessons.map((lesson) => ({
-          id: lesson.id,
-          order: lesson.order!,
-        }))
-      );
+      await updateLessonsOrder(reordered.map(({ id }, position) => ({ id, position })));
     } catch (error) {
-      console.error("Failed to save order:", error);
-      loadLessons(); // Reload original order on error
+      showToast(errorMessage(error), "error");
+      await loadLessons();
     }
   };
 
@@ -97,16 +103,12 @@ export default function LevelLessonsPage() {
   };
 
   const handleCreateLesson = async () => {
-    // Create a new lesson immediately through the API
-    const newLesson = await createLessonContent({
-      title: "Untitled Lesson",
-      modules: [],
-      level: params.level as CefrLevel,
-      status: "draft",
-    });
-
-    // Redirect to the edit page with the new lesson ID
-    router.push(`/lessons/${params.level}/${newLesson.id}/edit`);
+    try {
+      const lesson = await createLessonContent({ title: "Untitled Lesson", level });
+      router.push(`${address}/${lesson.id}/edit`);
+    } catch (error) {
+      showToast(errorMessage(error), "error");
+    }
   };
 
   return (
@@ -126,7 +128,7 @@ export default function LevelLessonsPage() {
                     {level} Lessons
                   </h2>
                   <p className="text-[#64748b] text-xs sm:text-sm">
-                    {lessons.length} {lessons.length === 1 ? 'lesson' : 'lessons'} available
+                    {lessons ? `${lessons.length} ${lessons.length === 1 ? "lesson" : "lessons"}` : "Loading…"}
                   </p>
                 </div>
               </div>
@@ -137,13 +139,28 @@ export default function LevelLessonsPage() {
                 <span className="material-symbols-outlined text-[20px]">add</span>
                 <span>Create New Lesson</span>
               </button>
+              <button
+                onClick={() => setIsGenerating(true)}
+                className="ml-2 inline-flex items-center gap-2 px-4 h-10 bg-violet-600 hover:bg-violet-700 text-white text-sm font-medium rounded-lg transition-all active:scale-95"
+              >
+                <span aria-hidden="true" className="material-symbols-outlined text-[20px]">auto_awesome</span>
+                <span>Generate with AI</span>
+              </button>
             </div>
           </div>
         </div>
 
         <div className="px-3 sm:px-4 md:px-6 lg:px-8 py-3 sm:py-4 md:py-6">
           <div className="max-w-7xl mx-auto w-full pb-10">
-            {lessons.length === 0 ? (
+            <GenerationList
+              jobs={jobs}
+              onChange={changeJob}
+              onRetried={addJob}
+              onReady={() => void loadLessons()}
+            />
+            {lessons === null ? (
+              <p role="status" className="py-24 text-center text-sm text-slate-500">Loading lessons…</p>
+            ) : lessons.length === 0 ? (
               <div className="flex flex-col items-center justify-center h-96 text-center">
                 <div className="size-16 rounded-full bg-slate-100 flex items-center justify-center mb-4">
                   <span className="material-symbols-outlined text-3xl text-slate-400">
@@ -189,7 +206,7 @@ export default function LevelLessonsPage() {
                         <div className="flex-1">
                           <div className="flex items-center gap-3 mb-2">
                             <h3 className="text-lg font-bold text-[#1e293b]">{lesson.title}</h3>
-                          {lesson.status === "published" ? (
+                          {lesson.status === "PUBLISHED" ? (
                             <span className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-600 bg-emerald-50 px-2 py-1 rounded-md border border-emerald-100">
                               <span className="size-1.5 rounded-full bg-emerald-500"></span>
                               Published
@@ -200,20 +217,34 @@ export default function LevelLessonsPage() {
                               Draft
                             </span>
                           )}
+                          {lesson.origin === "AI" && (
+                            <span className="text-xs font-medium text-violet-700 bg-violet-50 px-2 py-1 rounded-md border border-violet-200">
+                              AI-made
+                            </span>
+                          )}
                         </div>
-                          <p className="text-sm text-[#64748b]">{lesson.modules} {lesson.modules === 1 ? 'module' : 'modules'}</p>
+                          <p className="text-sm text-[#64748b]">{lesson.module_count} {lesson.module_count === 1 ? 'module' : 'modules'}</p>
                         </div>
                       </div>
                       <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          aria-label={`Move ${lesson.title} up`}
+                          disabled={index === 0}
+                          onClick={() => void moveLesson(index, index - 1)}
+                          className="p-2 rounded-lg text-slate-500 hover:bg-slate-100 disabled:opacity-30"
+                        >
+                          <span aria-hidden="true" className="material-symbols-outlined text-[18px] block">arrow_upward</span>
+                        </button>
                         <Link
-                          href={`/lessons/${params.level}/${lesson.id}/edit`}
+                          href={`${address}/${lesson.id}/edit`}
                           className="inline-flex items-center gap-2 px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-sm font-medium transition-colors"
                         >
                           <span className="material-symbols-outlined text-[18px]">edit</span>
                           <span>Edit</span>
                         </Link>
                         <Link
-                          href={`/lessons/${params.level}/${lesson.id}/present`}
+                          href={`${address}/${lesson.id}/present`}
                           className="inline-flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-medium transition-colors"
                         >
                           <span className="material-symbols-outlined text-[18px]">present_to_all</span>
@@ -228,6 +259,10 @@ export default function LevelLessonsPage() {
           </div>
         </div>
       </main>
+
+      {isGenerating && (
+        <GenerateDialog level={level} onClose={() => setIsGenerating(false)} onStarted={addJob} />
+      )}
     </div>
   );
 }

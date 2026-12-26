@@ -3,7 +3,6 @@
 import { createContext, useContext, useState, ReactNode, useEffect } from "react";
 import {
   fetchLibraryFiles,
-  createLibraryFile,
   updateLibraryFile,
   deleteLibraryFile,
   toggleLibraryFilePin,
@@ -16,6 +15,7 @@ import {
   LibraryFolder as ApiLibraryFolder
 } from "@/lib/api";
 import { runAsync } from "@/lib/async";
+import { features } from "@/lib/features";
 
 export interface LibraryFile {
   id: string;
@@ -81,13 +81,11 @@ function mapApiToLibraryFolder(folder: ApiLibraryFolder): LibraryFolder {
 export function LibraryProvider({ children }: { children: ReactNode }) {
   const [files, setFiles] = useState<LibraryFile[]>([]);
   const [folders, setFolders] = useState<LibraryFolder[]>([]);
-  const [isLoaded, setIsLoaded] = useState(false);
 
   const loadFiles = async () => {
     const apiFiles = await fetchLibraryFiles();
     const mappedFiles = apiFiles.map(mapApiToLibraryFile);
     setFiles(mappedFiles);
-    setIsLoaded(true);
   };
 
   const loadFolders = async () => {
@@ -98,6 +96,7 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
 
   // Load from the API on mount
   useEffect(() => {
+    if (!features.files) return;
     runAsync(loadFiles);
     runAsync(loadFolders);
   }, []);

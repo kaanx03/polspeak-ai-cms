@@ -1,6 +1,6 @@
 import { formatFileSize } from "./format";
 
-/** Upload size limit checked in the browser; the media-service enforces the same limit. */
+/** Upload size limit checked in the browser; content-service enforces the same limit. */
 export const MAX_UPLOAD_BYTES = 100 * 1024 * 1024;
 
 export interface PreparedUpload {

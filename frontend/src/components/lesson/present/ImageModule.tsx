@@ -1,10 +1,10 @@
-import type { ImageItem, ImageModule as ImageData } from "@/lib/lesson/modules";
+import type { ImageItem, ModuleOf } from "@/lib/lesson/modules";
 import { Zoomable } from "./Lightbox";
 
 const FRAME = "rounded-lg overflow-hidden border border-slate-200 cursor-pointer hover:opacity-90 transition-opacity";
 
 const fittedClass = (item: ImageItem) =>
-  item.orientation === "portrait" ? "h-full w-auto object-contain" : "w-full h-auto object-contain";
+  item.orientation === "PORTRAIT" ? "h-full w-auto object-contain" : "w-full h-auto object-contain";
 
 const expandLabel = (item: ImageItem) => `Expand ${item.caption || "image"}`;
 
@@ -16,20 +16,20 @@ function Placeholder({ className }: { className: string }) {
   );
 }
 
-function Caption({ text, spacing }: { text: string; spacing: string }) {
+function Caption({ text, spacing }: { text?: string; spacing: string }) {
   if (!text) return null;
   return <p className={`${spacing} text-sm font-medium text-slate-700 text-center`}>{text}</p>;
 }
 
 /** A single picture uses the full width */
 function SingleImage({ item }: { item: ImageItem }) {
-  const size = item.orientation === "portrait" ? "h-[70vh] w-auto" : "w-full";
+  const size = item.orientation === "PORTRAIT" ? "h-[70vh] w-auto" : "w-full";
   return (
     <div className="flex flex-col items-center">
       <div className="w-full flex flex-col items-center">
-        {item.imageUrl ? (
-          <Zoomable url={item.imageUrl} label={expandLabel(item)} className={`block ${FRAME} ${size}`}>
-            <img src={item.imageUrl} alt={item.caption || "Image"} className={fittedClass(item)} />
+        {item.image_url ? (
+          <Zoomable url={item.image_url} label={expandLabel(item)} className={`block ${FRAME} ${size}`}>
+            <img src={item.image_url} alt={item.caption || "Image"} className={fittedClass(item)} />
           </Zoomable>
         ) : (
           <Placeholder className="h-64 bg-slate-100 rounded-lg" />
@@ -42,12 +42,12 @@ function SingleImage({ item }: { item: ImageItem }) {
 
 /** Two pictures stand side by side */
 function PairedImage({ item }: { item: ImageItem }) {
-  const size = item.orientation === "portrait" ? "h-[50vh] flex justify-center bg-slate-50" : "block w-full";
+  const size = item.orientation === "PORTRAIT" ? "h-[50vh] flex justify-center bg-slate-50" : "block w-full";
   return (
     <div className="flex flex-col">
-      <Zoomable url={item.imageUrl} label={expandLabel(item)} className={`${FRAME} ${size}`}>
-        {item.imageUrl ? (
-          <img src={item.imageUrl} alt={item.caption || "Image"} className={fittedClass(item)} />
+      <Zoomable url={item.image_url} label={expandLabel(item)} className={`${FRAME} ${size}`}>
+        {item.image_url ? (
+          <img src={item.image_url} alt={item.caption || "Image"} className={fittedClass(item)} />
         ) : (
           <Placeholder className="h-64 bg-slate-100" />
         )}
@@ -58,12 +58,12 @@ function PairedImage({ item }: { item: ImageItem }) {
 }
 
 function GridImage({ item }: { item: ImageItem }) {
-  const ratio = item.orientation === "portrait" ? "aspect-[3/4]" : "aspect-video";
+  const ratio = item.orientation === "PORTRAIT" ? "aspect-[3/4]" : "aspect-video";
   return (
     <div className="flex flex-col">
-      <Zoomable url={item.imageUrl} label={expandLabel(item)} className={`block w-full bg-slate-100 ${FRAME} ${ratio}`}>
-        {item.imageUrl ? (
-          <img src={item.imageUrl} alt={item.caption || "Image"} className="w-full h-full object-cover" />
+      <Zoomable url={item.image_url} label={expandLabel(item)} className={`block w-full bg-slate-100 ${FRAME} ${ratio}`}>
+        {item.image_url ? (
+          <img src={item.image_url} alt={item.caption || "Image"} className="w-full h-full object-cover" />
         ) : (
           <Placeholder className="h-full" />
         )}
@@ -90,10 +90,10 @@ function Gallery({ items }: { items: ImageItem[] }) {
   );
 }
 
-export default function ImageModule({ content }: ImageData) {
+export default function ImageModule({ data }: { data: ModuleOf<"image"> }) {
   return (
     <div className="py-2">
-      <Gallery items={content.imageItems} />
+      <Gallery items={data.items} />
     </div>
   );
 }

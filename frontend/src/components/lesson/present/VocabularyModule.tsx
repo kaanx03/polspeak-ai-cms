@@ -1,6 +1,6 @@
 "use client";
 
-import type { VocabularyItem, VocabularyModule as VocabularyData } from "@/lib/lesson/modules";
+import type { ModuleOf, VocabularyItem } from "@/lib/lesson/modules";
 import { Zoomable } from "./Lightbox";
 import { useSharedAudio } from "./SharedAudio";
 
@@ -25,20 +25,20 @@ function PlayButton({ url, word }: { url: string; word: string }) {
 function WordCard({ item }: { item: VocabularyItem }) {
   return (
     <div className="flex items-center gap-4 p-4 bg-white rounded-xl border border-slate-200 hover:border-slate-300 transition-colors">
-      {item.imageUrl && (
+      {item.image_url && (
         <Zoomable
-          url={item.imageUrl}
+          url={item.image_url}
           label={`Expand picture of ${item.word || "word"}`}
           className="flex-shrink-0 cursor-pointer hover:opacity-90 transition-opacity"
         >
           <img
-            src={item.imageUrl}
+            src={item.image_url}
             alt={item.word}
             className="w-20 h-20 md:w-28 md:h-28 object-cover rounded-xl border border-slate-200"
           />
         </Zoomable>
       )}
-      {item.audioUrl && <PlayButton url={item.audioUrl} word={item.word} />}
+      {item.audio_url && <PlayButton url={item.audio_url} word={item.word ?? ""} />}
       <div className="flex-1 min-w-0">
         <h4 className="text-base md:text-lg font-bold text-slate-800">{item.word}</h4>
         {item.definition && <p className="text-sm text-slate-500 mt-0.5">{item.definition}</p>}
@@ -47,15 +47,15 @@ function WordCard({ item }: { item: VocabularyItem }) {
   );
 }
 
-export default function VocabularyModule({ content }: VocabularyData) {
+export default function VocabularyModule({ data }: { data: ModuleOf<"vocabulary"> }) {
   return (
     <div className="w-full">
-      {content.vocabularyTitle && (
-        <h3 className="text-lg font-semibold text-slate-800 mb-4">{content.vocabularyTitle}</h3>
+      {data.title && (
+        <h3 className="text-lg font-semibold text-slate-800 mb-4">{data.title}</h3>
       )}
-      {content.vocabularyItems.length > 0 ? (
+      {data.items.length > 0 ? (
         <div className="space-y-3">
-          {content.vocabularyItems.map((item) => <WordCard key={item.id} item={item} />)}
+          {data.items.map((item) => <WordCard key={item.id} item={item} />)}
         </div>
       ) : (
         <p className="text-slate-500 text-sm">No vocabulary items added</p>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { TrueFalseModule as TrueFalseData, TrueFalseStatement } from "@/lib/lesson/modules";
+import type { ModuleOf, TrueFalseStatement } from "@/lib/lesson/modules";
 import CheckButton from "./CheckButton";
 import { InlineText } from "./FormattedText";
 
@@ -27,7 +27,7 @@ function StatementRow({ statement, answer, showResults, onAnswer }: StatementRow
   return (
     <div className="flex items-center gap-4 py-3">
       <p className="flex-1 text-slate-700">
-        <InlineText text={statement.statement} />
+        <InlineText text={statement.statement ?? ""} />
       </p>
       <div role="group" aria-label={statement.statement} className="flex items-center gap-2">
         {[true, false].map((value) => (
@@ -36,7 +36,7 @@ function StatementRow({ statement, answer, showResults, onAnswer }: StatementRow
             type="button"
             aria-pressed={answer === value}
             onClick={() => onAnswer(value)}
-            className={`px-4 py-1.5 rounded-lg border text-sm font-medium transition-all ${answerClass(value, answer, statement.isTrue, showResults)}`}
+            className={`px-4 py-1.5 rounded-lg border text-sm font-medium transition-all ${answerClass(value, answer, statement.is_true === true, showResults)}`}
           >
             {value ? "True" : "False"}
           </button>
@@ -46,17 +46,17 @@ function StatementRow({ statement, answer, showResults, onAnswer }: StatementRow
   );
 }
 
-export default function TrueFalseModule({ content }: TrueFalseData) {
+export default function TrueFalseModule({ data }: { data: ModuleOf<"true_false"> }) {
   const [answers, setAnswers] = useState(() => new Map<string, boolean>());
   const [showResults, setShowResults] = useState(false);
 
   return (
     <div className="space-y-4">
-      {content.trueFalseTitle && (
-        <h3 className="text-lg font-medium text-slate-800 mb-4">{content.trueFalseTitle}</h3>
+      {data.title && (
+        <h3 className="text-lg font-medium text-slate-800 mb-4">{data.title}</h3>
       )}
       <div className="space-y-3">
-        {content.trueFalseStatements.map((statement) => (
+        {data.statements.map((statement) => (
           <StatementRow
             key={statement.id}
             statement={statement}

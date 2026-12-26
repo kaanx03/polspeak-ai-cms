@@ -1,22 +1,30 @@
 "use client";
 
 import { useState } from "react";
-import { parseFillBlankSentence, type BlankSegment } from "@/lib/lesson/blanks";
-import type { FillBlankModule as FillBlankData } from "@/lib/lesson/modules";
+import { splitBlanks } from "@/lib/lesson/blanks";
+import type { ModuleOf, TextBlank } from "@/lib/lesson/modules";
 import CheckButton from "./CheckButton";
+import { InlineText } from "./FormattedText";
 
-const normalize = (value: string) => value.toLowerCase().trim();
+/** Capital letters, extra spaces and curly apostrophes do not make an answer wrong. */
+const normalize = (value: string) =>
+  value.toLowerCase().trim().replace(/\s+/g, " ").replaceAll("’", "'");
+
+const isAnswer = (blank: TextBlank, value: string) =>
+  [blank.answer, ...(blank.alternatives ?? [])].some(
+    (answer) => answer && normalize(answer) === normalize(value),
+  );
 
 interface BlankProps {
   number: number;
   value: string;
-  answer: string;
+  blank: TextBlank;
   checked: boolean;
   onChange: (value: string) => void;
 }
 
-function Blank({ number, value, answer, checked, onChange }: BlankProps) {
-  const isCorrect = checked && answer !== "" && normalize(value) === normalize(answer);
+function Blank({ number, value, blank, checked, onChange }: BlankProps) {
+  const isCorrect = checked && isAnswer(blank, value);
   const isWrong = checked && value !== "" && !isCorrect;
   const colors = isCorrect
     ? "border-green-500 bg-green-50 text-green-700"
@@ -35,74 +43,41 @@ function Blank({ number, value, answer, checked, onChange }: BlankProps) {
         value={value}
         onChange={(e) => onChange(e.target.value)}
       />
-      {isWrong && <span className="text-green-600 font-medium ml-1 text-sm">{answer}</span>}
+      {isWrong && <span className="text-green-600 font-medium ml-1 text-sm">{blank.answer}</span>}
     </>
   );
 }
 
-function Exercise({ content }: { content: FillBlankData["content"] }) {
-  const [values, setValues] = useState<string[]>([]);
+export default function FillBlankModule({ data }: { data: ModuleOf<"fill_in_blank"> }) {
+  const [values, setValues] = useState(() => new Map<number, string>());
   const [checked, setChecked] = useState(false);
-  const sentence = parseFillBlankSentence(content.sentence);
-
-  const renderBlank = (index: number) => (
-    <Blank
-      number={index + 1}
-      value={values[index] ?? ""}
-      answer={content.answers[index] ?? ""}
-      checked={checked}
-      onChange={(value) =>
-        setValues((previous) => {
-          const next = [...previous];
-          next[index] = value;
-          return next;
-        })
-      }
-    />
-  );
-
-  // Numbered blanks are filled in reading order, whatever number the marker carries
-  const renderLines = (lines: BlankSegment[][]) => {
-    const blanksBefore = (line: number, part: number) =>
-      [...lines.slice(0, line).flat(), ...lines[line].slice(0, part)].filter((s) => s.kind === "blank").length;
-
-    return lines.map((segments, line) => (
-      <p key={line} className="text-lg text-slate-700 leading-loose">
-        {segments.map((segment, part) =>
-          segment.kind === "text" ? (
-            <span key={part}>{segment.text}</span>
-          ) : (
-            <span key={part} className="inline-flex items-center align-middle">
-              {renderBlank(blanksBefore(line, part))}
-            </span>
-          ),
-        )}
-      </p>
-    ));
-  };
+  if (!data.text) return null;
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-6">
-        {sentence.style === "numbered" ? (
-          renderLines(sentence.lines)
-        ) : (
-          <>
-            <span>{sentence.lead}</span>
-            {sentence.blanks.map((blank, index) => (
-              <span key={index}>
-                {renderBlank(index)}
-                {blank.after}
+      {data.text.split("\n").map((line, row) => (
+        <p key={row} className="text-lg text-slate-700 leading-loose">
+          {splitBlanks(line).map((segment, part) => {
+            if (segment.kind === "text") return <InlineText key={part} text={segment.text} />;
+            const blank = data.blanks[segment.number - 1];
+            if (!blank) return null;
+            return (
+              <span key={part} className="inline-flex items-center align-middle">
+                <Blank
+                  number={segment.number}
+                  value={values.get(segment.number) ?? ""}
+                  blank={blank}
+                  checked={checked}
+                  onChange={(value) =>
+                    setValues((previous) => new Map(previous).set(segment.number, value))
+                  }
+                />
               </span>
-            ))}
-          </>
-        )}
-      </div>
+            );
+          })}
+        </p>
+      ))}
       <CheckButton checked={checked} hideLabel="Hide Answers" onToggle={() => setChecked(!checked)} />
     </div>
   );
-}
-
-export default function FillBlankModule({ content }: FillBlankData) {
-  return content.sentence ? <Exercise content={content} /> : null;
 }

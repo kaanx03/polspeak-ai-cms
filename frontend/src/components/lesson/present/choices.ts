@@ -1,17 +1,23 @@
+/** Fisher-Yates: every order is equally likely. */
 export function shuffle<T>(entries: T[]): T[] {
-  return [...entries].sort(() => Math.random() - 0.5);
+  const shuffled = [...entries];
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+  return shuffled;
 }
 
-/** The correct answer and the other options in random order, without empty entries. */
-export function shuffledChoices(correct: string, others: string[]): string[] {
-  return shuffle([correct, ...others].filter(Boolean));
+/** The options in random order, without empty entries. */
+export function shuffledChoices(options: string[]): string[] {
+  return shuffle(options.filter(Boolean));
 }
 
 /** Colours of a dropdown once the answers are shown or a value is picked. */
 export function choiceClass(
   showResults: boolean,
   selected: string,
-  correct: string,
+  correct: string | undefined,
   idleClass: string,
 ): string {
   if (!selected) return idleClass;
