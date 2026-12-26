@@ -24,10 +24,10 @@ The order in which PolSpeak is built, and what each step contributes to the two 
 | Area | Today |
 |---|---|
 | Frontend | All teacher and student pages exist, see [screens](product/screens.md). They call the API at `/api/v1` and show empty pages until it exists. |
-| Backend | user-service and content-service (curriculum and lessons) work through the gateway. The other services exist as first versions. |
+| Backend | user-service, content-service (curriculum and lessons) and notification-service work through the gateway. The other services exist as first versions. |
 | Infrastructure | PostgreSQL, Redis and Kafka in Docker Compose |
-| CI | Defined, first run not yet observed |
-| Tests | Unit tests of the libraries, start-up test of each service, tests of the gateway with Redis, API tests of user-service on H2 and on PostgreSQL with Redis, and of content-service on PostgreSQL with Redis. Type check, lint and build of the frontend pass. |
+| CI | Runs for every pull request. Fails for the services that are not finished. |
+| Tests | Unit tests of the libraries, start-up test of each service, tests of the gateway with Redis, API tests of user-service on H2 and on PostgreSQL with Redis, of content-service on PostgreSQL with Redis, and of notification-service on H2 and on PostgreSQL with Kafka. A contract test covers `user.registered`. Type check, lint and build of the frontend pass. |
 
 **Known gaps in the frontend**
 
@@ -36,7 +36,7 @@ The order in which PolSpeak is built, and what each step contributes to the two 
 | The editor (5,329 lines) and the presentation page (1,604 lines) are single components with untyped data | Step 13 |
 | Blanks are recognised by a pattern in the text, and embedded links are stored as entered. content-service already refuses both | Step 13 |
 | Lesson files are plain addresses instead of file ids | Step 14 |
-| Messages and unread counts are fetched every minute | Steps 10 and 17 |
+| Messages and unread counts are fetched every minute | Steps 13 and 17 |
 
 ## Phase A: Preparation ✅
 
@@ -77,7 +77,7 @@ IT: W5, code quality · Lab: 6 (first part), 13
 
 - [x] Gradle builds, the seven service folders and both libraries, see [backend structure](architecture/backend-structure.md)
 - [x] `compose.yaml` with PostgreSQL, Redis and Kafka, with health checks
-- [ ] CI: build and tests for each service, formatting and static analysis, frontend checks, scan for secrets (defined, first run not yet observed)
+- [ ] CI: build and tests for each service, formatting and static analysis, frontend checks, scan for secrets (fails for the services that are not finished)
 
 *Done when* one command starts the infrastructure, an empty service reports healthy, and CI is green.
 
@@ -121,15 +121,15 @@ Lab: 3, 4, 8
 
 *Done when* everything is reachable through port 8080 only, and Eureka shows every service as UP.
 
-### Step 10: Events and notification-service
+### Step 10: Events and notification-service ✅
 
 Lab: 5, 11 · IT: W8
 
 *Lab 5 asks for* a notification service connected to the user and order services, which prints each event.
 
-- [ ] Outbox and "already handled" check in `common-events`, dead-letter topics
-- [ ] `user.registered` creates a welcome notification and a console line, with the first event contract
-- [ ] List notifications, mark as read, live delivery over WebSocket
+- [x] Outbox and "already handled" check in `common-events`, dead-letter topics
+- [x] `user.registered` creates a welcome notification and a console line, with the first event contract
+- [x] List notifications, mark as read, live delivery over WebSocket
 
 *Done when* registering a user creates a notification, a broken event ends in the dead-letter topic, and an event survives a Kafka restart.
 

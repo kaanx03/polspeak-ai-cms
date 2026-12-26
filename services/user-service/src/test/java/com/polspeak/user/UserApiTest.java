@@ -2,7 +2,11 @@ package com.polspeak.user;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.polspeak.common.events.EventEnvelope;
+import com.polspeak.common.events.EventHandler;
+import java.time.Instant;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
@@ -33,6 +37,7 @@ public class UserApiTest {
 
   @Autowired private MockMvcTester mvc;
   @Autowired private JsonMapper json;
+  @Autowired private List<EventHandler> eventHandlers;
 
   private String admin;
   private String email;
@@ -304,6 +309,26 @@ public class UserApiTest {
     otherStudent.put("learner_id", UUID.randomUUID());
     assertThat(send(HttpMethod.POST, "/internal/learner-accounts", service, otherStudent))
         .hasStatus(409);
+
+    learnerDeleted(account.get("learner_id"));
+    learnerDeleted(account.get("learner_id")); // a second time changes nothing
+    assertThat(login(email, PASSWORD)).hasStatus(401);
+  }
+
+  private void learnerDeleted(Object learnerId) {
+    JsonNode payload = json.valueToTree(Map.of("learner_id", learnerId));
+    eventHandlers.stream()
+        .filter(handler -> handler.types().contains("learner.deleted"))
+        .forEach(handler ->
+            handler.handle(
+                new EventEnvelope<>(
+                    UUID.randomUUID(),
+                    "learner.deleted",
+                    1,
+                    Instant.now(),
+                    "classroom-service",
+                    null,
+                    payload)));
   }
 
   @Test

@@ -13,7 +13,7 @@ spring:
     hibernate.ddl-auto: validate
   flyway.locations: classpath:db/migration,classpath:db/events
   kafka:
-    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:${KAFKA_PORT:9092}}
     consumer.auto-offset-reset: earliest
 
 server:

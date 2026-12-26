@@ -78,15 +78,11 @@ final class NotificationTexts {
     return new NotificationContent(
         NotificationType.HOMEWORK_SUBMITTED,
         "Homework submitted",
-        shorten(student, NAME_LENGTH)
-            + " handed in \""
-            + shorten(title, NAME_LENGTH)
-            + "\".",
+        shorten(student, NAME_LENGTH) + " handed in \"" + shorten(title, NAME_LENGTH) + "\".",
         "/teacher/homework");
   }
 
-  static NotificationContent homeworkGraded(
-      UUID homeworkId, String title, @Nullable String grade) {
+  static NotificationContent homeworkGraded(UUID homeworkId, String title, @Nullable String grade) {
     String result = grade == null ? "" : " Grade: " + shorten(grade, NAME_LENGTH) + ".";
     return new NotificationContent(
         NotificationType.HOMEWORK_GRADED,

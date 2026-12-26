@@ -44,11 +44,12 @@ You need a JDK 25 and [Docker](https://www.docker.com). Gradle is downloaded by 
 infra/create-env.sh                        # first time only: .env with random secrets
 docker compose up -d --wait                # PostgreSQL, Redis and Kafka
 ./gradlew publishLibraries                 # first time, and after a change in libs/
+./gradlew publishContracts                 # the same after a change in contracts/, needed by tests
 ./gradlew -p services/user-service bootRun
 curl http://localhost:8081/actuator/health
 ```
 
-Each service has its own README with its port and settings. user-service is complete, the others only report their health so far.
+Each service has its own README with its port and settings. The [roadmap](docs/roadmap.md) shows which services are finished.
 
 | Command | What it does |
 |---|---|

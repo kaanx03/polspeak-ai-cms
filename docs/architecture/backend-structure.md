@@ -55,7 +55,7 @@ content-service/
 ├── contracts/
 │   ├── openapi.yaml            the full REST API
 │   ├── http/<caller>/          examples that a calling service relies on
-│   └── events/                 examples of the events it sends
+│   └── events/<listener>/      examples of the events it sends
 └── src/
     ├── main/java/com/polspeak/content/
     ├── main/resources/application.yml, db/migration/
@@ -139,11 +139,11 @@ See [ADR 0005](../adr/0005-contract-tests-between-services.md). Example: ai-serv
 
 1. An example request and answer is added to `content-service/contracts/http/ai-service/`.
 2. A test generated from it runs against content-service.
-3. content-service publishes its `openapi.yaml` and stubs to the local Maven repository.
+3. content-service publishes its `openapi.yaml` and stubs to the local Maven repository (`./gradlew publishContracts`).
 4. ai-service generates its client from the published contract.
 5. The test of ai-service calls the stub with that client.
 
-If content-service renames a field, step 2 fails there before a caller breaks. Events are covered in the same way.
+If content-service renames a field, step 2 fails there before a caller breaks. Events are covered in the same way: `user-service/contracts/events/notification-service/` holds an example of `user.registered`, and notification-service handles exactly this example in its test.
 
 ## Configuration
 

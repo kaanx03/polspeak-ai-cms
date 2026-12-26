@@ -13,6 +13,7 @@ dependencies {
     runtimeOnly("com.h2database:h2") // only used by the profile "lab"
 
     testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
+    testImplementation(libs.stubborn.stub.runner)
     testImplementation("org.springframework.boot:spring-boot-testcontainers")
     testImplementation("org.testcontainers:testcontainers-junit-jupiter")
     testImplementation("org.testcontainers:testcontainers-postgresql")

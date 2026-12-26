@@ -35,12 +35,8 @@ public class NotificationService {
    * @param learnerId the student it is about, or {@code null}
    */
   void tell(
-      UUID userId,
-      @Nullable UUID learnerId,
-      @Nullable UUID ownerId,
-      NotificationContent content) {
-    Notification saved =
-        notifications.save(new Notification(userId, learnerId, content, now()));
+      UUID userId, @Nullable UUID learnerId, @Nullable UUID ownerId, NotificationContent content) {
+    Notification saved = notifications.save(new Notification(userId, learnerId, content, now()));
     live.push(userId, userId, ownerId, "notification", NotificationMapper.toDto(saved));
   }
 

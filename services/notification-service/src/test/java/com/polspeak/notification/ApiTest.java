@@ -37,8 +37,12 @@ public abstract class ApiTest {
 
   /** A signed-in user of the tests. */
   protected record Caller(String role, UUID id) {
+    public static Caller teacher(UUID id) {
+      return new Caller("TEACHER", id);
+    }
+
     static Caller teacher() {
-      return new Caller("TEACHER", UUID.randomUUID());
+      return teacher(UUID.randomUUID());
     }
 
     static Caller student() {
@@ -103,12 +107,6 @@ public abstract class ApiTest {
       EventHandler handler, String type, @Nullable UUID ownerId, Map<String, ?> payload) {
     handler.handle(
         new EventEnvelope<>(
-            UUID.randomUUID(),
-            type,
-            1,
-            Instant.now(),
-            "test",
-            ownerId,
-            json.valueToTree(payload)));
+            UUID.randomUUID(), type, 1, Instant.now(), "test", ownerId, json.valueToTree(payload)));
   }
 }

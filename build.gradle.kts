@@ -16,3 +16,9 @@ tasks.register("publishLibraries") {
         }
     )
 }
+
+tasks.register("publishContracts") {
+    group = "polspeak"
+    description = "Publishes the API descriptions and stubs of the services that others depend on."
+    dependsOn(listOf("user-service").map { gradle.includedBuild(it).task(":publishToMavenLocal") })
+}

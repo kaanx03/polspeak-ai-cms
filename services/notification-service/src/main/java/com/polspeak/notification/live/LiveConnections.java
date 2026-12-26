@@ -66,26 +66,29 @@ class LiveConnections {
   /** The oldest connection of a user makes room if there are too many. */
   void add(UUID userId, WebSocketSession session, Instant expiresAt) {
     var safe =
-        new ConcurrentWebSocketSessionDecorator(
-            session, SEND_TIME_LIMIT_MILLIS, SEND_BUFFER_BYTES);
+        new ConcurrentWebSocketSessionDecorator(session, SEND_TIME_LIMIT_MILLIS, SEND_BUFFER_BYTES);
     var added = new Connection(userId, safe, expiresAt, clock.instant());
     var tooMany = new ArrayList<Connection>();
-    open.compute(userId, (_, current) -> {
-      var next = new ArrayList<Connection>(current == null ? List.of() : current);
-      next.add(added);
-      while (next.size() > PER_USER) {
-        tooMany.add(next.removeFirst());
-      }
-      return List.copyOf(next);
-    });
+    open.compute(
+        userId,
+        (_, current) -> {
+          var next = new ArrayList<Connection>(current == null ? List.of() : current);
+          next.add(added);
+          while (next.size() > PER_USER) {
+            tooMany.add(next.removeFirst());
+          }
+          return List.copyOf(next);
+        });
     tooMany.forEach(c -> close(c, CloseStatus.POLICY_VIOLATION.withReason("Too many windows")));
   }
 
   void remove(UUID userId, String sessionId) {
-    open.computeIfPresent(userId, (_, current) -> {
-      var next = current.stream().filter(c -> !c.session.getId().equals(sessionId)).toList();
-      return next.isEmpty() ? null : next;
-    });
+    open.computeIfPresent(
+        userId,
+        (_, current) -> {
+          var next = current.stream().filter(c -> !c.session.getId().equals(sessionId)).toList();
+          return next.isEmpty() ? null : next;
+        });
   }
 
   void seen(UUID userId, String sessionId) {

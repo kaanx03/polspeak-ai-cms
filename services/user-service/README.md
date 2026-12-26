@@ -8,6 +8,7 @@ Accounts, sign-in, roles, tokens and invite codes. The API is described in [open
 | Health | http://localhost:8081/actuator/health |
 | Public key for checking tokens | http://localhost:8081/.well-known/jwks.json |
 | Database | PostgreSQL, schema `users` |
+| Kafka | Sends `user.registered`, deletes the login after `learner.deleted` |
 | Redis | Ended sessions and limits on failed sign-ins |
 
 ## Run it
@@ -16,7 +17,7 @@ From the root of the repository:
 
 ```bash
 infra/create-env.sh                        # once: creates .env with random secrets
-docker compose up -d --wait postgres redis
+docker compose up -d --wait postgres redis kafka
 ./gradlew publishLibraries                 # once, and after a change in libs/
 ./gradlew -p services/user-service bootRun
 ```
@@ -68,11 +69,13 @@ bru run user-service --env local --disable-cookies --env-var gateway=http://loca
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | The first administrator |
 | `CLASSROOM_SERVICE_SECRET`, `AI_SERVICE_SECRET` | Secrets of the service accounts |
 | `DEMO_DATA`, `DEMO_PASSWORD` | `true` adds the teacher `teacher@polspeak.local` |
+| `KAFKA_BOOTSTRAP_SERVERS` | Address of Kafka |
 | `SECURE_COOKIE` | `true` where the site is served over HTTPS |
 
 ## Tests
 
 ```bash
 ./gradlew -p services/user-service test              # H2, nothing else needed
+./gradlew -p services/user-service contractTest      # events as listeners expect them
 ./gradlew -p services/user-service integrationTest   # PostgreSQL and Redis through Testcontainers
 ```

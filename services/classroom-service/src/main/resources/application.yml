@@ -12,7 +12,7 @@ spring:
     open-in-view: false
     hibernate.ddl-auto: validate
   flyway.locations: classpath:db/migration,classpath:db/events
-  kafka.bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+  kafka.bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:${KAFKA_PORT:9092}}
 
 server:
   port: 8083

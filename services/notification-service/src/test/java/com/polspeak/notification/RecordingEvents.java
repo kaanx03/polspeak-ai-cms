@@ -20,8 +20,6 @@ public class RecordingEvents implements EventPublisher {
 
   /** How many live pushes were announced under a key. */
   long pushes(UUID key) {
-    return sent.stream()
-        .filter(e -> e.type().equals("live.push") && e.key().equals(key))
-        .count();
+    return sent.stream().filter(e -> e.type().equals("live.push") && e.key().equals(key)).count();
   }
 }

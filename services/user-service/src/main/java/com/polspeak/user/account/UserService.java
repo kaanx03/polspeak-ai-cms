@@ -1,5 +1,6 @@
 package com.polspeak.user.account;
 
+import com.polspeak.common.events.EventPublisher;
 import com.polspeak.common.web.ProblemException;
 import com.polspeak.user.UserProperties;
 import com.polspeak.user.authentication.EndedSessions;
@@ -27,6 +28,7 @@ public class UserService {
   private final InviteCodeRepository inviteCodes;
   private final PasswordEncoder passwords;
   private final EndedSessions endedSessions;
+  private final EventPublisher events;
   private final UserProperties properties;
   private final Clock clock;
   private final SecureRandom random = new SecureRandom();
@@ -36,12 +38,14 @@ public class UserService {
       InviteCodeRepository inviteCodes,
       PasswordEncoder passwords,
       EndedSessions endedSessions,
+      EventPublisher events,
       UserProperties properties,
       Clock clock) {
     this.users = users;
     this.inviteCodes = inviteCodes;
     this.passwords = passwords;
     this.endedSessions = endedSessions;
+    this.events = events;
     this.properties = properties;
     this.clock = clock;
   }
@@ -85,10 +89,12 @@ public class UserService {
             status,
             clock.instant());
     try {
-      return users.saveAndFlush(user);
+      users.saveAndFlush(user);
     } catch (DataIntegrityViolationException e) {
       throw emailInUse(); // two requests with the same address at the same moment
     }
+    events.publish("user.registered", user.getId(), null, new UserRegistered(user.getId(), role));
+    return user;
   }
 
   /** Repeating this for the same student returns the first account, so a caller can try again. */
@@ -148,7 +154,15 @@ public class UserService {
   }
 
   public void delete(UUID id) {
-    User user = get(id);
+    delete(get(id));
+  }
+
+  /** A student without a login needs nothing. */
+  void deleteLearnerAccount(UUID learnerId) {
+    users.findByLearnerId(learnerId).ifPresent(this::delete);
+  }
+
+  private void delete(User user) {
     keepOneAdmin(user);
     endAllSessions(user);
     users.delete(user);

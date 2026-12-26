@@ -8,6 +8,7 @@ import org.springframework.test.context.ActiveProfiles;
 @SpringBootTest(
     properties = {
       "spring.datasource.password=replaced-by-the-container",
+      "polspeak.events.enabled=false",
       "polspeak.token.private-key=generate",
       "polspeak.start-accounts.admin-email=admin@polspeak.local",
       "polspeak.start-accounts.admin-password=only-for-this-test",

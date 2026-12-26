@@ -62,7 +62,6 @@ class MessageController implements MessagesApi {
 
   @Override
   public ResponseEntity<UnreadCountDto> getUnreadCount(UUID studentId) {
-    return ResponseEntity.ok(
-        new UnreadCountDto(messages.unread(CurrentUser.get(), studentId)));
+    return ResponseEntity.ok(new UnreadCountDto(messages.unread(CurrentUser.get(), studentId)));
   }
 }

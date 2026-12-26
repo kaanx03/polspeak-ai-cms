@@ -103,14 +103,22 @@ public class NotificationApiTest extends ApiTest {
         "schedule.lesson-created",
         teacher.id(),
         Map.of(
-            "scheduled_lesson_id", UUID.randomUUID(),
-            "owner_id", teacher.id(),
-            "learner_user_ids", List.of(first.id(), second.id()),
-            "title", "Conversation",
-            "date", "2027-01-04",
-            "start_time", "17:00",
-            "time_zone", "Europe/Warsaw",
-            "weekly", true));
+            "scheduled_lesson_id",
+            UUID.randomUUID(),
+            "owner_id",
+            teacher.id(),
+            "learner_user_ids",
+            List.of(first.id(), second.id()),
+            "title",
+            "Conversation",
+            "date",
+            "2027-01-04",
+            "start_time",
+            "17:00",
+            "time_zone",
+            "Europe/Warsaw",
+            "weekly",
+            true));
 
     assertThat(types(first)).containsExactly("SCHEDULE_LESSON_CREATED");
     assertThat(types(second)).containsExactly("SCHEDULE_LESSON_CREATED");

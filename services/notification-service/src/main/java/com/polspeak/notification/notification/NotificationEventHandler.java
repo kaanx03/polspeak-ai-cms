@@ -109,8 +109,7 @@ public class NotificationEventHandler implements EventHandler {
 
   private void welcome(EventEnvelope<JsonNode> event, Payload data) {
     UUID userId = data.id("user_id");
-    notifications.tell(
-        userId, null, event.ownerId(), NotificationTexts.welcome(data.text("role")));
+    notifications.tell(userId, null, event.ownerId(), NotificationTexts.welcome(data.text("role")));
     LOG.info("Received {}: event {}, user {}", event.type(), event.eventId(), userId);
   }
 
