@@ -35,7 +35,7 @@ See [ADR 0012](../adr/0012-jwt-in-a-secure-cookie.md).
 
 | Where | Limit | Method |
 |---|---|---|
-| Gateway | Requests per user or address | Token bucket in Redis |
+| Gateway | 20 requests per second per user or address, bursts of 60 | Token bucket in Redis |
 | Sign-in, per account | 5 failures in 10 minutes, then a 15-minute pause | Sliding window |
 | Sign-in, per address | Failures on 10 accounts in 10 minutes, then a 15-minute pause | Sliding window |
 | AI jobs, per teacher | 10 in 5 minutes | Sliding window |

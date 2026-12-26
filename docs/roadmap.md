@@ -24,10 +24,10 @@ The order in which PolSpeak is built, and what each step contributes to the two 
 | Area | Today |
 |---|---|
 | Frontend | All teacher and student pages exist, see [screens](product/screens.md). They call the API at `/api/v1` and show empty pages until it exists. |
-| Backend | user-service and content-service (curriculum and lessons) work. The other services report their health. |
+| Backend | user-service and content-service (curriculum and lessons) work through the gateway. The other services exist as first versions. |
 | Infrastructure | PostgreSQL, Redis and Kafka in Docker Compose |
 | CI | Defined, first run not yet observed |
-| Tests | Unit tests of the libraries, start-up test of each service, API tests of user-service on H2 and on PostgreSQL with Redis, and of content-service on PostgreSQL with Redis. Type check, lint and build of the frontend pass. |
+| Tests | Unit tests of the libraries, start-up test of each service, tests of the gateway with Redis, API tests of user-service on H2 and on PostgreSQL with Redis, and of content-service on PostgreSQL with Redis. Type check, lint and build of the frontend pass. |
 
 **Known gaps in the frontend**
 
@@ -116,8 +116,8 @@ Lab: 3, 4, 8
 
 - [ ] Eureka, with every service registered
 - [ ] Gateway routes for all paths in [backend structure](architecture/backend-structure.md#api-rules), found by service name
-- [ ] Session check, CSRF protection, request limits, request ids, readable answer when a service is down
-- [ ] `X-Instance-Id` response header that shows which copy answered
+- [x] Session check, CSRF protection, request limits, request ids, readable answer when a service is down
+- [x] `X-Instance-Id` response header that shows which copy answered
 
 *Done when* everything is reachable through port 8080 only, and Eureka shows every service as UP.
 

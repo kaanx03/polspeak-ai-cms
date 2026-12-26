@@ -1,3 +1,4 @@
+import java.net.URI
 import java.security.MessageDigest
 import java.util.HexFormat
 import java.util.zip.ZipInputStream
@@ -55,7 +56,7 @@ abstract class PackLexicon : DefaultTask() {
     private fun fetch(address: String, checksum: String): File {
         val file = temporaryDir.resolve(address.substringAfterLast('/'))
         if (!file.exists() || sha256(file) != checksum) {
-            val connection = uri(address).toURL().openConnection()
+            val connection = URI.create(address).toURL().openConnection()
             connection.connectTimeout = 20_000
             connection.readTimeout = 60_000
             connection.getInputStream().use { input -> file.outputStream().use { input.copyTo(it) } }
@@ -64,8 +65,6 @@ abstract class PackLexicon : DefaultTask() {
         check(actual == checksum) { "Unexpected content of $address: SHA-256 is $actual" }
         return file
     }
-
-    private fun uri(address: String) = java.net.URI.create(address)
 
     private fun sha256(file: File): String =
         HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(file.readBytes()))

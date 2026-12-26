@@ -55,7 +55,8 @@ The same requests, with checks and error cases, are in the [Bruno collection](..
 
 ```bash
 set -a; . ../.env; set +a
-bru run user-service --env local --env-var gateway=http://localhost:8081
+bru run user-service --env local --disable-cookies                                          # through the gateway
+bru run user-service --env local --disable-cookies --env-var gateway=http://localhost:8081  # without it
 ```
 
 ## Settings
