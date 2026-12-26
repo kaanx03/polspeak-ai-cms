@@ -9,7 +9,7 @@ Some services contain many rules, such as publishing, homework states and qualit
 ## Decision
 
 - **content, classroom and ai** follow domain-driven design: areas first, then the layers `api`, `application`, `domain` and `infrastructure`.
-- **user and notification** use simple layers: controller, service, repository, entity.
+- **user and notification** use simple layers: delegate, service, repository, entity.
 
 Each service is one bounded context with its own terms, listed in the [domain model](../architecture/domain-model.md). Domain classes are also the database entities.
 

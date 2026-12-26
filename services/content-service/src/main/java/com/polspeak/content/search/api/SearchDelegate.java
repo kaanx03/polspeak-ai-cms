@@ -1,23 +1,23 @@
 package com.polspeak.content.search.api;
 
 import com.polspeak.common.web.CurrentUser;
-import com.polspeak.content.api.SearchApi;
+import com.polspeak.content.api.SearchApiDelegate;
 import com.polspeak.content.api.model.LessonListItemDto;
 import com.polspeak.content.lesson.api.LessonDtoMapper;
 import com.polspeak.content.search.application.SearchLessonsUseCase;
 import java.util.List;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.stereotype.Component;
 
-@RestController
+@Component
 @PreAuthorize("hasRole('TEACHER')")
-class SearchController implements SearchApi {
+class SearchDelegate implements SearchApiDelegate {
 
   private final SearchLessonsUseCase searchLessons;
   private final LessonDtoMapper mapper;
 
-  SearchController(SearchLessonsUseCase searchLessons, LessonDtoMapper mapper) {
+  SearchDelegate(SearchLessonsUseCase searchLessons, LessonDtoMapper mapper) {
     this.searchLessons = searchLessons;
     this.mapper = mapper;
   }

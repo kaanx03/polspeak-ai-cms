@@ -1,7 +1,7 @@
 package com.polspeak.content.media.api;
 
 import com.polspeak.common.web.CurrentUser;
-import com.polspeak.content.api.MediaApi;
+import com.polspeak.content.api.MediaApiDelegate;
 import com.polspeak.content.api.model.CefrLevelDto;
 import com.polspeak.content.api.model.FolderDto;
 import com.polspeak.content.api.model.FolderUpdateDto;
@@ -33,20 +33,20 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.stereotype.Component;
 import org.springframework.web.multipart.MultipartFile;
 
 /** The library of the signed-in teacher, and the content of files for teachers and students. */
-@RestController
+@Component
 @PreAuthorize("hasRole('TEACHER')")
-class MediaController implements MediaApi {
+class MediaDelegate implements MediaApiDelegate {
 
   private final UploadFileUseCase uploadFile;
   private final OpenFileUseCase openFile;
   private final LibraryUseCase library;
   private final FoldersUseCase folders;
 
-  MediaController(
+  MediaDelegate(
       UploadFileUseCase uploadFile,
       OpenFileUseCase openFile,
       LibraryUseCase library,
@@ -93,7 +93,7 @@ class MediaController implements MediaApi {
   @Override
   public ResponseEntity<List<MediaFileDto>> listFiles() {
     return ResponseEntity.ok(
-        library.list(CurrentUser.get().id()).stream().map(MediaController::toDto).toList());
+        library.list(CurrentUser.get().id()).stream().map(MediaDelegate::toDto).toList());
   }
 
   @Override
@@ -134,7 +134,7 @@ class MediaController implements MediaApi {
   @Override
   public ResponseEntity<List<FolderDto>> listFolders() {
     return ResponseEntity.ok(
-        folders.list(CurrentUser.get().id()).stream().map(MediaController::toDto).toList());
+        folders.list(CurrentUser.get().id()).stream().map(MediaDelegate::toDto).toList());
   }
 
   @Override

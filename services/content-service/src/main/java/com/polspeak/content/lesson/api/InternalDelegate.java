@@ -1,6 +1,6 @@
 package com.polspeak.content.lesson.api;
 
-import com.polspeak.content.api.InternalApi;
+import com.polspeak.content.api.InternalApiDelegate;
 import com.polspeak.content.api.model.CefrLevelDto;
 import com.polspeak.content.api.model.LessonDuplicateDto;
 import com.polspeak.content.api.model.LessonExcerptDto;
@@ -18,12 +18,12 @@ import java.util.List;
 import java.util.UUID;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.stereotype.Component;
 
 /** Answers other services. The gateway does not pass these addresses on. */
-@RestController
+@Component
 @PreAuthorize("hasRole('SERVICE')")
-class InternalController implements InternalApi {
+class InternalDelegate implements InternalApiDelegate {
 
   private static final int MOST_SIMILAR = 20;
   private static final int LONGEST_EXCERPT = 3000;
@@ -32,7 +32,7 @@ class InternalController implements InternalApi {
   private final GetTopicUseCase getTopic;
   private final FindRelatedLessonsUseCase findRelated;
 
-  InternalController(
+  InternalDelegate(
       GetLessonSummaryUseCase getSummary,
       GetTopicUseCase getTopic,
       FindRelatedLessonsUseCase findRelated) {

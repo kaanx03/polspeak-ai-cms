@@ -1,7 +1,7 @@
 package com.polspeak.user.account;
 
 import com.polspeak.common.web.CurrentUser;
-import com.polspeak.user.api.UsersApi;
+import com.polspeak.user.api.UsersApiDelegate;
 import com.polspeak.user.api.model.NewUserDto;
 import com.polspeak.user.api.model.ProfileUpdateDto;
 import com.polspeak.user.api.model.UserDto;
@@ -14,15 +14,15 @@ import org.jspecify.annotations.Nullable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.stereotype.Component;
 
-@RestController
+@Component
 @PreAuthorize("hasRole('ADMIN')")
-class UserController implements UsersApi {
+class UserDelegate implements UsersApiDelegate {
 
   private final UserService users;
 
-  UserController(UserService users) {
+  UserDelegate(UserService users) {
     this.users = users;
   }
 

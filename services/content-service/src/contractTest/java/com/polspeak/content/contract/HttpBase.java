@@ -11,7 +11,8 @@ import static org.springframework.security.test.web.servlet.setup.SecurityMockMv
 import com.polspeak.common.web.CommonSecurityAutoConfiguration;
 import com.polspeak.common.web.CommonWebAutoConfiguration;
 import com.polspeak.common.web.ProblemException;
-import com.polspeak.content.api.InternalApi;
+import com.polspeak.content.api.InternalApiController;
+import com.polspeak.content.api.InternalApiDelegate;
 import com.polspeak.content.curriculum.application.GetTopicUseCase;
 import com.polspeak.content.curriculum.application.TopicSnapshot;
 import com.polspeak.content.curriculum.domain.CefrLevel;
@@ -47,7 +48,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 
 /** Answers the requests in contracts/http, sent by a service account, without a database. */
-@WebMvcTest(InternalApi.class)
+@WebMvcTest(InternalApiController.class)
 @Import(HttpBase.Controller.class)
 @EnableWebSecurity
 @ImportAutoConfiguration({
@@ -62,12 +63,13 @@ public abstract class HttpBase {
   private static final UUID TOPIC = UUID.fromString("1c2d3e4f-5a6b-4c7d-8e9f-0a1b2c3d4e5f");
   private static final Instant TIME = Instant.parse("2026-01-15T10:00:00Z");
 
-  /** Loads the one controller that answers other services. */
+  /** Loads the delegate of the one controller that answers other services. */
   @TestConfiguration(proxyBeanMethods = false)
   @ComponentScan(
       basePackages = "com.polspeak.content.lesson.api",
       useDefaultFilters = false,
-      includeFilters = @Filter(type = FilterType.ASSIGNABLE_TYPE, classes = InternalApi.class))
+      includeFilters =
+          @Filter(type = FilterType.ASSIGNABLE_TYPE, classes = InternalApiDelegate.class))
   static class Controller {}
 
   @Autowired private WebApplicationContext context;

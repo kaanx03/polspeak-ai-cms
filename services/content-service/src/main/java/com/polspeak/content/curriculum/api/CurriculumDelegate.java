@@ -1,7 +1,7 @@
 package com.polspeak.content.curriculum.api;
 
 import com.polspeak.common.web.CurrentUser;
-import com.polspeak.content.api.CurriculumApi;
+import com.polspeak.content.api.CurriculumApiDelegate;
 import com.polspeak.content.api.model.CefrLevelDto;
 import com.polspeak.content.api.model.CoveredTopicsDto;
 import com.polspeak.content.api.model.NewTopicDto;
@@ -25,12 +25,12 @@ import org.jspecify.annotations.Nullable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.stereotype.Component;
 
 /** The curriculum of the signed-in teacher. */
-@RestController
+@Component
 @PreAuthorize("hasRole('TEACHER')")
-class CurriculumController implements CurriculumApi {
+class CurriculumDelegate implements CurriculumApiDelegate {
 
   private final ListTopicsUseCase listTopics;
   private final GetTopicUseCase getTopic;
@@ -39,7 +39,7 @@ class CurriculumController implements CurriculumApi {
   private final DeleteTopicUseCase deleteTopic;
   private final SuggestTopicsUseCase suggestTopics;
 
-  CurriculumController(
+  CurriculumDelegate(
       ListTopicsUseCase listTopics,
       GetTopicUseCase getTopic,
       CreateTopicUseCase createTopic,
@@ -58,7 +58,7 @@ class CurriculumController implements CurriculumApi {
   public ResponseEntity<List<TopicDto>> listTopics(@Nullable CefrLevelDto level) {
     return ResponseEntity.ok(
         listTopics.list(CurrentUser.get().id(), level(level)).stream()
-            .map(CurriculumController::toDto)
+            .map(CurriculumDelegate::toDto)
             .toList());
   }
 
@@ -105,7 +105,7 @@ class CurriculumController implements CurriculumApi {
     var suggestion = new TopicSuggestionDto();
     suggestTopics
         .next(CurrentUser.get().id(), request.getCoveredTopicIds())
-        .map(CurriculumController::toDto)
+        .map(CurriculumDelegate::toDto)
         .ifPresent(suggestion::setTopic);
     return ResponseEntity.ok(suggestion);
   }
@@ -114,7 +114,7 @@ class CurriculumController implements CurriculumApi {
   public ResponseEntity<List<TopicDto>> listTopicsWithoutLesson() {
     return ResponseEntity.ok(
         suggestTopics.withoutLesson(CurrentUser.get().id()).stream()
-            .map(CurriculumController::toDto)
+            .map(CurriculumDelegate::toDto)
             .toList());
   }
 

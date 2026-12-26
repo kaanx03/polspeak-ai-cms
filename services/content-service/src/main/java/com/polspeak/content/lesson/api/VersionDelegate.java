@@ -1,7 +1,7 @@
 package com.polspeak.content.lesson.api;
 
 import com.polspeak.common.web.CurrentUser;
-import com.polspeak.content.api.VersionsApi;
+import com.polspeak.content.api.VersionsApiDelegate;
 import com.polspeak.content.api.model.BlockChangeDto;
 import com.polspeak.content.api.model.FieldChangeDto;
 import com.polspeak.content.api.model.LessonVersionDto;
@@ -15,17 +15,17 @@ import java.util.List;
 import java.util.UUID;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.stereotype.Component;
 
 /** The saved versions of a lesson. */
-@RestController
+@Component
 @PreAuthorize("hasRole('TEACHER')")
-class VersionController implements VersionsApi {
+class VersionDelegate implements VersionsApiDelegate {
 
   private final ListVersionsUseCase listVersions;
   private final CompareVersionsUseCase compareVersions;
 
-  VersionController(ListVersionsUseCase listVersions, CompareVersionsUseCase compareVersions) {
+  VersionDelegate(ListVersionsUseCase listVersions, CompareVersionsUseCase compareVersions) {
     this.listVersions = listVersions;
     this.compareVersions = compareVersions;
   }

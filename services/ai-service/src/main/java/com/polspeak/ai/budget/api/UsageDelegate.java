@@ -1,20 +1,20 @@
 package com.polspeak.ai.budget.api;
 
-import com.polspeak.ai.api.UsageApi;
+import com.polspeak.ai.api.UsageApiDelegate;
 import com.polspeak.ai.api.model.UsageDto;
 import com.polspeak.ai.budget.application.GetUsageUseCase;
 import com.polspeak.common.web.CurrentUser;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.stereotype.Component;
 
-@RestController
+@Component
 @PreAuthorize("hasRole('TEACHER')")
-class UsageController implements UsageApi {
+class UsageDelegate implements UsageApiDelegate {
 
   private final GetUsageUseCase usage;
 
-  UsageController(GetUsageUseCase usage) {
+  UsageDelegate(GetUsageUseCase usage) {
     this.usage = usage;
   }
 

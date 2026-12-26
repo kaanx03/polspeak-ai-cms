@@ -75,7 +75,7 @@ content, classroom and ai follow domain-driven design. user and notification use
 ```
 com.polspeak.content/
 ├── lesson/
-│   ├── api/                    controllers that implement the generated interface
+│   ├── api/                    delegates behind the generated controllers
 │   ├── application/            one class per use case, e.g. PublishLessonUseCase
 │   ├── domain/                 rules in plain Java: Lesson, LessonStatus, LessonRepository
 │   └── infrastructure/         database, messaging, calls to other services
@@ -93,17 +93,17 @@ api ──► application ──► domain ◄── infrastructure
 - A rule lives in the object it protects: `lesson.publish()` refuses an incomplete lesson.
 - Domain classes carry their database annotations. A second set of persistence classes would double the mapping code for little gain.
 
-**Simple services** are grouped by area, with controller, service, repository and entity side by side:
+**Simple services** are grouped by area, with delegate, service, repository and entity side by side:
 
 ```
 com.polspeak.user/
-├── account/                    UserController, UserService, UserRepository, User
-└── authentication/             AuthController, TokenService
+├── account/                    UserDelegate, UserService, UserRepository, User
+└── authentication/             AuthenticationDelegate, TokenService
 ```
 
 ## API rules
 
-`openapi.yaml` is written first. The server interface and the clients are generated from it during the build and are not committed. See [ADR 0004](../adr/0004-api-first-with-openapi.md).
+`openapi.yaml` is written first. The controllers, their delegate interfaces and the clients are generated from it during the build and are not committed. A service implements the delegates and has no controllers of its own. See [ADR 0004](../adr/0004-api-first-with-openapi.md).
 
 | Topic | Rule |
 |---|---|

@@ -1,6 +1,6 @@
 package com.polspeak.classroom.schedule.api;
 
-import com.polspeak.classroom.api.ScheduleApi;
+import com.polspeak.classroom.api.ScheduleApiDelegate;
 import com.polspeak.classroom.api.model.LessonSourceDto;
 import com.polspeak.classroom.api.model.LessonTypeDto;
 import com.polspeak.classroom.api.model.NewScheduledLessonDto;
@@ -24,10 +24,10 @@ import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.stereotype.Component;
 
-@RestController
-class ScheduleController implements ScheduleApi {
+@Component
+class ScheduleDelegate implements ScheduleApiDelegate {
 
   private final ListScheduledLessonsUseCase list;
   private final GetScheduledLessonUseCase get;
@@ -35,7 +35,7 @@ class ScheduleController implements ScheduleApi {
   private final UpdateScheduledLessonUseCase update;
   private final DeleteScheduledLessonUseCase delete;
 
-  ScheduleController(
+  ScheduleDelegate(
       ListScheduledLessonsUseCase list,
       GetScheduledLessonUseCase get,
       CreateScheduledLessonUseCase create,

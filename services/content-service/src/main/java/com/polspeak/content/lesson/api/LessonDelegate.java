@@ -1,7 +1,7 @@
 package com.polspeak.content.lesson.api;
 
 import com.polspeak.common.web.CurrentUser;
-import com.polspeak.content.api.LessonsApi;
+import com.polspeak.content.api.LessonsApiDelegate;
 import com.polspeak.content.api.model.CefrLevelDto;
 import com.polspeak.content.api.model.LessonDto;
 import com.polspeak.content.api.model.LessonPageDto;
@@ -34,12 +34,12 @@ import org.jspecify.annotations.Nullable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.stereotype.Component;
 
 /** Lessons: everything for their teacher, and reading for assigned students. */
-@RestController
+@Component
 @PreAuthorize("hasRole('TEACHER')")
-class LessonController implements LessonsApi {
+class LessonDelegate implements LessonsApiDelegate {
 
   private final ListLessonsUseCase listLessons;
   private final GetLessonUseCase getLesson;
@@ -54,7 +54,7 @@ class LessonController implements LessonsApi {
   private final LessonDtoMapper mapper;
   private final ModuleMapper modules;
 
-  LessonController(
+  LessonDelegate(
       ListLessonsUseCase listLessons,
       GetLessonUseCase getLesson,
       CreateLessonUseCase createLesson,

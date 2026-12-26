@@ -1,6 +1,6 @@
 package com.polspeak.classroom.homework.api;
 
-import com.polspeak.classroom.api.HomeworkApi;
+import com.polspeak.classroom.api.HomeworkApiDelegate;
 import com.polspeak.classroom.api.model.GradeDto;
 import com.polspeak.classroom.api.model.HomeworkDto;
 import com.polspeak.classroom.api.model.HomeworkFileDto;
@@ -27,10 +27,10 @@ import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.stereotype.Component;
 
-@RestController
-class HomeworkController implements HomeworkApi {
+@Component
+class HomeworkDelegate implements HomeworkApiDelegate {
 
   private final ListHomeworkUseCase list;
   private final GetHomeworkUseCase get;
@@ -41,7 +41,7 @@ class HomeworkController implements HomeworkApi {
   private final WithdrawHomeworkUseCase withdraw;
   private final GradeHomeworkUseCase grade;
 
-  HomeworkController(
+  HomeworkDelegate(
       ListHomeworkUseCase list,
       GetHomeworkUseCase get,
       CreateHomeworkUseCase create,
@@ -66,7 +66,7 @@ class HomeworkController implements HomeworkApi {
     var wanted = status == null ? null : HomeworkStatus.valueOf(status.name());
     return ResponseEntity.ok(
         list.list(CurrentUser.get(), studentId, wanted).stream()
-            .map(HomeworkController::dto)
+            .map(HomeworkDelegate::dto)
             .toList());
   }
 

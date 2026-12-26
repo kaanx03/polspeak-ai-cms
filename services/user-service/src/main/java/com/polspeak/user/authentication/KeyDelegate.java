@@ -1,16 +1,16 @@
 package com.polspeak.user.authentication;
 
-import com.polspeak.user.api.KeysApi;
+import com.polspeak.user.api.KeysApiDelegate;
 import java.util.Map;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.stereotype.Component;
 
-@RestController
-class KeyController implements KeysApi {
+@Component
+class KeyDelegate implements KeysApiDelegate {
 
   private final TokenService tokens;
 
-  KeyController(TokenService tokens) {
+  KeyDelegate(TokenService tokens) {
     this.tokens = tokens;
   }
 

@@ -1,6 +1,6 @@
 package com.polspeak.classroom.schedule.api;
 
-import com.polspeak.classroom.api.LessonHistoryApi;
+import com.polspeak.classroom.api.LessonHistoryApiDelegate;
 import com.polspeak.classroom.api.model.LessonHistoryEntryDto;
 import com.polspeak.classroom.api.model.NewLessonHistoryEntryDto;
 import com.polspeak.classroom.schedule.application.CreateLessonHistoryUseCase;
@@ -15,17 +15,17 @@ import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.stereotype.Component;
 
-@RestController
+@Component
 @PreAuthorize("hasRole('TEACHER')")
-class LessonHistoryController implements LessonHistoryApi {
+class LessonHistoryDelegate implements LessonHistoryApiDelegate {
 
   private final ListLessonHistoryUseCase list;
   private final CreateLessonHistoryUseCase create;
   private final DeleteLessonHistoryUseCase delete;
 
-  LessonHistoryController(
+  LessonHistoryDelegate(
       ListLessonHistoryUseCase list,
       CreateLessonHistoryUseCase create,
       DeleteLessonHistoryUseCase delete) {
@@ -39,7 +39,7 @@ class LessonHistoryController implements LessonHistoryApi {
       UUID studentId, UUID groupId) {
     return ResponseEntity.ok(
         list.list(CurrentUser.get().id(), studentId, groupId).stream()
-            .map(LessonHistoryController::dto)
+            .map(LessonHistoryDelegate::dto)
             .toList());
   }
 
