@@ -34,6 +34,7 @@ Without Redis it keeps working, but without limits and without the list of ended
 | `JWKS_URI` | Public key for checking tokens | from user-service |
 | `REDIS_HOST`, `REDIS_PORT` | Redis | `localhost`, `6379` |
 | `FRONTEND_URL` | Where pages are served from | `http://localhost:3000` |
+| `ALLOWED_ORIGINS` | Pages that may open the WebSocket; notification-service checks the same list | `http://localhost:3000,http://localhost:8080` |
 
 ## Tests
 

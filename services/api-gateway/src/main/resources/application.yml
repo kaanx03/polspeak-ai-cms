@@ -10,6 +10,8 @@ spring:
     httpclient:
       connect-timeout: 2000
       response-timeout: 30s
+    # Pages that may open a WebSocket. Without this only the address of the gateway may.
+    websocket.allowed-origins: ${ALLOWED_ORIGINS:http://localhost:3000,http://localhost:8080}
 
 server:
   port: 8080

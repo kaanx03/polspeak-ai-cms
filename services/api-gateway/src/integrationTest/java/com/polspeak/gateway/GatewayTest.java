@@ -23,10 +23,15 @@ import com.nimbusds.jose.jwk.RSAKey;
 import com.nimbusds.jose.jwk.gen.RSAKeyGenerator;
 import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.SignedJWT;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.WebSocket;
+import java.net.http.WebSocketHandshakeException;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Date;
 import java.util.UUID;
+import java.util.concurrent.ExecutionException;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -82,6 +87,7 @@ class GatewayTest {
     String instances = "spring.cloud.discovery.client.simple.instances.";
     properties.add(instances + "user-service[0].uri", SERVICE::baseUrl);
     properties.add(instances + "content-service[0].uri", SERVICE::baseUrl);
+    properties.add(instances + "notification-service[0].uri", SERVICE::baseUrl);
     properties.add(instances + "ai-service[0].uri", () -> "http://localhost:1");
     properties.add("polspeak.frontend-url", FRONTEND::baseUrl);
     properties.add("polspeak.jwks-uri", () -> SERVICE.baseUrl() + "/.well-known/jwks.json");
@@ -142,6 +148,16 @@ class GatewayTest {
           .contentType(MediaType.APPLICATION_PROBLEM_JSON);
     }
     SERVICE.verify(0, getRequestedFor(urlEqualTo("/api/v1/lessons")));
+  }
+
+  @Test
+  void onlyKnownPagesCanOpenAWebSocket() throws Exception {
+    String token = token(0, Duration.ofHours(1));
+
+    assertThat(openWebSocket(token, "https://other.example")).isEqualTo(403);
+    SERVICE.verify(0, anyRequestedFor(urlEqualTo("/ws")));
+
+    assertThat(openWebSocket(token, "http://localhost:3000")).isEqualTo(101);
   }
 
   @Test
@@ -327,6 +343,25 @@ class GatewayTest {
         .exchange()
         .expectStatus()
         .isEqualTo(expected);
+  }
+
+  /** Returns the status of the answer, 101 for a connection that was opened. */
+  private int openWebSocket(String token, String origin) throws InterruptedException {
+    try (HttpClient browser = HttpClient.newHttpClient()) {
+      browser
+          .newWebSocketBuilder()
+          .header(HttpHeaders.ORIGIN, origin)
+          .header(HttpHeaders.COOKIE, "POLSPEAK_SESSION=" + token)
+          .buildAsync(URI.create("ws://localhost:" + port + "/ws"), new WebSocket.Listener() {})
+          .get()
+          .abort();
+      return HttpStatus.SWITCHING_PROTOCOLS.value();
+    } catch (ExecutionException e) {
+      if (e.getCause() instanceof WebSocketHandshakeException refused) {
+        return refused.getResponse().statusCode();
+      }
+      throw new AssertionError(e.getCause());
+    }
   }
 
   private void change(String token, String csrfCookie, String csrfHeader, HttpStatus expected) {
