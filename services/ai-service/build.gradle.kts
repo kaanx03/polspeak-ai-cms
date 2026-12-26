@@ -1,4 +1,5 @@
 import org.openapitools.generator.gradle.plugin.tasks.GenerateTask
+import java.io.IOException
 import java.net.URI
 import java.security.MessageDigest
 import java.util.HexFormat
@@ -96,14 +97,29 @@ abstract class PackLexicon : DefaultTask() {
     private fun fetch(address: String, checksum: String): File {
         val file = temporaryDir.resolve(address.substringAfterLast('/'))
         if (!file.exists() || sha256(file) != checksum) {
-            val connection = URI.create(address).toURL().openConnection()
-            connection.connectTimeout = 20_000
-            connection.readTimeout = 60_000
-            connection.getInputStream().use { input -> file.outputStream().use { input.copyTo(it) } }
+            download(address, file)
         }
         val actual = sha256(file)
         check(actual == checksum) { "Unexpected content of $address: SHA-256 is $actual" }
         return file
+    }
+
+    /** Tries again after a pause, because the servers of the lists are sometimes unavailable. */
+    private fun download(address: String, file: File) {
+        val pauses = listOf(2L, 10L, 30L)
+        for (attempt in 0..pauses.size) {
+            try {
+                val connection = URI.create(address).toURL().openConnection()
+                connection.connectTimeout = 20_000
+                connection.readTimeout = 60_000
+                connection.getInputStream().use { input -> file.outputStream().use { input.copyTo(it) } }
+                return
+            } catch (e: IOException) {
+                if (attempt == pauses.size) throw e
+                logger.warn("Download of {} failed, trying again in {} s: {}", address, pauses[attempt], e.message)
+                Thread.sleep(pauses[attempt] * 1000)
+            }
+        }
     }
 
     private fun sha256(file: File): String =
