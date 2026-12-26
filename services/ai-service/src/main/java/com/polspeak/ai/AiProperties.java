@@ -11,6 +11,7 @@ public record AiProperties(
     @DefaultValue Budget budget,
     @DefaultValue JobLimit jobLimit,
     @DefaultValue Call call,
+    @DefaultValue Context context,
     @DefaultValue Generation generation,
     @DefaultValue Level level) {
 
@@ -33,6 +34,9 @@ public record AiProperties(
       @DefaultValue("3000") int normalLessonTokens,
       @DefaultValue("4000") int longLessonTokens,
       @DefaultValue("800") int blockTokens) {}
+
+  /** Parts of similar lessons in a prompt. */
+  public record Context(@DefaultValue("20") int excerpts, @DefaultValue("3000") int tokens) {}
 
   public record Generation(
       @DefaultValue("5m") Duration staleAfter,

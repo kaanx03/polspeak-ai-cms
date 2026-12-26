@@ -11,6 +11,8 @@ import com.polspeak.ai.module.domain.TextModule;
 import com.polspeak.ai.quality.TestLexicon;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
 class QualityGateTest {
@@ -21,7 +23,10 @@ class QualityGateTest {
               new StructureCheck(),
               new SafetyCheck(),
               new LevelCheck(TestLexicon.ESTIMATOR, 1.0, 0.35),
-              new AlwaysPassingSimilarityCheck()));
+              new SimilarityCheck((_, text) ->
+                  text.contains("again")
+                      ? Optional.of(new ExistingLessons.Duplicate("My cat", 0.724))
+                      : Optional.empty())));
 
   @Test
   void runsTheChecksInOrder() {
@@ -104,6 +109,20 @@ class QualityGateTest {
             .repeat(2);
 
     assertThat(reason(text(hard))).contains("but A1 was requested");
+  }
+
+  @Test
+  void aLessonMustNotRepeatAnExistingOne() {
+    var again = List.<LessonModule>of(text("The cat is in the house again."));
+    var types = List.of(ModuleType.TEXT);
+
+    assertThat(gate.check(new Draft(again, CefrLevel.A1, types, UUID.randomUUID()), _ -> {}))
+        .contains(
+            new Rejection(
+                CheckKind.SIMILARITY, "The lesson nearly repeats \"My cat\" (72% the same)."));
+    assertThat(gate.check(new Draft(again, CefrLevel.A1, types), _ -> {}))
+        .as("a single exercise")
+        .isEmpty();
   }
 
   private String reason(LessonModule module) {

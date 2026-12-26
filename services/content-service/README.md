@@ -1,6 +1,6 @@
 # content-service
 
-The curriculum, lessons, uploaded files, and who may open which of them. The API is described in [openapi.yaml](contracts/openapi.yaml).
+The curriculum, lessons, uploaded files, search, and who may open which of them. The API is described in [openapi.yaml](contracts/openapi.yaml).
 
 | | |
 |---|---|
@@ -10,7 +10,7 @@ The curriculum, lessons, uploaded files, and who may open which of them. The API
 | Database | PostgreSQL, schema `content` |
 | Redis | Cache of single lessons and of the topic list of each teacher |
 | Events sent | `polspeak.lesson-events` |
-| Events read | `polspeak.classroom-events`, `polspeak.generation-events`, `polspeak.conversation-events` |
+| Events read | `polspeak.lesson-events`, `polspeak.classroom-events`, `polspeak.generation-events`, `polspeak.conversation-events` |
 | Files | A folder that all copies share |
 
 ## Run it
@@ -48,6 +48,16 @@ Who is assigned what comes from the events of classroom-service. If Redis is dow
 - A `Range` header gets a part of a file, so that a player can jump in a recording.
 - `/media/files/{id}/lessons` lists the lessons that use a file. Deleting it is still allowed.
 - Attachments are deleted with their homework, conversation or student. Files of the library stay.
+
+## Search
+
+- The index is in memory, one for each teacher, and is built from the database before the service reports itself ready. See [ADR 0014](../../docs/adr/0014-own-search-index.md).
+- Ranking is BM25 over the stems of the words. A word in the title counts three times.
+- Near-duplicates are found with MinHash and compared exactly. The limit is 0.6, the share of three-word sequences that two lessons have in common.
+- `/search` is for teachers. ai-service asks `/internal/lessons/similar` and `/internal/lessons/duplicates`.
+- [labelled-queries.json](src/test/resources/search/labelled-queries.json) holds queries with the lessons that fit, to measure the ranking.
+
+The settings are under `polspeak.search` in [application.yml](src/main/resources/application.yml).
 
 ## Settings
 

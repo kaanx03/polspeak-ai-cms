@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: content-service
-  description: Curriculum topics, lessons and files.
+  description: Curriculum topics, lessons, files and search.
   version: 1.0.0
 servers:
   - url: http://localhost:8082
@@ -10,6 +10,7 @@ security:
 tags:
   - name: Curriculum
   - name: Lessons
+  - name: Search
   - name: Media
   - name: Internal
 
@@ -445,6 +446,76 @@ paths:
         '403': { $ref: '#/components/responses/Problem' }
         '404': { $ref: '#/components/responses/Problem' }
         '429': { $ref: '#/components/responses/Problem' }
+  /api/v1/search:
+    get:
+      tags: [Search]
+      operationId: searchLessons
+      summary: Search the own lessons
+      description: >-
+        Looks in titles, descriptions and the text of all blocks. Different forms of a word are
+        found together. A change is found after a short delay.
+      parameters:
+        - { name: q, in: query, required: true, schema: { type: string, minLength: 1, maxLength: 200 } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 20 } }
+      responses:
+        '200':
+          description: The lessons, the best first
+          content:
+            application/json:
+              schema:
+                type: array
+                maxItems: 100
+                items: { $ref: '#/components/schemas/LessonListItem' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '429': { $ref: '#/components/responses/Problem' }
+  /internal/lessons/similar:
+    post:
+      tags: [Internal]
+      operationId: findSimilarLessons
+      summary: Lessons of a teacher about the same things as a text
+      description: Not reachable through the gateway.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RelatedLessonsRequest' }
+      responses:
+        '200':
+          description: At most 20 lessons, the best first
+          content:
+            application/json:
+              schema:
+                type: array
+                maxItems: 20
+                items: { $ref: '#/components/schemas/LessonExcerpt' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+  /internal/lessons/duplicates:
+    post:
+      tags: [Internal]
+      operationId: findDuplicateLessons
+      summary: Lessons of a teacher that say nearly the same as a text
+      description: Not reachable through the gateway.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RelatedLessonsRequest' }
+      responses:
+        '200':
+          description: At most 20 lessons, the most similar first
+          content:
+            application/json:
+              schema:
+                type: array
+                maxItems: 20
+                items: { $ref: '#/components/schemas/LessonDuplicate' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
   /internal/lessons/{id}/summary:
     parameters:
       - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
@@ -635,6 +706,28 @@ components:
       properties:
         id: { type: string, format: uuid }
         position: { type: integer, minimum: 0, maximum: 100000 }
+    RelatedLessonsRequest:
+      type: object
+      required: [owner_id, text]
+      properties:
+        owner_id: { type: string, format: uuid }
+        text: { type: string, maxLength: 200000 }
+    LessonExcerpt:
+      type: object
+      required: [id, level, title, excerpt, score]
+      properties:
+        id: { type: string, format: uuid }
+        level: { $ref: '#/components/schemas/CefrLevel' }
+        title: { type: string, maxLength: 200 }
+        excerpt: { type: string, maxLength: 3000, description: The beginning of the text }
+        score: { type: number, format: double, minimum: 0 }
+    LessonDuplicate:
+      type: object
+      required: [id, title, similarity]
+      properties:
+        id: { type: string, format: uuid }
+        title: { type: string, maxLength: 200 }
+        similarity: { type: number, format: double, minimum: 0, maximum: 1 }
     LessonSummary:
       type: object
       required: [id, owner_id, level, title, status]

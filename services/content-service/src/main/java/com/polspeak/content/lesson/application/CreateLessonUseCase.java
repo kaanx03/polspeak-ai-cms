@@ -17,13 +17,19 @@ public class CreateLessonUseCase {
   private final LessonRepository lessons;
   private final CurriculumTopicRepository topics;
   private final TopicTitles titles;
+  private final LessonAnnouncements announcements;
   private final Clock clock;
 
   CreateLessonUseCase(
-      LessonRepository lessons, CurriculumTopicRepository topics, TopicTitles titles, Clock clock) {
+      LessonRepository lessons,
+      CurriculumTopicRepository topics,
+      TopicTitles titles,
+      LessonAnnouncements announcements,
+      Clock clock) {
     this.lessons = lessons;
     this.topics = topics;
     this.titles = titles;
+    this.announcements = announcements;
     this.clock = clock;
   }
 
@@ -39,6 +45,8 @@ public class CreateLessonUseCase {
             content,
             lessons.lastPosition(ownerId, content.level()) + 1,
             clock.instant().truncatedTo(ChronoUnit.MICROS));
-    return titles.describe(LessonSnapshot.of(lessons.saveAndFlush(lesson)));
+    lessons.saveAndFlush(lesson);
+    announcements.created(lesson);
+    return titles.describe(LessonSnapshot.of(lesson));
   }
 }

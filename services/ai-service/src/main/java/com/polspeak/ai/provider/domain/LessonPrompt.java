@@ -45,7 +45,7 @@ public record LessonPrompt(
 
   public LessonPrompt {
     moduleTypes = List.copyOf(moduleTypes);
-    context = List.copyOf(context);
+    context = context.stream().map(PersonalData::remove).toList();
     note = note == null ? null : PersonalData.remove(note);
     sourceText = sourceText == null ? null : PersonalData.remove(sourceText);
   }

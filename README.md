@@ -73,7 +73,7 @@ npm test
 
 `BASE_URL` chooses another address than http://localhost:3000.
 
-Wait 15 minutes before running them again. The outage test leaves a request that fails until then, and a teacher can request 10 drafts in 5 minutes.
+Wait 15 minutes before running them again. The outage test leaves a request that fails until then, and a teacher can request 10 drafts in 5 minutes. Many runs in one day use up the AI budget of the demonstration teacher. Start ai-service with a larger one, for example `AI_BUDGET_DAILYUNITS=2000000000`.
 
 ## Project layout
 

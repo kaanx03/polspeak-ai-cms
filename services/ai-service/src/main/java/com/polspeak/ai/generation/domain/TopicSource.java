@@ -9,7 +9,7 @@ public interface TopicSource {
   /**
    * Looks up a topic of this teacher.
    *
-   * @throws TopicSourceUnavailableException if the topic cannot be asked for now
+   * @throws ContentUnavailableException if the topic cannot be asked for now
    */
   Optional<Topic> find(UUID topicId, UUID ownerId);
 }

@@ -15,6 +15,10 @@ class LessonAnnouncements {
     this.events = events;
   }
 
+  void created(Lesson lesson) {
+    send("lesson.created", lesson);
+  }
+
   void published(Lesson lesson) {
     send("lesson.published", lesson);
   }

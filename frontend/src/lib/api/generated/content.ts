@@ -251,6 +251,66 @@ export interface paths {
         patch: operations["updateFolder"];
         trace?: never;
     };
+    "/api/v1/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Search the own lessons
+         * @description Looks in titles, descriptions and the text of all blocks. Different forms of a word are found together. A change is found after a short delay.
+         */
+        get: operations["searchLessons"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/internal/lessons/similar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Lessons of a teacher about the same things as a text
+         * @description Not reachable through the gateway.
+         */
+        post: operations["findSimilarLessons"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/internal/lessons/duplicates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Lessons of a teacher that say nearly the same as a text
+         * @description Not reachable through the gateway.
+         */
+        post: operations["findDuplicateLessons"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/internal/lessons/{id}/summary": {
         parameters: {
             query: {
@@ -420,6 +480,28 @@ export interface components {
             /** Format: uuid */
             id: string;
             position: number;
+        };
+        RelatedLessonsRequest: {
+            /** Format: uuid */
+            owner_id: string;
+            text: string;
+        };
+        LessonExcerpt: {
+            /** Format: uuid */
+            id: string;
+            level: components["schemas"]["CefrLevel"];
+            title: string;
+            /** @description The beginning of the text */
+            excerpt: string;
+            /** Format: double */
+            score: number;
+        };
+        LessonDuplicate: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            /** Format: double */
+            similarity: number;
         };
         LessonSummary: {
             /** Format: uuid */
@@ -1395,6 +1477,87 @@ export interface operations {
             403: components["responses"]["Problem"];
             404: components["responses"]["Problem"];
             429: components["responses"]["Problem"];
+        };
+    };
+    searchLessons: {
+        parameters: {
+            query: {
+                q: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The lessons, the best first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LessonListItem"][];
+                };
+            };
+            400: components["responses"]["Problem"];
+            401: components["responses"]["Problem"];
+            403: components["responses"]["Problem"];
+            429: components["responses"]["Problem"];
+        };
+    };
+    findSimilarLessons: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RelatedLessonsRequest"];
+            };
+        };
+        responses: {
+            /** @description At most 20 lessons, the best first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LessonExcerpt"][];
+                };
+            };
+            400: components["responses"]["Problem"];
+            401: components["responses"]["Problem"];
+            403: components["responses"]["Problem"];
+        };
+    };
+    findDuplicateLessons: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RelatedLessonsRequest"];
+            };
+        };
+        responses: {
+            /** @description At most 20 lessons, the most similar first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LessonDuplicate"][];
+                };
+            };
+            400: components["responses"]["Problem"];
+            401: components["responses"]["Problem"];
+            403: components["responses"]["Problem"];
         };
     };
     getLessonSummary: {

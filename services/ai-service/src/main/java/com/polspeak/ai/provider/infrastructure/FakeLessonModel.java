@@ -21,9 +21,11 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Random;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import tools.jackson.databind.json.JsonMapper;
@@ -40,6 +42,7 @@ public final class FakeLessonModel implements LessonModel {
   public static final String DOWN = "[fake:down]";
 
   private static final int CHARACTERS_PER_TOKEN = 4;
+  private static final long SPREAD = 0x9E3779B97F4A7C15L;
 
   record Gap(String text, String answer, List<String> wrong) {}
 
@@ -49,7 +52,7 @@ public final class FakeLessonModel implements LessonModel {
 
   record Word(String word, String definition) {}
 
-  /** The material of one level, stored in {@code fake-lessons}. */
+  /** One story with its exercises. Those of each level are stored in {@code fake-lessons}. */
   record Material(
       String title,
       List<String> passage,
@@ -58,7 +61,7 @@ public final class FakeLessonModel implements LessonModel {
       List<Fact> facts,
       List<Word> words) {}
 
-  private final Map<CefrLevel, Material> materials = new EnumMap<>(CefrLevel.class);
+  private final Map<CefrLevel, List<Material>> materials = new EnumMap<>(CefrLevel.class);
 
   public FakeLessonModel(JsonMapper json) {
     for (CefrLevel level : CefrLevel.values()) {
@@ -87,13 +90,14 @@ public final class FakeLessonModel implements LessonModel {
           case HARDER -> CefrLevel.ofRank(prompt.level().rank() + 1);
           case LESSON, FROM_TEXT, REGENERATE, SIMPLIFY -> prompt.level();
         };
-    Material material = materials.get(marked(prompt, TOO_HARD) ? CefrLevel.C2 : level);
-    String topic = prompt.topic().isBlank() ? material.title() : prompt.topic();
     // The same request gives the same lesson; another topic or try gives another selection.
-    int seed = Math.floorMod(topic.hashCode(), 1000) + prompt.attempt();
+    int seed = Math.floorMod(prompt.topic().hashCode(), 1000) + prompt.attempt();
     if (prompt.task() == LessonPrompt.Task.REGENERATE) {
       seed++;
     }
+    List<Material> stories = materials.get(marked(prompt, TOO_HARD) ? CefrLevel.C2 : level);
+    Material material = stories.get(seed % stories.size());
+    String topic = prompt.topic().isBlank() ? material.title() : prompt.topic();
     List<LessonModule> modules = new ArrayList<>();
     for (ModuleType type : prompt.moduleTypes()) {
       modules.add(module(type, material, topic, seed));
@@ -144,30 +148,30 @@ public final class FakeLessonModel implements LessonModel {
     String id = type.key() + "-1";
     return switch (type) {
       case SECTION -> new SectionModule(id, shorten(topic));
-      case TEXT -> new TextModule(id, String.join(" ", material.passage()), null);
-      case FILL_IN_BLANK -> fillInBlank(id, pick(material.gaps(), seed, 4));
-      case INLINE_CHOICE -> inlineChoice(id, pick(material.gaps(), seed + 4, 3), seed);
-      case QUIZ -> quiz(id, pick(material.questions(), seed, 1).getFirst(), seed);
+      case TEXT -> new TextModule(id, passage(material, seed), null);
+      case FILL_IN_BLANK -> fillInBlank(id, pick(material.gaps(), seed, 0, 3));
+      case INLINE_CHOICE -> inlineChoice(id, pick(material.gaps(), seed, 3, 2), seed);
+      case QUIZ -> quiz(id, pick(material.questions(), seed, 0, 1).getFirst(), seed);
       case TRUE_FALSE ->
           new TrueFalseModule(
               id,
               "True or false?",
               numbered(
-                  pick(material.facts(), seed, 4),
+                  pick(material.facts(), seed, 0, 3),
                   (number, f) -> new TrueFalseModule.Statement(number, f.statement(), f.isTrue())));
       case MATCHING ->
           new MatchingModule(
               id,
               "WORD_DEFINITION",
               numbered(
-                  pick(material.words(), seed, 4),
+                  pick(material.words(), seed, 0, 4),
                   (number, w) -> new MatchingModule.Pair(number, w.word(), w.definition(), null)));
       case VOCABULARY ->
           new VocabularyModule(
               id,
               "Words",
               numbered(
-                  pick(material.words(), seed + 1, 5),
+                  pick(material.words(), seed, 3, 3),
                   (number, w) -> new VocabularyModule.Item(number, w.word(), w.definition())));
     };
   }
@@ -213,10 +217,19 @@ public final class FakeLessonModel implements LessonModel {
     return options;
   }
 
-  private static <T> List<T> pick(List<T> items, int from, int count) {
-    return IntStream.range(0, Math.min(count, items.size()))
-        .mapToObj(i -> items.get(Math.floorMod(from + i, items.size())))
-        .toList();
+  /** Half of the sentences in their order, so that lessons of one level are not all the same. */
+  private static String passage(Material material, int seed) {
+    List<String> sentences = material.passage();
+    List<String> kept = pick(sentences, seed, 0, Math.ceilDiv(sentences.size(), 2));
+    return sentences.stream().filter(kept::contains).collect(Collectors.joining(" "));
+  }
+
+  /** Some of the items, in an order that depends on the seed. */
+  private static <T> List<T> pick(List<T> items, int seed, int skip, int count) {
+    List<T> mixed = new ArrayList<>(items);
+    // Close seeds would give nearly the same order, so they are spread first.
+    Collections.shuffle(mixed, new Random(seed * SPREAD));
+    return mixed.stream().skip(skip).limit(count).toList();
   }
 
   private interface Numbering<T, R> {
@@ -233,13 +246,13 @@ public final class FakeLessonModel implements LessonModel {
     return text.length() <= 200 ? text : text.substring(0, 200);
   }
 
-  private static Material load(JsonMapper json, CefrLevel level) {
+  private static List<Material> load(JsonMapper json, CefrLevel level) {
     String resource = "/fake-lessons/" + level + ".json";
     try (InputStream in = FakeLessonModel.class.getResourceAsStream(resource)) {
       if (in == null) {
         throw new IllegalStateException("The fake lesson " + resource + " is missing");
       }
-      return json.readValue(in, Material.class);
+      return List.of(json.readValue(in, Material[].class));
     } catch (IOException e) {
       throw new UncheckedIOException(e);
     }

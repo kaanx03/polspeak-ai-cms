@@ -1,5 +1,6 @@
 "use client";
 
+import LessonSearch from "@/components/lesson/LessonSearch";
 import Sidebar from "@/components/Sidebar";
 import Link from "next/link";
 import { useState, useEffect } from "react";
@@ -8,6 +9,9 @@ import { runAsync } from "@/lib/async";
 
 export default function LessonsPage() {
   const [lessonCounts, setLessonCounts] = useState<Record<string, number>>({});
+
+  const [search, setSearch] = useState("");
+  const query = search.trim();
 
   const loadLessonCounts = async () => {
     const allLessons = await fetchLessonContent();
@@ -94,30 +98,43 @@ export default function LessonsPage() {
 
         <div className="px-3 sm:px-4 md:px-6 lg:px-8 py-3 sm:py-4 md:py-6">
           <div className="max-w-7xl mx-auto w-full pb-10">
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
-              {levels.map((level) => (
-                <Link
-                  key={level.id}
-                  href={`/lessons/${level.id}`}
-                  className={`relative rounded-xl border-2 ${level.color} p-6 hover:shadow-lg transition-all cursor-pointer group block`}
-                >
-                  <div className="flex items-start justify-between mb-4">
-                    <div className={`size-12 rounded-lg ${level.iconBg} flex items-center justify-center`}>
-                      <span className="material-symbols-outlined text-2xl">book_2</span>
+            <input
+              type="search"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              maxLength={200}
+              placeholder="Search all lessons…"
+              aria-label="Search all lessons"
+              className="w-full sm:max-w-md mb-4 sm:mb-6 px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm"
+            />
+            {query ? (
+              <LessonSearch query={query} />
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+                {levels.map((level) => (
+                  <Link
+                    key={level.id}
+                    href={`/lessons/${level.id}`}
+                    className={`relative rounded-xl border-2 ${level.color} p-6 hover:shadow-lg transition-all cursor-pointer group block`}
+                  >
+                    <div className="flex items-start justify-between mb-4">
+                      <div className={`size-12 rounded-lg ${level.iconBg} flex items-center justify-center`}>
+                        <span className="material-symbols-outlined text-2xl">book_2</span>
+                      </div>
+                      <span className="text-xs font-medium opacity-75">{level.lessons} lessons</span>
                     </div>
-                    <span className="text-xs font-medium opacity-75">{level.lessons} lessons</span>
-                  </div>
-                  <h3 className="text-xl font-bold mb-2">{level.name}</h3>
-                  <p className="text-sm opacity-75 mb-4">
-                    Create and manage lessons for this proficiency level
-                  </p>
-                  <div className="inline-flex items-center gap-2 px-4 py-2 bg-white rounded-lg text-sm font-medium group-hover:bg-opacity-90 transition-all">
-                    <span>View Lessons</span>
-                    <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
-                  </div>
-                </Link>
-              ))}
-            </div>
+                    <h3 className="text-xl font-bold mb-2">{level.name}</h3>
+                    <p className="text-sm opacity-75 mb-4">
+                      Create and manage lessons for this proficiency level
+                    </p>
+                    <div className="inline-flex items-center gap-2 px-4 py-2 bg-white rounded-lg text-sm font-medium group-hover:bg-opacity-90 transition-all">
+                      <span>View Lessons</span>
+                      <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       </main>

@@ -58,6 +58,11 @@ export function fetchLessonContent(level?: CefrLevel): Promise<LessonListItem[]>
   );
 }
 
+/** The lessons that contain the words, in any form of them, the best first. */
+export function searchLessons(text: string): Promise<LessonListItem[]> {
+  return apiFetch<LessonListItem[]>(`/search${query({ q: text })}`);
+}
+
 export function fetchLessonContentById(id: string): Promise<LessonContent | null> {
   return withFallback(apiFetch<LessonContent>(`/lessons/${id}`), null, "Error fetching lesson");
 }

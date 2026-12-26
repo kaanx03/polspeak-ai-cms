@@ -8,7 +8,7 @@ import org.springframework.stereotype.Component;
  * cached lessons.
  */
 @Component
-class TopicTitles {
+public class TopicTitles {
 
   private final TopicCatalog catalog;
 
@@ -16,7 +16,7 @@ class TopicTitles {
     this.catalog = catalog;
   }
 
-  LessonDetails describe(LessonSnapshot lesson) {
+  public LessonDetails describe(LessonSnapshot lesson) {
     var topicId = lesson.topicId();
     return new LessonDetails(
         lesson,

@@ -1,14 +1,20 @@
 package com.polspeak.ai;
 
 import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
+import static com.github.tomakehurst.wiremock.client.WireMock.equalTo;
 import static com.github.tomakehurst.wiremock.client.WireMock.get;
+import static com.github.tomakehurst.wiremock.client.WireMock.matchingJsonPath;
 import static com.github.tomakehurst.wiremock.client.WireMock.okJson;
+import static com.github.tomakehurst.wiremock.client.WireMock.post;
+import static com.github.tomakehurst.wiremock.client.WireMock.postRequestedFor;
+import static com.github.tomakehurst.wiremock.client.WireMock.urlEqualTo;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlPathMatching;
 import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.wireMockConfig;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.when;
 
 import com.github.tomakehurst.wiremock.junit5.WireMockExtension;
+import com.github.tomakehurst.wiremock.stubbing.Scenario;
 import com.polspeak.common.events.EventEnvelope;
 import com.polspeak.common.events.EventHandler;
 import java.time.Instant;
@@ -51,6 +57,8 @@ class GenerationApiTest extends AbstractApiTest {
             .willReturn(
                 okJson(
                     "{\"title\":\"Food\",\"level\":\"B1\",\"category\":\"VOCABULARY\",\"description\":\"\"}")));
+    CONTENT.stubFor(post("/internal/lessons/similar").willReturn(okJson("[]")));
+    CONTENT.stubFor(post("/internal/lessons/duplicates").willReturn(okJson("[]")));
   }
 
   @Test
@@ -118,6 +126,44 @@ class GenerationApiTest extends AbstractApiTest {
     UUID noTopic = idIn(request(teacher, null));
     work(noTopic);
     assertThat(read(noTopic).get("status").asString()).isEqualTo("DEFERRED");
+  }
+
+  @Test
+  void aLessonThatRepeatsAnotherIsGeneratedAgain() {
+    CONTENT.stubFor(
+        post("/internal/lessons/duplicates")
+            .inScenario("repeat")
+            .whenScenarioStateIs(Scenario.STARTED)
+            .willSetStateTo("changed")
+            .willReturn(okJson("[{\"title\":\"My food\",\"similarity\":0.8}]")));
+    CONTENT.stubFor(
+        post("/internal/lessons/duplicates")
+            .inScenario("repeat")
+            .whenScenarioStateIs("changed")
+            .willReturn(okJson("[]")));
+    UUID id = idIn(request(teacher, null));
+
+    work(id);
+
+    assertThat(read(id).get("status").asString()).isEqualTo("COMPLETED");
+    assertThat(read(id).get("attempts").asInt()).isEqualTo(2);
+    CONTENT.verify(
+        2,
+        postRequestedFor(urlEqualTo("/internal/lessons/duplicates"))
+            .withRequestBody(matchingJsonPath("$.owner_id", equalTo(idOf(teacher).toString()))));
+  }
+
+  @Test
+  void withoutSimilarLessonsItGoesOnButWithoutTheDuplicateCheckItWaits() {
+    CONTENT.stubFor(post("/internal/lessons/similar").willReturn(aResponse().withStatus(400)));
+    UUID id = idIn(request(teacher, null));
+    work(id);
+    assertThat(read(id).get("status").asString()).isEqualTo("COMPLETED");
+
+    CONTENT.stubFor(post("/internal/lessons/duplicates").willReturn(aResponse().withStatus(400)));
+    UUID unchecked = idIn(request(teacher, null));
+    work(unchecked);
+    assertThat(read(unchecked).get("status").asString()).isEqualTo("DEFERRED");
   }
 
   @Test

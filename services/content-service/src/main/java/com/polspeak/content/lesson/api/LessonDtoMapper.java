@@ -10,7 +10,7 @@ import com.polspeak.content.lesson.application.ModuleMapper;
 import org.springframework.stereotype.Component;
 
 @Component
-class LessonDtoMapper {
+public class LessonDtoMapper {
 
   private final ModuleMapper modules;
 
@@ -36,7 +36,7 @@ class LessonDtoMapper {
         .topicTitle(details.topicTitle());
   }
 
-  LessonListItemDto toListItem(LessonDetails details) {
+  public LessonListItemDto toListItem(LessonDetails details) {
     var lesson = details.lesson();
     return new LessonListItemDto(
             lesson.id(),

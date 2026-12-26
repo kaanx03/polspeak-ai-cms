@@ -8,7 +8,9 @@ import com.polspeak.ai.budget.domain.TokenCost;
 import com.polspeak.ai.budget.domain.UsageRecord;
 import com.polspeak.ai.budget.domain.UsageRecordRepository;
 import com.polspeak.ai.budget.domain.UsageResult;
+import com.polspeak.ai.generation.domain.ContentUnavailableException;
 import com.polspeak.ai.generation.domain.ContextPacker;
+import com.polspeak.ai.generation.domain.Excerpt;
 import com.polspeak.ai.generation.domain.GenerationAttempt;
 import com.polspeak.ai.generation.domain.GenerationAttemptRepository;
 import com.polspeak.ai.generation.domain.GenerationJob;
@@ -16,9 +18,9 @@ import com.polspeak.ai.generation.domain.GenerationJobRepository;
 import com.polspeak.ai.generation.domain.GenerationSettings;
 import com.polspeak.ai.generation.domain.GenerationStep;
 import com.polspeak.ai.generation.domain.RetryPolicy;
+import com.polspeak.ai.generation.domain.SimilarLessons;
 import com.polspeak.ai.generation.domain.Topic;
 import com.polspeak.ai.generation.domain.TopicSource;
-import com.polspeak.ai.generation.domain.TopicSourceUnavailableException;
 import com.polspeak.ai.module.domain.LessonContent;
 import com.polspeak.ai.provider.domain.LessonModel;
 import com.polspeak.ai.provider.domain.LessonModels;
@@ -33,6 +35,7 @@ import com.polspeak.ai.quality.domain.Rejection;
 import java.time.Clock;
 import java.time.Duration;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -51,12 +54,12 @@ import org.springframework.stereotype.Service;
 public class RunGenerationUseCase {
 
   private static final Logger LOG = LoggerFactory.getLogger(RunGenerationUseCase.class);
-  private static final int CONTEXT_CHARACTERS = 6000;
 
   private final GenerationJobRepository jobs;
   private final GenerationAttemptRepository attempts;
   private final UsageRecordRepository usage;
   private final TopicSource topics;
+  private final SimilarLessons lessons;
   private final ContextPacker packer;
   private final LessonModels models;
   private final QualityGate gate;
@@ -72,6 +75,7 @@ public class RunGenerationUseCase {
       GenerationAttemptRepository attempts,
       UsageRecordRepository usage,
       TopicSource topics,
+      SimilarLessons lessons,
       ContextPacker packer,
       LessonModels models,
       QualityGate gate,
@@ -85,6 +89,7 @@ public class RunGenerationUseCase {
     this.attempts = attempts;
     this.usage = usage;
     this.topics = topics;
+    this.lessons = lessons;
     this.packer = packer;
     this.models = models;
     this.gate = gate;
@@ -111,8 +116,8 @@ public class RunGenerationUseCase {
       work.generate();
     } catch (OptimisticLockingFailureException e) {
       LOG.info("Job {} is being worked on elsewhere", jobId);
-    } catch (TopicSourceUnavailableException e) {
-      work.defer("The topic could not be read for too long.");
+    } catch (ContentUnavailableException e) {
+      work.defer("The topics and lessons could not be read for too long.");
     } catch (ProviderUnavailableException | BudgetUnavailableException e) {
       LOG.warn("Job {} waits: {}", jobId, e.getMessage());
       work.defer("The AI provider was not available for too long.");
@@ -165,15 +170,29 @@ public class RunGenerationUseCase {
     }
 
     private LessonPrompt prompt(GenerationSettings settings, Topic topic) {
-      List<String> snippets =
-          Stream.of(topic.category(), topic.description()).flatMap(Stream::ofNullable).toList();
+      Stream<String> facts =
+          Stream.of(topic.category(), topic.description()).flatMap(Stream::ofNullable);
+      Stream<String> excerpts =
+          packer.pack(similarLessons(topic)).stream().map(e -> e.title() + "\n" + e.text());
       return LessonPrompt.lesson(
           settings.level(),
           settings.moduleTypes(),
           topic.title(),
-          packer.pack(snippets, CONTEXT_CHARACTERS),
+          Stream.concat(facts, excerpts).toList(),
           settings.note(),
           LessonTokens.of(settings.length(), properties));
+    }
+
+    /** They only improve the lesson, so it is also written without them. */
+    private List<Excerpt> similarLessons(Topic topic) {
+      try {
+        return lessons.find(
+            job.getOwnerId(),
+            topic.title() + "\n" + Objects.requireNonNullElse(topic.description(), ""));
+      } catch (ContentUnavailableException e) {
+        LOG.warn("Job {} continues without similar lessons: {}", job.getId(), e.getMessage());
+        return List.of();
+      }
     }
 
     /** Whether the answer passed and the job is completed. */
@@ -197,8 +216,16 @@ public class RunGenerationUseCase {
       }
       Duration duration = Duration.between(start, clock.instant());
       LessonContent content = reply.content().repaired();
-      var draft = new Draft(content.modules(), prompt.level(), prompt.moduleTypes());
-      Optional<Rejection> rejection = gate.check(draft, this::checking);
+      var draft =
+          new Draft(content.modules(), prompt.level(), prompt.moduleTypes(), job.getOwnerId());
+      Optional<Rejection> rejection;
+      try {
+        rejection = gate.check(draft, this::checking);
+      } catch (ContentUnavailableException e) {
+        // The answer is lost, but its cost is not.
+        record(model, reply.inputTokens(), reply.outputTokens(), duration, UsageResult.UNUSABLE);
+        throw e;
+      }
       record(
           model,
           reply.inputTokens(),

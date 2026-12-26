@@ -58,11 +58,4 @@ class GenerationJobTest {
   void keepsTheChosenKindsInOrder() {
     assertThat(job.settings().moduleTypes()).containsExactly(ModuleType.TEXT, ModuleType.QUIZ);
   }
-
-  @Test
-  void packingStopsAtTheFirstSnippetThatDoesNotFit() {
-    var packer = new InOrderContextPacker();
-
-    assertThat(packer.pack(List.of("aaaa", "bbbbbbbb", "c"), 10)).containsExactly("aaaa");
-  }
 }

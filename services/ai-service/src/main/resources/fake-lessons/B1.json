@@ -1,40 +1,114 @@
-{
-  "title": "Learning a new skill",
-  "passage": [
-    "Maria decided to learn how to cook because she was tired of eating the same food.",
-    "At first she found it difficult to follow the instructions in her new cookery book.",
-    "Her neighbour, who had worked in a restaurant for years, offered to help her on Saturdays.",
-    "They started with simple dishes and later tried to prepare a complete meal for six people.",
-    "Although she made several mistakes, Maria never thought about giving up her new hobby.",
-    "Now she enjoys inviting her friends to dinner and asking them what they think."
-  ],
-  "gaps": [
-    {"text": "Maria decided to learn how to cook because she was {} of eating the same food.", "answer": "tired", "wrong": ["interested", "afraid"]},
-    {"text": "At first she found it difficult to {} the instructions in her new cookery book.", "answer": "follow", "wrong": ["catch", "carry"]},
-    {"text": "Her neighbour, who had worked in a restaurant for years, {} to help her on Saturdays.", "answer": "offered", "wrong": ["suggested", "enjoyed"]},
-    {"text": "They started with simple dishes and later tried to {} a complete meal for six people.", "answer": "prepare", "wrong": ["repair", "compare"]},
-    {"text": "Although she made several mistakes, Maria never thought about {} up her new hobby.", "answer": "giving", "wrong": ["getting", "going"]},
-    {"text": "Now she enjoys {} her friends to dinner and asking them what they think about it.", "answer": "inviting", "wrong": ["invite", "invited"]},
-    {"text": "If you want to become a good cook, you need to practise {} you have some free time.", "answer": "whenever", "wrong": ["however", "whatever"]}
-  ],
-  "questions": [
-    {"question": "Why did Maria decide that she wanted to learn how to cook?", "answer": "She decided to learn because she was tired of eating the same food.", "wrong": ["She decided to learn because she wanted to work in a restaurant.", "She decided to learn because her friends asked her to do it."]},
-    {"question": "Who offered to help Maria with her cooking at the weekend?", "answer": "Her neighbour, who had worked in a restaurant, offered to help her.", "wrong": ["Her mother, who had written a cookery book, offered to help her.", "Her teacher, who had studied in another country, offered to help her."]},
-    {"question": "What does Maria enjoy doing now that she is able to cook well?", "answer": "She enjoys inviting her friends to dinner and asking for their opinion.", "wrong": ["She enjoys eating in expensive restaurants with her friends every weekend.", "She enjoys selling the dishes that she prepares to people in her street."]}
-  ],
-  "facts": [
-    {"statement": "Maria found it difficult to follow the instructions in the book at first.", "is_true": true},
-    {"statement": "Her neighbour had never worked in a restaurant before they started cooking together.", "is_true": false},
-    {"statement": "They began with simple dishes before they tried to prepare a complete meal.", "is_true": true},
-    {"statement": "Maria stopped cooking after she had made several mistakes in the kitchen.", "is_true": false},
-    {"statement": "Today Maria likes to invite her friends and hear what they think.", "is_true": true}
-  ],
-  "words": [
-    {"word": "neighbour", "definition": "A person who lives in the house or flat next to yours."},
-    {"word": "instructions", "definition": "Information that tells you how you should do or use something."},
-    {"word": "meal", "definition": "The food that you eat at one time, for example in the evening."},
-    {"word": "mistake", "definition": "Something that you do or say which is not correct or right."},
-    {"word": "hobby", "definition": "An activity that you enjoy doing when you are not at work."},
-    {"word": "recipe", "definition": "A list of the food and the steps you need to make a dish."}
-  ]
-}
+[
+  {
+    "title": "Learning a new skill",
+    "passage": [
+      "Maria decided to learn how to cook because she was tired of eating the same food.",
+      "At first she found it difficult to follow the instructions in her new cookery book.",
+      "Her neighbour, who had worked in a restaurant for years, offered to help her on Saturdays.",
+      "They started with simple dishes and later tried to prepare a complete meal for six people.",
+      "Although she made several mistakes, Maria never thought about giving up her new hobby.",
+      "Now she enjoys inviting her friends to dinner and asking them what they think."
+    ],
+    "gaps": [
+      {"text": "Maria decided to learn how to cook because she was {} of eating the same food.", "answer": "tired", "wrong": ["interested", "afraid"]},
+      {"text": "At first she found it difficult to {} the instructions in her new cookery book.", "answer": "follow", "wrong": ["catch", "carry"]},
+      {"text": "Her neighbour, who had worked in a restaurant for years, {} to help her on Saturdays.", "answer": "offered", "wrong": ["suggested", "enjoyed"]},
+      {"text": "They started with simple dishes and later tried to {} a complete meal for six people.", "answer": "prepare", "wrong": ["repair", "compare"]},
+      {"text": "Although she made several mistakes, Maria never thought about {} up her new hobby.", "answer": "giving", "wrong": ["getting", "going"]},
+      {"text": "Now she enjoys {} her friends to dinner and asking them what they think about it.", "answer": "inviting", "wrong": ["invite", "invited"]},
+      {"text": "If you want to become a good cook, you need to practise {} you have some free time.", "answer": "whenever", "wrong": ["however", "whatever"]}
+    ],
+    "questions": [
+      {"question": "Why did Maria decide that she wanted to learn how to cook?", "answer": "She decided to learn because she was tired of eating the same food.", "wrong": ["She decided to learn because she wanted to work in a restaurant.", "She decided to learn because her friends asked her to do it."]},
+      {"question": "Who offered to help Maria with her cooking at the weekend?", "answer": "Her neighbour, who had worked in a restaurant, offered to help her.", "wrong": ["Her mother, who had written a cookery book, offered to help her.", "Her teacher, who had studied in another country, offered to help her."]},
+      {"question": "What does Maria enjoy doing now that she is able to cook well?", "answer": "She enjoys inviting her friends to dinner and asking for their opinion.", "wrong": ["She enjoys eating in expensive restaurants with her friends every weekend.", "She enjoys selling the dishes that she prepares to people in her street."]}
+    ],
+    "facts": [
+      {"statement": "Maria found it difficult to follow the instructions in the book at first.", "is_true": true},
+      {"statement": "Her neighbour had never worked in a restaurant before they started cooking together.", "is_true": false},
+      {"statement": "They began with simple dishes before they tried to prepare a complete meal.", "is_true": true},
+      {"statement": "Maria stopped cooking after she had made several mistakes in the kitchen.", "is_true": false},
+      {"statement": "Today Maria likes to invite her friends and hear what they think.", "is_true": true}
+    ],
+    "words": [
+      {"word": "neighbour", "definition": "A person who lives in the house or flat next to yours."},
+      {"word": "instructions", "definition": "Information that tells you how you should do or use something."},
+      {"word": "meal", "definition": "The food that you eat at one time, for example in the evening."},
+      {"word": "mistake", "definition": "Something that you do or say which is not correct or right."},
+      {"word": "hobby", "definition": "An activity that you enjoy doing when you are not at work."},
+      {"word": "recipe", "definition": "A list of the food and the steps you need to make a dish."}
+    ]
+  },
+  {
+    "title": "A journey by train",
+    "passage": [
+      "Last spring two friends travelled across the country by train because flying was too expensive.",
+      "They had planned the journey for weeks and bought their tickets several months before.",
+      "On the second day a storm stopped all the trains and they had to sleep at a station.",
+      "An old man who was waiting there told them stories about his life at sea.",
+      "In the end they arrived a day late, but they agreed that it was their best holiday.",
+      "Since then they have always chosen the slower way to travel."
+    ],
+    "gaps": [
+      {"text": "They decided to go by train because the flight was much too {}.", "answer": "expensive", "wrong": ["cheap", "quick"]},
+      {"text": "Bad weather {} all the trains, so they spent the night at a station.", "answer": "stopped", "wrong": ["missed", "broke"]},
+      {"text": "The old man {} them interesting stories while they were waiting together.", "answer": "told", "wrong": ["said", "spoke"]},
+      {"text": "They have {} slowly since that holiday, and they still enjoy it.", "answer": "travelled", "wrong": ["travel", "travelling"]},
+      {"text": "If you book your tickets early, you will {} less money for them.", "answer": "pay", "wrong": ["cost", "sell"]}
+    ],
+    "questions": [
+      {"question": "Why did the two friends have to sleep at a station?", "answer": "A storm stopped the trains, so they could not continue their journey.", "wrong": ["They lost their tickets, so they could not continue their journey.", "They arrived too early, so they had to wait for the hotel."]},
+      {"question": "What did they think about the holiday when it was over?", "answer": "They agreed that it was the best holiday they had ever had.", "wrong": ["They agreed that they would never travel together again after that.", "They thought that flying would be a better idea next time."]}
+    ],
+    "facts": [
+      {"statement": "The friends bought their tickets a long time before they left home.", "is_true": true},
+      {"statement": "The old man at the station had worked in an airport for years.", "is_true": false},
+      {"statement": "They reached the end of their journey one day later than they expected.", "is_true": true},
+      {"statement": "After this holiday they decided that they would always travel by plane.", "is_true": false}
+    ],
+    "words": [
+      {"word": "journey", "definition": "The time when you travel from one place to another, often far away."},
+      {"word": "storm", "definition": "Very bad weather with strong wind and a lot of heavy rain."},
+      {"word": "station", "definition": "A place where trains or buses stop so that people can get on."},
+      {"word": "expensive", "definition": "Something that costs a lot of money when you want to buy it."},
+      {"word": "agree", "definition": "To have the same opinion as another person about something important."},
+      {"word": "arrive", "definition": "To get to the place where you wanted to go at the end."}
+    ]
+  },
+  {
+    "title": "The school garden",
+    "passage": [
+      "A small school in the north of the city has turned its car park into a garden.",
+      "The idea came from a group of students who wanted to grow their own vegetables.",
+      "Parents brought tools and plants, and a local shop gave them everything else for free.",
+      "Every class now looks after one part of the garden and writes about what happens there.",
+      "The teachers say that children who were quiet before have become much more active.",
+      "Next year the school is going to sell its first tomatoes at the market."
+    ],
+    "gaps": [
+      {"text": "The students wanted to {} vegetables behind their own school building.", "answer": "grow", "wrong": ["build", "rise"]},
+      {"text": "A shop near the school {} them the things that they still needed.", "answer": "gave", "wrong": ["took", "lent out"]},
+      {"text": "Each class is responsible {} one part of the garden all year.", "answer": "for", "wrong": ["of", "with"]},
+      {"text": "The garden has {} many quiet children more active during the day.", "answer": "made", "wrong": ["done", "let"]},
+      {"text": "The school will sell the tomatoes {} they are ready to eat.", "answer": "as soon as", "wrong": ["until", "as well as"]}
+    ],
+    "questions": [
+      {"question": "Where did the idea for the new garden come from?", "answer": "A group of students had the idea because they wanted to grow vegetables.", "wrong": ["A group of parents had the idea because they needed more parking places.", "The owner of a shop had the idea because he wanted to sell plants."]},
+      {"question": "What is the school planning to do in the next year?", "answer": "It is planning to sell the first tomatoes from the garden at the market.", "wrong": ["It is planning to build a new car park for teachers and parents.", "It is planning to open its own shop in the centre of the city."]}
+    ],
+    "facts": [
+      {"statement": "Before the garden was made, people used to park their cars there.", "is_true": true},
+      {"statement": "The school had to pay a lot of money for the tools and plants.", "is_true": false},
+      {"statement": "The students write about the part of the garden that their class looks after.", "is_true": true},
+      {"statement": "The teachers think that the garden has made the children less active.", "is_true": false}
+    ],
+    "words": [
+      {"word": "vegetable", "definition": "A plant such as a carrot or a potato that people eat."},
+      {"word": "tool", "definition": "Something that you hold in your hand and use to do a job."},
+      {"word": "market", "definition": "A place, often outside, where people sell food and other things."},
+      {"word": "local", "definition": "From the area near the place where you live or work."},
+      {"word": "grow", "definition": "To put plants in the ground and give them water and light."},
+      {"word": "quiet", "definition": "Not making much noise, or not speaking very often to others."}
+    ]
+  }
+]

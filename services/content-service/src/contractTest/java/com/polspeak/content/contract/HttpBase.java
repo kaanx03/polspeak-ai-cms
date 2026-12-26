@@ -1,7 +1,9 @@
 package com.polspeak.content.contract;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
@@ -18,6 +20,9 @@ import com.polspeak.content.lesson.application.GetLessonSummaryUseCase;
 import com.polspeak.content.lesson.application.LessonSnapshot;
 import com.polspeak.content.lesson.domain.LessonOrigin;
 import com.polspeak.content.lesson.domain.LessonStatus;
+import com.polspeak.content.lesson.domain.module.TextModule;
+import com.polspeak.content.search.application.FindRelatedLessonsUseCase;
+import com.polspeak.content.search.application.RelatedLesson;
 import io.restassured.module.mockmvc.RestAssuredMockMvc;
 import java.time.Instant;
 import java.util.List;
@@ -69,6 +74,7 @@ public abstract class HttpBase {
   @MockitoBean private JwtDecoder tokens;
   @MockitoBean private GetLessonSummaryUseCase lessons;
   @MockitoBean private GetTopicUseCase topics;
+  @MockitoBean private FindRelatedLessonsUseCase related;
 
   @BeforeEach
   void prepare() {
@@ -84,23 +90,26 @@ public abstract class HttpBase {
     var unknown = new ProblemException(HttpStatus.NOT_FOUND, "This does not exist.");
     when(lessons.get(any(), any())).thenThrow(unknown);
     when(topics.get(any(), any())).thenThrow(unknown);
-    doReturn(
-            new LessonSnapshot(
-                LESSON,
-                OWNER,
-                CefrLevel.B1,
-                "Past simple",
-                "",
-                null,
-                LessonStatus.PUBLISHED,
-                LessonOrigin.MANUAL,
-                0,
-                List.of(),
-                0,
-                TIME,
-                TIME))
-        .when(lessons)
-        .get(OWNER, LESSON);
+    var lesson =
+        new LessonSnapshot(
+            LESSON,
+            OWNER,
+            CefrLevel.B1,
+            "Past simple",
+            "",
+            null,
+            LessonStatus.PUBLISHED,
+            LessonOrigin.MANUAL,
+            0,
+            List.of(new TextModule("1", "Last summer we travelled to the sea.", null)),
+            0,
+            TIME,
+            TIME);
+    doReturn(lesson).when(lessons).get(OWNER, LESSON);
+    when(related.similar(eq(OWNER), eq("Past simple"), anyInt()))
+        .thenReturn(List.of(new RelatedLesson(lesson, 1.5)));
+    when(related.duplicates(OWNER, "Past simple"))
+        .thenReturn(List.of(new RelatedLesson(lesson, 0.75)));
     doReturn(
             new TopicSnapshot(
                 TOPIC,

@@ -29,7 +29,9 @@ public final class LevelCheck implements QualityCheck {
           if (estimate.unlistedShare() > maxUnlisted) {
             return Optional.of("Too many words are not in the word lists.");
           }
-          if (Math.abs(estimate.score() - draft.level().rank()) <= tolerance) {
+          // The highest and the lowest level have no end, so a text can be far from their middle.
+          if (estimate.level() == draft.level()
+              || Math.abs(estimate.score() - draft.level().rank()) <= tolerance) {
             return Optional.empty();
           }
           return Optional.of(

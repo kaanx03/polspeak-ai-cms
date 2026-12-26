@@ -51,8 +51,11 @@ polspeak:
   security.jwks-uri: ${JWKS_URI:http://localhost:8081/.well-known/jwks.json}
   events:
     topic: polspeak.lesson-events
-    listen-to: polspeak.classroom-events,polspeak.generation-events,polspeak.conversation-events
+    listen-to: polspeak.lesson-events,polspeak.classroom-events,polspeak.generation-events,polspeak.conversation-events
   cache.ttl: 10m
+  search:
+    duplicate-from: 0.6 # share of three-word sequences that two lessons have in common
+    compare-every: 5m
   files.folder: ${FILES_FOLDER:data/files} # shared by all copies of the service
   # A curriculum and sample lessons for demonstrations
   demo-data: ${DEMO_DATA:false}

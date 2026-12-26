@@ -29,7 +29,7 @@ The checks run in this order and stop at the first failure, cheapest first.
 |---|---|
 | Structure | A gap-fill whose blanks and answers differ in number; a quiz without exactly one correct option; repeated options; a correct answer that is not among the options; repeated vocabulary |
 | Safety | HTML, links, and text that is not English |
-| Level (A3) | Text whose estimated level is not the requested one |
+| Level (A3) | Text whose estimated level is more than one level away from the requested one |
 | Similarity (A2) | A lesson that nearly repeats an existing one |
 
 When a check fails:
@@ -37,6 +37,8 @@ When a check fails:
 1. Safe problems are repaired without the provider, for example a repeated option.
 2. Otherwise the provider is asked again with the reason. There are three attempts in total.
 3. After the last attempt the job fails, and its report is kept for the teacher.
+
+If content-service does not answer, the job continues without similar lessons, but it waits for the similarity check.
 
 ## Provider
 
@@ -71,7 +73,7 @@ Each teacher has a daily budget that refills steadily (A7). A request reserves i
 
 ## Privacy
 
-A prompt contains the topic, level, exercise types, excerpts of the teacher's own lessons and the note. E-mail addresses and phone numbers are removed from the note. Student names, messages, homework and profiles are never available to ai-service.
+A prompt contains the topic, level, exercise types, excerpts of the teacher's own lessons and the note. E-mail addresses and phone numbers are removed from the note and the excerpts. Student names, messages, homework and profiles are never available to ai-service.
 
 ## Later extensions
 

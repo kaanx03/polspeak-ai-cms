@@ -47,8 +47,8 @@ An event names something that has happened. The sender does not know who listens
 | Event | Sender | Listeners and what they do |
 |---|---|---|
 | `user.registered` | user | notification: welcome message, printed to the console and stored |
-| `lesson.draft-created` | content | notification: tell the teacher the draft is ready · ai: store the lesson id on the job |
-| `lesson.published`, `lesson.updated` | content | content, every copy: update the search index |
+| `lesson.draft-created` | content | notification: tell the teacher the draft is ready · ai: store the lesson id on the job · content, every copy: update the search index |
+| `lesson.created`, `lesson.published`, `lesson.updated` | content | content, every copy: update the search index |
 | `lesson.archived`, `lesson.deleted` | content | content, every copy: remove it from the index · classroom: mark assignments as unavailable |
 | `learner.created`, `learner.updated`, `learner.account-linked` | classroom | content, notification: keep a small copy of who belongs to which teacher and login |
 | `learner.deleted` | classroom | user: delete the login · content: remove access and files · notification: delete messages and notifications |
@@ -73,7 +73,7 @@ Each sending service has one topic, so the order of its events is kept.
 | `polspeak.generation-events` | job id |
 | `polspeak.conversation-events` | conversation id |
 
-Each listening service is one consumer group. The exceptions are the search index and the live delivery, where every copy needs every event and therefore has its own group.
+Each listening service is one consumer group. The exceptions are the search index and the live delivery, where every copy needs every event and therefore has its own group. An event about a lesson only says which one changed. Each copy reads the lesson from the database, and compares its whole index with the database every few minutes in case an event was missed.
 
 ### Envelope
 

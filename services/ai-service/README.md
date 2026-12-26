@@ -9,7 +9,7 @@ Lesson drafts, quality checks, editor actions, level estimate and the daily usag
 | Database | PostgreSQL, schema `ai` |
 | Redis | Budgets and the limit on requests; without it generation answers 503 |
 | Kafka | Writes `polspeak.generation-events`, reads it and `polspeak.lesson-events` |
-| Calls | content-service, for the topic of a request |
+| Calls | content-service, for the topic, similar lessons and near-duplicates |
 
 ## Run it
 
@@ -22,11 +22,11 @@ docker compose up -d --wait postgres redis kafka
 ./gradlew -p services/ai-service bootRun
 ```
 
-A generation needs discovery-server, user-service (for the token of this service) and content-service (for the topic). The client of content-service is generated from the API description that service publishes. Until they answer, the job waits and is tried again.
+A generation needs discovery-server, user-service (for the token of this service) and content-service (for the topic and the check for near-duplicates). The client of content-service is generated from the API description that service publishes. Until they answer, the job waits and is tried again.
 
 ## The fake provider
 
-`AI_PROVIDER` is `fake`, the only provider so far. It returns fixed lessons for each level and needs no key and no network. A marker in the note of a request breaks its answers on purpose. In the editor the marker goes in the source text.
+`AI_PROVIDER` is `fake`, the only provider so far. It puts lessons together from a few fixed stories for each level and needs no key and no network. After several lessons for one topic it has nothing new, and the job fails because the lesson repeats an existing one. A marker in the note of a request breaks its answers on purpose. In the editor the marker goes in the source text.
 
 | Marker | What happens |
 |---|---|
@@ -56,7 +56,7 @@ The build downloads three files, checks their SHA-256 and packs the parts that a
 | `EUREKA_URL` | Discovery server, which knows the other services |
 | `JWKS_URI` | Public key for checking tokens |
 
-Budget, limits, time limits and the level check are under `ai` in [application.yml](src/main/resources/application.yml).
+Budget, limits, time limits, the size of the context and the level check are under `ai` in [application.yml](src/main/resources/application.yml).
 
 ## Tests
 

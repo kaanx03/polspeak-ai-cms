@@ -50,7 +50,7 @@ val generateContentClient =
         globalProperties =
             mapOf(
                 "apis" to "Internal",
-                "models" to "TopicContext,LessonSummary,Problem,FieldError,CefrLevel,TopicCategory,LessonStatus",
+                "models" to "TopicContext,LessonSummary,RelatedLessonsRequest,LessonExcerpt,LessonDuplicate,Problem,FieldError,CefrLevel,TopicCategory,LessonStatus",
             )
         cleanupOutput = true
         configOptions =

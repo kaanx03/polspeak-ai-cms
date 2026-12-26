@@ -16,8 +16,14 @@ import com.polspeak.ai.quality.domain.QualityGate;
 import com.polspeak.ai.quality.domain.Rejection;
 import com.polspeak.ai.quality.domain.SafetyCheck;
 import com.polspeak.ai.quality.domain.StructureCheck;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
@@ -64,6 +70,40 @@ class FakeLessonModelTest {
 
     assertThat(one).isNotEqualTo(other);
     assertThat(ask(CefrLevel.B1, ALL, "Food", null).content()).isEqualTo(one);
+  }
+
+  @ParameterizedTest
+  @EnumSource(CefrLevel.class)
+  void lessonsOfOneLevelShareLessThanTheLimitForDuplicates(CefrLevel level) {
+    var lessons =
+        IntStream.range(0, 12)
+            .mapToObj(i -> sequences(ask(level, ALL, "Topic " + i, null)))
+            .toList();
+
+    int pairs = 0;
+    int near = 0;
+    for (int i = 0; i < lessons.size(); i++) {
+      for (int j = 0; j < i; j++) {
+        Set<String> shared = new HashSet<>(lessons.get(i));
+        shared.retainAll(lessons.get(j));
+        int all = lessons.get(i).size() + lessons.get(j).size() - shared.size();
+        pairs++;
+        near += (double) shared.size() / all >= 0.6 ? 1 : 0;
+      }
+    }
+    assertThat((double) near / pairs).isLessThan(0.15);
+  }
+
+  /** The three-word sequences that content-service compares. */
+  private static Set<String> sequences(ModelReply reply) {
+    var words =
+        reply.content().modules().stream()
+            .flatMap(m -> m.filledText().stream())
+            .flatMap(t -> Stream.of(t.toLowerCase(Locale.ROOT).split("[^a-z0-9']+", 0)))
+            .toList();
+    return IntStream.range(0, words.size() - 2)
+        .mapToObj(i -> String.join(" ", words.subList(i, i + 3)))
+        .collect(Collectors.toSet());
   }
 
   @Test

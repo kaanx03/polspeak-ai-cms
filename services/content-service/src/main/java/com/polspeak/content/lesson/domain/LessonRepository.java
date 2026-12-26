@@ -34,6 +34,16 @@ public interface LessonRepository
   @Query("update Lesson l set l.position = ?3 where l.id = ?1 and l.ownerId = ?2")
   int move(UUID id, UUID ownerId, int position);
 
+  /** Enough to see whether a lesson changed. */
+  interface LessonVersion {
+    UUID getId();
+
+    int getVersion();
+  }
+
+  @Query("select l.id as id, l.version as version from Lesson l")
+  List<LessonVersion> versions();
+
   /** Enough to name a lesson. */
   interface LessonReference {
     UUID getId();

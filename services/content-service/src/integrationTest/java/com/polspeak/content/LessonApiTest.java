@@ -63,7 +63,7 @@ class LessonApiTest extends AbstractApiTest {
     assertThat(send(HttpMethod.DELETE, path(lesson), owner, null)).hasStatus(204);
     assertThat(send(HttpMethod.GET, path(lesson), owner, null)).hasStatus(404);
     assertThat(events.typesFor(UUID.fromString(lesson.get("id").asString())))
-        .containsExactly("lesson.updated", "lesson.published", "lesson.deleted");
+        .containsExactly("lesson.created", "lesson.updated", "lesson.published", "lesson.deleted");
   }
 
   @Test

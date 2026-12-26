@@ -65,6 +65,9 @@ ai:
     normal-lesson-tokens: 3000
     long-lesson-tokens: 4000
     block-tokens: 800
+  context: # parts of similar lessons in a prompt
+    excerpts: 20
+    tokens: 3000
   generation:
     stale-after: 5m # a running job without progress for this long is taken over
     first-pause: 10s
