@@ -112,6 +112,21 @@ class QualityGateTest {
   }
 
   @Test
+  void theHighestLevelHasNoUpperEnd() {
+    String hardest =
+        "existing legislation is woefully inadequate and scholars contend that such measures"
+            + " constitute an indispensable safeguard against sophisticated threats ";
+    TextModule passage = text(hardest.repeat(4) + ".");
+
+    assertThat(TestLexicon.ESTIMATOR.estimate(passage.text()).orElseThrow().score())
+        .isGreaterThan(7);
+    assertThat(
+            gate.check(
+                new Draft(List.of(passage), CefrLevel.C2, List.of(ModuleType.TEXT)), _ -> {}))
+        .isEmpty();
+  }
+
+  @Test
   void aLessonMustNotRepeatAnExistingOne() {
     var again = List.<LessonModule>of(text("The cat is in the house again."));
     var types = List.of(ModuleType.TEXT);

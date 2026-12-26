@@ -19,7 +19,8 @@ A6, A7 and A9 support the others and are simpler. Two-factor sign-in (TOTP, RFC 
 **Common rules**
 
 - All numbers called *setting* below can be configured. The value given is the default.
-- An algorithm is a plain Java class in `domain`, without Spring, a database or a clock. Time and random seeds are passed in, so tests are repeatable.
+- An algorithm is a plain Java class without Spring, a database or a clock, in `domain` where a service has this package. Time is passed in and random seeds are fixed, so tests are repeatable.
+- Limits that all copies of a service share (A7 and A9) run as Redis scripts. Tests check that the scripts agree with the plain classes or follow the same rules.
 - Every algorithm has the example below as a unit test, its *always true* list as property tests, and a benchmark against the alternative (Step 25).
 
 **Splitting text into words.** A1, A2 and A4 use the same rule: lower case, typographic apostrophes replaced by `'`, and a word is a run of letters or digits that may contain `'`. A3 has its own rule, because it needs sentences and names.
@@ -37,11 +38,11 @@ score(d) = Σ idf(t) · tf · (k1 + 1) / (tf + k1 · (1 − b + b · length(d) /
 idf(t)   = ln(1 + (N − n(t) + 0.5) / (n(t) + 0.5))
 ```
 
-*tf* is how often the term occurs in the lesson, *N* the number of lessons, *n(t)* the number of lessons with the term. Settings: `k1 = 1.2`, `b = 0.75`. A word in the title counts three times.
+*tf* is how often the term occurs in the lesson, *N* the number of lessons, *n(t)* the number of lessons with the term. The constants are `k1 = 1.2` and `b = 0.75`, and a word in the title counts three times. They are fixed in the code.
 
 **Data structures**
 
-- `term → list of (lesson, tf)` in a hash map, for scoring
+- `term → (lesson → tf)` in hash maps, for scoring
 - `lesson → its terms and length`, so an updated or deleted lesson can be removed without scanning the index
 - A min-heap of size *k* for the best results: a new lesson enters only if it beats the smallest one
 
@@ -152,7 +153,7 @@ score = −2.69 + 1.28 · mean level + 1.50 · ln(sentence length) + 9.44 · unl
 level = score rounded to the nearest whole number, at least 1 and at most 6
 ```
 
-**Use in the quality gate.** A draft is rejected if its score is **more than 1.0** (setting) away from the requested level. A smaller difference is shown to the teacher, because neighbouring levels overlap and people disagree about them as well. A share of unlisted words above 35% (setting) means the text is probably not English, and it is rejected.
+**Use in the quality gate.** A draft is rejected if its score is **more than 1.0** (setting) away from the requested level. The lowest and the highest level have no end, so a text that is estimated as the requested level always passes, for example a C2 text with a score of 7.4. A smaller difference is shown to the teacher, because neighbouring levels overlap and people disagree about them as well. A share of unlisted words above 35% (setting) means the text is probably not English, and it is rejected.
 
 **Which text is judged.** The text modules of a lesson together. If they have fewer than 50 words, all texts of the lesson are used, with the right answers filled into the gaps. Below 50 words in total the level is *unknown*, and the check is skipped.
 
@@ -201,7 +202,7 @@ The first one lies on the border between A1 and A2 and is accepted for both.
 The Cambridge English Readability Dataset was not chosen, because its terms do not allow results or models to be published without approval.
 
 - No data set is stored in this repository. The build of ai-service downloads the word lists and the irregular forms from the fixed versions in [`tools/level-estimator`](../../tools/level-estimator/README.md) and compares their checksums. The other two are needed only for fitting and measuring.
-- The sources are named in the application and the report, as their terms ask.
+- The sources of the word lists are named in the [README of ai-service](../../services/ai-service/README.md) and in the report, as their terms ask.
 
 ### Weights and split
 
@@ -361,7 +362,7 @@ Conflicts: A–B and B–C. A–C and C–D only touch.
 
 - The conflicts equal those of the pairwise comparison.
 - The order of the input does not matter.
-- Every expanded date has the weekday and the local time of its rule.
+- Every expanded date has the weekday and the local time of its rule. Only a time that the clock skips in spring moves forward by the skipped hour.
 
 ---
 
@@ -401,7 +402,7 @@ With a level of 10,000, a reservation of 30,000 is refused. The missing 20,000 t
 
 **Problem.** Of the similar lessons found by A1, choose the excerpts that help most and fit into a fixed part of the prompt.
 
-**Method.** Each excerpt has a value, its search score, and a size in tokens. This is the 0/1 knapsack problem. Sizes are rounded up to units of 50 tokens, and a table finds the best value for each capacity:
+**Method.** Each excerpt has a value, its search score, and a size in tokens, estimated as one token for three characters. This is the 0/1 knapsack problem. Sizes are rounded up to units of 50 tokens, and a table finds the best value for each capacity:
 
 ```
 best(i, c) = max( best(i−1, c),  best(i−1, c − size(i)) + value(i) )

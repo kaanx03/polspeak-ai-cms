@@ -4,37 +4,33 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.time.Duration;
 import java.time.Instant;
-import java.util.List;
-import net.jqwik.api.Arbitraries;
-import net.jqwik.api.Arbitrary;
-import net.jqwik.api.Example;
-import net.jqwik.api.ForAll;
-import net.jqwik.api.Property;
-import net.jqwik.api.Provide;
-import net.jqwik.api.Tuple;
-import net.jqwik.api.Tuple.Tuple2;
+import java.util.ArrayList;
+import java.util.SplittableRandom;
+import org.junit.jupiter.api.RepeatedTest;
+import org.junit.jupiter.api.RepetitionInfo;
+import org.junit.jupiter.api.Test;
 
 class SlidingWindowTest {
 
   private static final int LENGTH = 600;
 
-  @Example
+  @Test
   void countsAllFailuresWithinTheWindow() {
     assertThat(countAfter(0, 60, 120, 300, 540)).isEqualTo(5);
   }
 
-  @Example
+  @Test
   void forgetsTheFailureThatLeftTheWindow() {
     assertThat(countAfter(0, 200, 400, 590, 605)).isEqualTo(4);
   }
 
-  @Example
+  @Test
   void anEventLeavesExactlyAtTheEndOfTheWindow() {
     assertThat(countAfter(0, 599)).isEqualTo(2);
     assertThat(countAfter(0, 600)).isEqualTo(1);
   }
 
-  @Example
+  @Test
   void repeatedEventsWithOneKeyCountOnceAtTheirLatestTime() {
     var window = new SlidingWindow<String>(Duration.ofSeconds(LENGTH));
     window.add("a", at(0));
@@ -43,27 +39,23 @@ class SlidingWindowTest {
     assertThat(window.count(at(700))).isEqualTo(1);
   }
 
-  @Property
-  void agreesWithAScanOfAllEvents(@ForAll("events") List<Tuple2<Integer, String>> events) {
+  private record Failure(int second, String account) {}
+
+  @RepeatedTest(1000)
+  void agreesWithAScanOfAllEvents(RepetitionInfo info) {
+    var random = new SplittableRandom(info.getCurrentRepetition());
     var window = new SlidingWindow<String>(Duration.ofSeconds(LENGTH));
     int now = 0;
-    var seen = new java.util.ArrayList<Tuple2<Integer, String>>();
-    for (var event : events) {
-      now += event.get1();
-      seen.add(Tuple.of(now, event.get2()));
+    var seen = new ArrayList<Failure>();
+    for (int i = random.nextInt(61); i > 0; i--) {
+      now += random.nextInt(401);
+      var failure = new Failure(now, "abcde".substring(random.nextInt(5)).substring(0, 1));
+      seen.add(failure);
       int border = now - LENGTH;
       long expected =
-          seen.stream().filter(e -> e.get1() > border).map(Tuple2::get2).distinct().count();
-      assertThat(window.add(event.get2(), at(now))).isEqualTo((int) expected);
+          seen.stream().filter(e -> e.second() > border).map(Failure::account).distinct().count();
+      assertThat(window.add(failure.account(), at(now))).isEqualTo((int) expected);
     }
-  }
-
-  /** Pauses between the events, and the account of each event. */
-  @Provide
-  Arbitrary<List<Tuple2<Integer, String>>> events() {
-    var pause = Arbitraries.integers().between(0, 400);
-    var key = Arbitraries.of("a", "b", "c", "d", "e");
-    return net.jqwik.api.Combinators.combine(pause, key).as(Tuple::of).list().ofMaxSize(60);
   }
 
   private static int countAfter(int... seconds) {

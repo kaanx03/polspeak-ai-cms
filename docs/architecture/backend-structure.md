@@ -195,7 +195,7 @@ The two are not mixed. On macOS and Windows, a service outside Docker cannot rea
 | Kind | Tool | Checks |
 |---|---|---|
 | Unit | JUnit | Rules in `domain`, without Spring or a database |
-| Property | jqwik | Algorithms, with many random inputs |
+| Property | JUnit | Algorithms, each rule with 1,000 random inputs. The number of the repetition is the seed, so a failure can be repeated |
 | Contract | Stubborn Contract | That services agree with each other |
 | Integration | Testcontainers | One service with a real PostgreSQL, Kafka or Redis |
 | Failure | WireMock | Slow or failing neighbours and AI provider |

@@ -60,6 +60,7 @@ class WeeklyRecurrenceTest {
 
     var slot = night.between(night.first(), night.first()).getFirst();
 
+    assertThat(slot.startsAt()).isEqualTo(Instant.parse("2027-03-28T01:30:00Z")); // 3:30
     assertThat(Duration.between(slot.startsAt(), slot.endsAt())).isEqualTo(Duration.ofMinutes(30));
   }
 

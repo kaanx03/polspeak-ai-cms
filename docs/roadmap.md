@@ -15,8 +15,8 @@ The order in which PolSpeak is built, and what each step contributes to the two 
 | Phase A: preparation (Steps 0–2) | ✅ done | |
 | Phase B: definition and design (Steps 3–5) | ✅ done | |
 | Lab, required concepts 1–6 | ✅ 6 of 6 | |
-| Lab, voluntary concepts 7–17 | 0 of 11 | Steps 7–26 |
-| IT Project, evidence for W1–W15 | 4 of 15 | W5 |
+| Lab, voluntary concepts 7–17 | 2 of 11 (8 and 11), parts of 9, 13 and 17 | Steps 20–26 |
+| IT Project, evidence for W1–W15 | 8 of 15 | W7 and W9 |
 | Reports, API collection, presentations | 0 of 5 | Written along the way, finished in Step 27 |
 
 ## Current state
@@ -24,10 +24,10 @@ The order in which PolSpeak is built, and what each step contributes to the two 
 | Area | Today |
 |---|---|
 | Frontend | All teacher and student pages exist, see [screens](product/screens.md). They work with the services through the gateway, with types generated from the OpenAPI files. |
-| Backend | user-service, content-service (curriculum, lessons with versions, files and search), classroom-service, notification-service and ai-service (with the fake provider) work through the gateway. |
-| Infrastructure | PostgreSQL, Redis and Kafka in Docker Compose |
-| CI | Runs for every pull request. Builds and tests the libraries, every service and the frontend. |
-| Tests | Unit tests of the libraries, start-up test of each service, tests of the gateway with Redis, API tests of user-service on H2 and on PostgreSQL with Redis, of content-service on PostgreSQL with Redis, of classroom-service on PostgreSQL, of ai-service on PostgreSQL with Redis, and of notification-service on H2 and on PostgreSQL with Kafka. Contract tests cover the direct calls to user-service and content-service and the events `user.registered`, `homework.assigned`, `homework.deleted`, `learner.deleted` and `generation.completed`. Type check, lint and build of the frontend pass. Playwright tests cover the main path, search, versions, topic order, AI errors, files, messages, homework and the schedule against the running system; they do not run in CI. |
+| Backend | user-service, content-service (curriculum, lessons with versions, files and search), classroom-service, notification-service and ai-service work through the gateway. Lessons are generated with the fake provider. The adapter for OpenRouter is tested with simulated answers only. |
+| Infrastructure | All services, the frontend, PostgreSQL, Redis and Kafka in Docker Compose, started with one command. Only the gateway publishes a port. |
+| CI | Runs for every pull request. Builds and tests the libraries, every service and the frontend, scans for secrets, starts the whole system from a clean clone and runs the browser tests against it. |
+| Tests | Unit tests of the libraries, example and property tests of the algorithms A1–A9, start-up test of each service, tests of the gateway with Redis, API tests of user-service on H2 and on PostgreSQL with Redis, of content-service on PostgreSQL with Redis, of classroom-service on PostgreSQL, of ai-service on PostgreSQL with Redis, and of notification-service on H2 and on PostgreSQL with Kafka. Contract tests cover the direct calls to user-service and content-service and the events `user.registered`, `homework.assigned`, `homework.deleted`, `learner.deleted` and `generation.completed`. Type check, lint and build of the frontend pass. Playwright tests cover the main path, search, versions, topic order, AI errors, files, messages, homework and the schedule against the running system. |
 
 ## Phase A: Preparation ✅
 
@@ -60,13 +60,13 @@ IT: W4, system design, technologies · Lab: report
 
 ## Phase C: Skeleton and first services (M3)
 
-### Step 6: Skeleton
+### Step 6: Skeleton ✅
 
 IT: W5, code quality · Lab: 6 (first part), 13
 
 - [x] Gradle builds, the seven service folders and both libraries, see [backend structure](architecture/backend-structure.md)
 - [x] `compose.yaml` with PostgreSQL, Redis and Kafka, with health checks
-- [ ] CI: build and tests for each service, formatting and static analysis, frontend checks, scan for secrets (fails for the services that are not finished)
+- [x] CI: build and tests for each service, formatting and static analysis, frontend checks, scan for secrets
 
 *Done when* one command starts the infrastructure, an empty service reports healthy, and CI is green.
 
@@ -126,7 +126,8 @@ Lab: 5, 11 · IT: W8
 
 Lab: 9 (first part), 11 · IT: W6, W7, A3, A7, innovation
 
-- [ ] `LessonModel` with the fake provider and one real provider
+- [x] `LessonModel` with the fake provider
+- [ ] One real provider: the adapter for OpenRouter works with simulated answers, a lesson from a real model is still missing
 - [x] Generation jobs through the queue, structured output for the eight text-based module types
 - [x] Quality gate with structure and level checks, repair and up to three attempts
 - [x] Budget, job limit, cost log, timeout, circuit breaker
@@ -314,12 +315,12 @@ Lab: all deliverables · IT: W14, W15
 | W2 | [Requirements and acceptance criteria](product/functional-requirements.md) | 3 | ✅ |
 | W3 | [Algorithms](architecture/algorithms.md) | 4 | ✅ |
 | W4 | [Architecture](architecture/overview.md), [decision records](adr/README.md) | 5 | ✅ |
-| W5 | Skeleton, README, CI | 6 | ⬜ |
-| W6 | Sign-in, lesson, AI draft with level check | 7–13 | ⬜ |
+| W5 | Skeleton, [README](../README.md), CI | 6 | ✅ |
+| W6 | Sign-in, lesson, AI draft with level check (fake provider) | 7–13 | ✅ |
 | W7 | `docs/testing.md`: demonstration, limits, revised backlog | 11 | ⬜ |
-| W8 | Seed data, invalid inputs, service failures | 10, 14 | ⬜ |
+| W8 | Seed data, invalid inputs, service failures | 10, 14 | ✅ |
 | W9 | End-to-end scenario and findings | 18 | ⬜ |
-| W10 | Integrated build, updated architecture, requirement status | 19 | ⬜ |
+| W10 | Integrated build, updated architecture, requirement status | 19 | ✅ |
 | W11 | Test plan, test data, CI reports | 22 | ⬜ |
 | W12 | Measurements before and after, recovery tests | 25 | ⬜ |
 | W13 | Validation report, release candidate | 25 | ⬜ |

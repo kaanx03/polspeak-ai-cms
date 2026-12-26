@@ -6,19 +6,20 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
-import net.jqwik.api.ForAll;
-import net.jqwik.api.Property;
-import net.jqwik.api.constraints.IntRange;
-import net.jqwik.api.constraints.Size;
+import java.util.SplittableRandom;
+import org.junit.jupiter.api.RepeatedTest;
+import org.junit.jupiter.api.RepetitionInfo;
+import org.junit.jupiter.api.Test;
 
 class SlidingWindowTest {
 
   private static final Instant START = Instant.parse("2027-01-01T00:00:00Z");
   private static final Duration WINDOW = Duration.ofMinutes(10);
 
-  @Property
-  void noStretchOfTheWindowHoldsMoreAcceptedEventsThanTheLimit(
-      @ForAll @Size(max = 60) List<@IntRange(min = 0, max = 200) Integer> pauses) {
+  @RepeatedTest(1000)
+  void noStretchOfTheWindowHoldsMoreAcceptedEventsThanTheLimit(RepetitionInfo info) {
+    var random = new SplittableRandom(info.getCurrentRepetition());
+    int[] pauses = random.ints(random.nextInt(61), 0, 201).toArray();
     var window = new SlidingWindow(5, WINDOW);
     List<Instant> accepted = new ArrayList<>();
     Instant now = START;
@@ -36,7 +37,7 @@ class SlidingWindowTest {
     }
   }
 
-  @Property
+  @Test
   void aRefusalLastsUntilTheOldestEventLeaves() {
     var window = new SlidingWindow(2, WINDOW);
     window.tryAdd(START);

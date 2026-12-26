@@ -10,16 +10,15 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Random;
 import java.util.Set;
+import java.util.SplittableRandom;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
-import net.jqwik.api.Example;
-import net.jqwik.api.ForAll;
-import net.jqwik.api.Property;
-import net.jqwik.api.constraints.IntRange;
+import org.junit.jupiter.api.RepeatedTest;
+import org.junit.jupiter.api.RepetitionInfo;
+import org.junit.jupiter.api.Test;
 
 class TopicOrderTest {
 
@@ -27,12 +26,12 @@ class TopicOrderTest {
   private static final List<Entry> TOPICS =
       List.of(topic(5, 1, 4), topic(3), topic(4, 2), topic(1), topic(2, 1));
 
-  @Example
+  @Test
   void sortsByPrerequisitesThenByPlace() {
     assertThat(TopicOrder.of(TOPICS).ids()).isEqualTo(ids(1, 2, 3, 4, 5));
   }
 
-  @Example
+  @Test
   void suggestsTheFirstTopicWhosePrerequisitesAreCovered() {
     var order = TopicOrder.of(TOPICS);
 
@@ -41,7 +40,7 @@ class TopicOrderTest {
     assertThat(order.next(Set.copyOf(ids(1, 2, 3, 4, 5)))).isEmpty();
   }
 
-  @Example
+  @Test
   void showsTheCircle() {
     List<Entry> broken = new ArrayList<>(TOPICS);
     broken.set(3, topic(1, 5));
@@ -54,12 +53,11 @@ class TopicOrderTest {
             TopicCircleException.class, e -> assertThat(e.circle()).isEqualTo(ids(1, 1)));
   }
 
-  @Property(tries = 500)
-  void anOrderExistsExactlyWhenThereIsNoCircle(
-      @ForAll @IntRange(max = 9) int size,
-      @ForAll @IntRange(max = 12) int links,
-      @ForAll long seed) {
-    var random = new Random(seed);
+  @RepeatedTest(1000)
+  void anOrderExistsExactlyWhenThereIsNoCircle(RepetitionInfo info) {
+    var random = new SplittableRandom(info.getCurrentRepetition());
+    int size = random.nextInt(10);
+    int links = random.nextInt(13);
     Map<Integer, Set<Integer>> needs = new HashMap<>();
     IntStream.range(0, size).forEach(i -> needs.put(i, new HashSet<>()));
     for (int i = 0; i < links && size > 0; i++) {

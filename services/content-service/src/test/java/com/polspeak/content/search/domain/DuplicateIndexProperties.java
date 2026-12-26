@@ -5,21 +5,20 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
+import java.util.SplittableRandom;
 import java.util.UUID;
 import java.util.stream.IntStream;
-import net.jqwik.api.Arbitraries;
-import net.jqwik.api.Arbitrary;
-import net.jqwik.api.Example;
-import net.jqwik.api.ForAll;
-import net.jqwik.api.Property;
-import net.jqwik.api.Provide;
+import org.junit.jupiter.api.RepeatedTest;
+import org.junit.jupiter.api.RepetitionInfo;
+import org.junit.jupiter.api.Test;
 
 class DuplicateIndexProperties {
 
   private static final UUID ONE = new UUID(0, 1);
 
-  @Property(tries = 300)
-  void aLessonRepeatsItself(@ForAll("texts") List<String> words) {
+  @RepeatedTest(1000)
+  void aLessonRepeatsItself(RepetitionInfo info) {
+    List<String> words = text(new SplittableRandom(info.getCurrentRepetition()));
     var index = new DuplicateIndex(0.6);
     index.put(ONE, words);
 
@@ -30,9 +29,11 @@ class DuplicateIndexProperties {
     }
   }
 
-  @Property(tries = 300)
-  void theOrderOfTheTwoDoesNotMatterAndNoPairIsBelowTheLimit(
-      @ForAll("texts") List<String> one, @ForAll("texts") List<String> other) {
+  @RepeatedTest(1000)
+  void theOrderOfTheTwoDoesNotMatterAndNoPairIsBelowTheLimit(RepetitionInfo info) {
+    var random = new SplittableRandom(info.getCurrentRepetition());
+    List<String> one = text(random);
+    List<String> other = text(random);
     var index = new DuplicateIndex(0.6);
     index.put(ONE, one);
     var reversed = new DuplicateIndex(0.6);
@@ -43,7 +44,7 @@ class DuplicateIndexProperties {
   }
 
   /** Random texts with some changed words; the seed is fixed, so the result is always the same. */
-  @Example
+  @Test
   void findsNearlyAllSimilarPairs() {
     var random = new Random(7);
     int similar = 0;
@@ -68,8 +69,11 @@ class DuplicateIndexProperties {
     assertThat((double) found / similar).isGreaterThanOrEqualTo(0.99);
   }
 
-  @Provide
-  Arbitrary<List<String>> texts() {
-    return Arbitraries.of("a", "b", "c", "d").list().ofMaxSize(14);
+  private static List<String> text(SplittableRandom random) {
+    return random
+        .ints(random.nextInt(15), 0, 4)
+        .mapToObj("abcd"::charAt)
+        .map(String::valueOf)
+        .toList();
   }
 }

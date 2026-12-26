@@ -4,21 +4,19 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.polspeak.content.lesson.domain.comparison.MyersDiff.Kind;
 import java.util.List;
-import net.jqwik.api.Arbitraries;
-import net.jqwik.api.Arbitrary;
-import net.jqwik.api.Example;
-import net.jqwik.api.ForAll;
-import net.jqwik.api.Property;
-import net.jqwik.api.Provide;
+import java.util.SplittableRandom;
+import org.junit.jupiter.api.RepeatedTest;
+import org.junit.jupiter.api.RepetitionInfo;
+import org.junit.jupiter.api.Test;
 
 class MyersDiffTest {
 
-  @Example
+  @Test
   void theExampleOfThePaperNeedsFiveChanges() {
     assertThat(changes(letters("ABCABBA"), letters("CBABAC"))).isEqualTo(5);
   }
 
-  @Example
+  @Test
   void findsOneRemovedAndOneAddedWord() {
     var comparison =
         TextComparison.of(
@@ -35,7 +33,7 @@ class MyersDiffTest {
     assertThat(comparison.keptWords()).isEqualTo(6);
   }
 
-  @Example
+  @Test
   void aboveTheLimitTheTextCountsAsReplaced() {
     assertThat(MyersDiff.between(letters("ABC"), letters("XYZ"), 5)).isEmpty();
     assertThat(MyersDiff.between(letters("ABC"), letters("XYZ"), 6)).isPresent();
@@ -47,9 +45,11 @@ class MyersDiffTest {
     assertThat(comparison.keptWords()).isZero();
   }
 
-  @Property(tries = 500)
-  void theStepsTurnTheOldListIntoTheNewOne(
-      @ForAll("lists") List<String> before, @ForAll("lists") List<String> after) {
+  @RepeatedTest(1000)
+  void theStepsTurnTheOldListIntoTheNewOne(RepetitionInfo info) {
+    var random = new SplittableRandom(info.getCurrentRepetition());
+    List<String> before = list(random);
+    List<String> after = list(random);
     var steps = MyersDiff.between(before, after, 1000).orElseThrow();
 
     assertThat(
@@ -63,18 +63,23 @@ class MyersDiffTest {
         .isEqualTo(before);
   }
 
-  @Property(tries = 500)
-  void noShorterWayExists(
-      @ForAll("lists") List<String> before, @ForAll("lists") List<String> after) {
+  @RepeatedTest(1000)
+  void noShorterWayExists(RepetitionInfo info) {
+    var random = new SplittableRandom(info.getCurrentRepetition());
+    List<String> before = list(random);
+    List<String> after = list(random);
     assertThat(changes(before, after))
         .isEqualTo(before.size() + after.size() - 2 * longestCommon(before, after))
         .isEqualTo(changes(after, before));
     assertThat(changes(before, before)).isZero();
   }
 
-  @Provide
-  Arbitrary<List<String>> lists() {
-    return Arbitraries.of("a", "b", "c", "d").list().ofMaxSize(20);
+  private static List<String> list(SplittableRandom random) {
+    return random
+        .ints(random.nextInt(21), 0, 4)
+        .mapToObj("abcd"::charAt)
+        .map(String::valueOf)
+        .toList();
   }
 
   private static List<String> letters(String text) {

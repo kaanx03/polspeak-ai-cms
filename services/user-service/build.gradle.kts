@@ -13,7 +13,6 @@ dependencies {
     runtimeOnly("com.h2database:h2") // only used by the profile "lab"
 
     testImplementation(libs.archunit)
-    testImplementation(libs.jqwik)
     testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
     testImplementation("org.springframework.security:spring-security-test")
     testImplementation("org.springframework.boot:spring-boot-testcontainers")

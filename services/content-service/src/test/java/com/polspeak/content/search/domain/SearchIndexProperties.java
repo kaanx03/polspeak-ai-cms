@@ -6,23 +6,25 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
-import java.util.Random;
+import java.util.SplittableRandom;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
-import net.jqwik.api.Arbitraries;
-import net.jqwik.api.Arbitrary;
-import net.jqwik.api.ForAll;
-import net.jqwik.api.Property;
-import net.jqwik.api.Provide;
-import net.jqwik.api.constraints.IntRange;
+import java.util.stream.Stream;
+import org.junit.jupiter.api.RepeatedTest;
+import org.junit.jupiter.api.RepetitionInfo;
 
 class SearchIndexProperties {
 
-  @Property(tries = 300)
-  void theHeapGivesTheSameAsSortingEverything(
-      @ForAll("texts") List<List<String>> lessons,
-      @ForAll("words") List<String> query,
-      @ForAll @IntRange(min = 0, max = 15) int limit) {
+  /** "a" is also a term of the lessons. */
+  private static final List<String> STOP_WORDS = List.of("a", "The", "of", "and", "IS", "to");
+
+  @RepeatedTest(1000)
+  void theHeapGivesTheSameAsSortingEverything(RepetitionInfo info) {
+    var random = new SplittableRandom(info.getCurrentRepetition());
+    List<List<String>> lessons = lessons(random);
+    List<String> query = words(random);
+    int limit = random.nextInt(16);
     var index = indexOf(lessons, order(lessons.size()));
 
     var sorted =
@@ -35,11 +37,12 @@ class SearchIndexProperties {
     assertThat(index.search(query, limit)).isEqualTo(sorted);
   }
 
-  @Property(tries = 300)
-  void removingALessonLeavesNoTrace(
-      @ForAll("texts") List<List<String>> lessons,
-      @ForAll("words") List<String> added,
-      @ForAll("words") List<String> query) {
+  @RepeatedTest(1000)
+  void removingALessonLeavesNoTrace(RepetitionInfo info) {
+    var random = new SplittableRandom(info.getCurrentRepetition());
+    List<List<String>> lessons = lessons(random);
+    List<String> added = words(random);
+    List<String> query = words(random);
     var index = indexOf(lessons, order(lessons.size()));
     var before = Map.copyOf(index.scores(query));
     int terms = index.postings().size();
@@ -53,14 +56,14 @@ class SearchIndexProperties {
     assertThat(index.size()).isEqualTo(lessons.size());
   }
 
-  @Property(tries = 300)
-  void theOrderOfUpdatesDoesNotMatter(
-      @ForAll("texts") List<List<String>> lessons,
-      @ForAll("words") List<String> query,
-      @ForAll long seed) {
+  @RepeatedTest(1000)
+  void theOrderOfUpdatesDoesNotMatter(RepetitionInfo info) {
+    var random = new SplittableRandom(info.getCurrentRepetition());
+    List<List<String>> lessons = lessons(random);
+    List<String> query = words(random);
     var order = order(lessons.size());
     var shuffled = new ArrayList<>(order);
-    Collections.shuffle(shuffled, new Random(seed));
+    Collections.shuffle(shuffled, random);
 
     var index = indexOf(lessons, order);
     var other = new SearchIndex(Ranking.DEFAULT);
@@ -71,14 +74,30 @@ class SearchIndexProperties {
     assertThat(other.search(query, 100)).isEqualTo(index.search(query, 100));
   }
 
-  @Provide
-  Arbitrary<List<String>> words() {
-    return Arbitraries.of("a", "b", "c", "d", "e", "f", "g").list().ofMaxSize(12);
+  @RepeatedTest(1000)
+  void aQueryOfStopWordsFindsNothing(RepetitionInfo info) {
+    var random = new SplittableRandom(info.getCurrentRepetition());
+    List<List<String>> lessons = lessons(random);
+    var index = indexOf(lessons, order(lessons.size()));
+    String query =
+        random
+            .ints(random.nextInt(6), 0, STOP_WORDS.size())
+            .mapToObj(STOP_WORDS::get)
+            .collect(Collectors.joining(" "));
+
+    assertThat(index.search(Words.terms(query), 10)).isEmpty();
   }
 
-  @Provide
-  Arbitrary<List<List<String>>> texts() {
-    return words().list().ofMaxSize(12);
+  private static List<String> words(SplittableRandom random) {
+    return random
+        .ints(random.nextInt(13), 0, 7)
+        .mapToObj("abcdefg"::charAt)
+        .map(String::valueOf)
+        .toList();
+  }
+
+  private static List<List<String>> lessons(SplittableRandom random) {
+    return Stream.generate(() -> words(random)).limit(random.nextInt(13)).toList();
   }
 
   private static List<Integer> order(int size) {
