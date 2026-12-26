@@ -1,0 +1,21 @@
+meta {
+  name: Read deleted student
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{gateway}}/api/v1/students/{{student_id}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{teacher_token}}
+}
+
+tests {
+  test("answers 404", function () {
+    expect(res.getStatus()).to.equal(404);
+  });
+}

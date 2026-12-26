@@ -1,0 +1,21 @@
+meta {
+  name: Retry a request that has not failed
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{gateway}}/api/v1/ai/generations/{{generation_id}}/retry
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{teacher_token}}
+}
+
+tests {
+  test("answers 409", function () {
+    expect(res.getStatus()).to.equal(409);
+  });
+}

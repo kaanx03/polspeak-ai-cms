@@ -1,0 +1,30 @@
+meta {
+  name: Estimate the level of a text
+  type: http
+  seq: 14
+}
+
+post {
+  url: {{gateway}}/api/v1/ai/level-estimate
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{teacher_token}}
+}
+
+body:json {
+  {
+    "text": "Anna lives in a small house. She has a dog and two cats."
+  }
+}
+
+tests {
+  test("answers 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+  test("names a level", function () {
+    expect(res.getBody().level).to.be.oneOf(["A1", "A2", "B1"]);
+  });
+}

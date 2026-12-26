@@ -1,0 +1,21 @@
+meta {
+  name: Delete lesson
+  type: http
+  seq: 6
+}
+
+delete {
+  url: {{gateway}}/api/v1/schedule/lessons/{{lesson_id}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{teacher_token}}
+}
+
+tests {
+  test("answers 204", function () {
+    expect(res.getStatus()).to.equal(204);
+  });
+}

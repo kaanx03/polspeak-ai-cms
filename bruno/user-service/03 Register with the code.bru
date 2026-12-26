@@ -1,0 +1,34 @@
+meta {
+  name: Register with the code
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{gateway}}/api/v1/auth/register
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "email": "{{new_email}}",
+    "password": "a long test password",
+    "display_name": "Test Teacher",
+    "invite_code": "{{invite_code}}"
+  }
+}
+
+script:pre-request {
+  bru.setVar("new_email", `teacher-${Date.now()}@example.org`);
+}
+
+vars:post-response {
+  new_user: res.body.id
+}
+
+assert {
+  res.status: eq 201
+  res.body.status: eq ACTIVE
+  res.body.role: eq TEACHER
+}

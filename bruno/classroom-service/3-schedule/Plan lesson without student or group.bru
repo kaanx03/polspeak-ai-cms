@@ -1,0 +1,33 @@
+meta {
+  name: Plan lesson without student or group
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{gateway}}/api/v1/schedule/lessons
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{teacher_token}}
+}
+
+body:json {
+  {
+    "title": "Speaking",
+    "date": "2027-03-15",
+    "start_time": "17:00",
+    "end_time": "18:00",
+    "time_zone": "Europe/Warsaw",
+    "repeat": "WEEKLY",
+    "repeat_until": "2027-04-05"
+  }
+}
+
+tests {
+  test("answers 422", function () {
+    expect(res.getStatus()).to.equal(422);
+  });
+}

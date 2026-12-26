@@ -1,0 +1,25 @@
+meta {
+  name: List groups
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{gateway}}/api/v1/groups
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{teacher_token}}
+}
+
+tests {
+  test("answers 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("is a list", function () {
+    expect(res.body).to.be.an("array");
+  });
+}

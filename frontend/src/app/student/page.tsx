@@ -1,34 +1,31 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
+import Link from "next/link";
 import {
   ApiError,
   changePassword,
   errorMessage,
   getCurrentUser,
   logout,
-  uploadFile,
   fetchStudentByUserId,
   fetchStudentHomework,
   fetchSharedLessonsForStudent,
   fetchLessonContentById,
-  fetchMessages,
-  sendMessage,
-  markMessagesRead,
   fetchStudentUnreadCount,
-  type Student,
   type StudentHomework,
   type SharedLesson,
   type LessonContent,
-  type Message,
 } from "@/lib/api";
-import { formatDayLabel, formatTime } from "@/lib/format";
+import Conversation from "@/components/Conversation";
+import NotificationBell from "@/components/NotificationBell";
+import { formatDate } from "@/lib/format";
+import { homeworkState } from "@/lib/homework";
+import { onLiveEvent } from "@/lib/live";
 import { runAsync } from "@/lib/async";
 
-/** How often an open conversation is refreshed (until real-time delivery is added). */
-const MESSAGE_POLL_INTERVAL_MS = 15_000;
 
 /** Display name of the teacher in the conversation header. */
 const TEACHER_LABEL = "Your teacher";
@@ -40,9 +37,8 @@ const t = {
   titleLessons: "Lessons", subLessons: "Lessons from your teacher",
   titleSettings: "Settings", subSettings: "Account settings",
   statPending: "Pending", statSubmitted: "Submitted", statGraded: "Graded",
-  statusPending: "Pending", statusSubmitted: "Submitted", statusGraded: "Graded", statusOverdue: "Overdue",
   noHomework: "No homework", noHomeworkDesc: "Your teacher has not assigned any homework yet.",
-  dueDate: "Due", dateLocale: "en-GB",
+  dueDate: "Due",
   noLessons: "No lessons", noLessonsDesc: "Your teacher has not shared any lessons yet.",
   untitledLesson: "Untitled lesson",
   modules: (n: number) => (n === 1 ? "module" : "modules"),
@@ -58,8 +54,8 @@ const t = {
   pwIncorrect: "Your current password is incorrect.", pwFailed: "The password could not be updated.",
   pwSuccess: "Your password has been updated.", saving: "Saving...", updatePw: "Update password",
   navMessages: "Messages", titleMessages: "Messages", subMessages: "Your conversation with your teacher",
-  msgPlaceholder: "Write a message...", msgSend: "Send",
-  msgEmpty: "No messages yet", msgEmptyDesc: "Write to your teacher!",
+  notAvailable: "Not available now",
+  msgEmptyDesc: "Write to your teacher!",
 };
 
 // Settings panel
@@ -217,7 +213,6 @@ export default function StudentPage() {
   const router = useRouter();
   const [studentName, setStudentName] = useState("");
   const [studentId, setStudentId] = useState<string | null>(null);
-  const [studentData, setStudentData] = useState<Student | null>(null);
   const [homework, setHomework] = useState<StudentHomework[]>([]);
   const [sharedLessons, setSharedLessons] = useState<SharedLessonWithContent[]>([]);
   const [loading, setLoading] = useState(true);
@@ -226,22 +221,7 @@ export default function StudentPage() {
   const teacherName = TEACHER_LABEL;
 
 
-  // Messages state
-  const [messages, setMessages] = useState<Message[]>([]);
-  const [msgText, setMsgText] = useState("");
-  const [msgSending, setMsgSending] = useState(false);
-  const [msgUploading, setMsgUploading] = useState(false);
-  const [msgRecording, setMsgRecording] = useState(false);
-  const [msgLoading, setMsgLoading] = useState(false);
   const [msgUnread, setMsgUnread] = useState(0);
-  const msgEndRef = useRef<HTMLDivElement>(null);
-  const msgFileRef = useRef<HTMLInputElement>(null);
-  const msgMediaRecorderRef = useRef<MediaRecorder | null>(null);
-  const msgAudioChunksRef = useRef<Blob[]>([]);
-
-
-
-
 
   const loadStudentData = async () => {
     try {
@@ -253,7 +233,6 @@ export default function StudentPage() {
 
       setStudentName(student.name);
       setStudentId(student.id);
-      setStudentData(student);
 
       const [hw, shared] = await Promise.all([
         fetchStudentHomework(student.id),
@@ -264,8 +243,8 @@ export default function StudentPage() {
 
       const sharedWithContent = await Promise.all(
         shared.map(async (s) => {
-          const lesson = await fetchLessonContentById(s.lesson_content_id);
-          return { ...s, lesson: lesson || undefined };
+          const lesson = s.available ? await fetchLessonContentById(s.lesson_content_id) : null;
+          return { ...s, lesson: lesson ?? undefined };
         })
       );
       setSharedLessons(sharedWithContent);
@@ -278,111 +257,14 @@ export default function StudentPage() {
 
   useEffect(() => { runAsync(loadStudentData); }, []);
 
-  // Load messages when messages tab is opened
-  useEffect(() => {
-    if (!studentId || activeTab !== "messages") return;
-
-    const loadAndSubscribe = async () => {
-      setMsgLoading(true);
-      const msgs = await fetchMessages(studentId);
-      setMessages(msgs);
-      setMsgLoading(false);
-      await markMessagesRead(studentId, "student");
-      setMsgUnread(0);
-    };
-    loadAndSubscribe();
-
-    // Refresh the open conversation periodically (real-time delivery comes with the notification service)
-    const timer = window.setInterval(async () => {
-      const latest = await fetchMessages(studentId);
-      setMessages(latest);
-      if (latest.some((m) => m.sender === "teacher" && !m.read_at)) {
-        await markMessagesRead(studentId, "student");
-      }
-    }, MESSAGE_POLL_INTERVAL_MS);
-
-    return () => window.clearInterval(timer);
-  }, [studentId, activeTab]);
-
-  // Scroll to bottom when messages change
-  useEffect(() => {
-    msgEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages]);
-
-  // Fetch unread count on load
   useEffect(() => {
     if (!studentId) return;
-    fetchStudentUnreadCount(studentId).then(setMsgUnread);
+    const refresh = () => runAsync(async () => setMsgUnread(await fetchStudentUnreadCount(studentId)));
+    refresh();
+    return onLiveEvent((event) => {
+      if (event.kind === "message") refresh();
+    });
   }, [studentId]);
-
-
-  const uploadMsgFile = async (file: File): Promise<string | null> => {
-    try {
-      const { url } = await uploadFile(file, "messages");
-      return url;
-    } catch (error) {
-      console.error("Upload failed:", error);
-      return null;
-    }
-  };
-
-  const handleSendMsg = async () => {
-    if (!studentId || !msgText.trim() || msgSending) return;
-    const trimmed = msgText.trim();
-    setMsgText("");
-    setMsgSending(true);
-    const msg = await sendMessage(studentId, "student", { text: trimmed });
-    if (msg) {
-      setMessages((prev) => [...prev, msg]);
-    }
-    setMsgSending(false);
-  };
-
-  const handleMsgFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file || !studentId) return;
-    setMsgUploading(true);
-    const url = await uploadMsgFile(file);
-    if (url) {
-      const msg = await sendMessage(studentId, "student", { image_url: url });
-      if (msg) setMessages((prev) => [...prev, msg]);
-    }
-    setMsgUploading(false);
-    e.target.value = "";
-  };
-
-  const startMsgRecording = async () => {
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      msgAudioChunksRef.current = [];
-      const mr = new MediaRecorder(stream);
-      mr.ondataavailable = (e) => msgAudioChunksRef.current.push(e.data);
-      mr.onstop = async () => {
-        stream.getTracks().forEach((t) => t.stop());
-        if (!studentId) return;
-        const blob = new Blob(msgAudioChunksRef.current, { type: "audio/mpeg" });
-        const file = new File([blob], "voice.mp3", { type: "audio/mpeg" });
-        setMsgUploading(true);
-        const url = await uploadMsgFile(file);
-        if (url) {
-          const msg = await sendMessage(studentId, "student", { audio_url: url });
-          if (msg) setMessages((prev) => [...prev, msg]);
-        }
-        setMsgUploading(false);
-      };
-      mr.start();
-      msgMediaRecorderRef.current = mr;
-      setMsgRecording(true);
-    } catch {
-      alert("Microphone access denied.");
-    }
-  };
-
-  const stopMsgRecording = () => {
-    msgMediaRecorderRef.current?.stop();
-    setMsgRecording(false);
-  };
-
 
   const handleSignOut = async () => {
     await logout();
@@ -396,14 +278,6 @@ export default function StudentPage() {
       c1: "bg-purple-100 text-purple-700", c2: "bg-pink-100 text-pink-700",
     };
     return colors[level?.toLowerCase()] || "bg-slate-100 text-slate-700";
-  };
-
-  const getStatusInfo = (hw: StudentHomework) => {
-    const status = hw.status || "pending";
-    if (status === "graded") return { label: t.statusGraded, cls: "bg-emerald-100 text-emerald-700", border: "border-l-emerald-500", icon: "workspace_premium", iconColor: "text-emerald-500" };
-    if (status === "submitted") return { label: t.statusSubmitted, cls: "bg-blue-100 text-blue-700", border: "border-l-blue-400", icon: "task_alt", iconColor: "text-blue-500" };
-    if (hw.due_date && new Date(hw.due_date) < new Date()) return { label: t.statusOverdue, cls: "bg-red-100 text-red-600", border: "border-l-red-400", icon: "warning", iconColor: "text-red-500" };
-    return { label: t.statusPending, cls: "bg-amber-100 text-amber-700", border: "border-l-amber-400", icon: "assignment", iconColor: "text-amber-500" };
   };
 
   if (loading) {
@@ -434,9 +308,9 @@ export default function StudentPage() {
     );
   }
 
-  const pendingCount = homework.filter((h) => !h.status || h.status === "pending").length;
-  const submittedCount = homework.filter((h) => h.status === "submitted").length;
-  const gradedCount = homework.filter((h) => h.status === "graded").length;
+  const pendingCount = homework.filter((h) => h.status === "PENDING").length;
+  const submittedCount = homework.filter((h) => h.status === "SUBMITTED").length;
+  const gradedCount = homework.filter((h) => h.status === "GRADED").length;
 
   const navItems = [
     { tab: "homework" as const, label: t.navHomework, icon: "assignment", badge: pendingCount },
@@ -453,6 +327,7 @@ export default function StudentPage() {
 
   return (
     <div className="flex h-screen bg-bg-main overflow-hidden">
+      <NotificationBell className="!fixed top-3 right-4 z-50" />
 
       {/* ── Sidebar ── desktop */}
       <aside className="hidden xl:flex w-64 bg-[#00132c] flex-col shrink-0 border-r border-[#0f2545]/50">
@@ -526,98 +401,7 @@ export default function StudentPage() {
               </div>
             </div>
 
-            {/* Messages area */}
-            <div className="flex-1 overflow-y-auto px-4 py-4 space-y-2.5">
-              {msgLoading ? (
-                <div className="flex justify-center pt-10">
-                  <div className="size-8 border-2 border-indigo-200 border-t-indigo-600 rounded-full animate-spin" />
-                </div>
-              ) : messages.length === 0 ? (
-                <div className="flex flex-col items-center justify-center h-full text-center py-16">
-                  <span className="material-symbols-outlined text-5xl text-slate-300 mb-2">chat_bubble_outline</span>
-                  <p className="text-slate-400 text-sm font-medium">{t.msgEmpty}</p>
-                  <p className="text-slate-300 text-xs mt-1">{t.msgEmptyDesc}</p>
-                </div>
-              ) : (
-                messages.map((msg, index) => {
-                  const isStudent = msg.sender === "student";
-                  const time = formatTime(msg.created_at);
-                  const msgDay = new Date(msg.created_at).toDateString();
-                  const prevDay = index > 0 ? new Date(messages[index - 1].created_at).toDateString() : null;
-                  const showDate = msgDay !== prevDay;
-const dateLabel = formatDayLabel(msg.created_at);
-                  return (
-                    <div key={msg.id}>
-                      {showDate && (
-                        <div className="flex items-center gap-3 my-3">
-                          <div className="flex-1 h-px bg-slate-200" />
-                          <span className="text-xs text-slate-400 font-medium whitespace-nowrap">{dateLabel}</span>
-                          <div className="flex-1 h-px bg-slate-200" />
-                        </div>
-                      )}
-                    <div className={`flex items-end gap-1.5 ${isStudent ? "justify-end" : "justify-start"}`}>
-                      <div className={`max-w-[70%] rounded-2xl px-4 py-2.5 shadow-sm ${isStudent ? "bg-indigo-600 text-white rounded-br-sm" : "bg-white text-slate-800 border border-slate-200 rounded-bl-sm"}`}>
-                        {msg.text && <p className="text-sm leading-relaxed break-words">{msg.text}</p>}
-                        {msg.image_url && (
-                          /\.(jpg|jpeg|png|gif|webp|svg|bmp|avif)(\?|$)/i.test(msg.image_url) ? (
-                            <a href={msg.image_url} target="_blank" rel="noopener noreferrer">
-                              <img src={msg.image_url} alt="Image" className="max-w-full rounded-lg mt-1 max-h-64 object-cover cursor-pointer hover:opacity-90 transition-opacity" />
-                            </a>
-                          ) : (
-                            <a href={msg.image_url} target="_blank" rel="noopener noreferrer" className={`flex items-center gap-2 mt-1 px-3 py-2 rounded-xl border hover:opacity-80 transition-opacity ${isStudent ? "border-indigo-400/50 bg-indigo-500/20" : "border-slate-200 bg-slate-50"}`}>
-                              <span className={`material-symbols-outlined text-[26px] shrink-0 ${isStudent ? "text-indigo-100" : "text-indigo-500"}`}>
-                                {/\.pdf(\?|$)/i.test(msg.image_url) ? "picture_as_pdf" : /\.(doc|docx)(\?|$)/i.test(msg.image_url) ? "description" : /\.(xls|xlsx)(\?|$)/i.test(msg.image_url) ? "table_chart" : /\.(ppt|pptx)(\?|$)/i.test(msg.image_url) ? "slideshow" : /\.zip(\?|$)/i.test(msg.image_url) ? "folder_zip" : "insert_drive_file"}
-                              </span>
-                              <span className={`text-xs font-medium truncate max-w-[140px] ${isStudent ? "text-white" : "text-slate-700"}`}>{decodeURIComponent(msg.image_url.split("/").pop()?.split("?")[0] || "File")}</span>
-                              <span className={`material-symbols-outlined text-[18px] ml-auto shrink-0 ${isStudent ? "text-indigo-200" : "text-slate-400"}`}>download</span>
-                            </a>
-                          )
-                        )}
-                        {msg.audio_url && (
-                          <audio controls className="mt-1 max-w-full" style={{ height: 36 }}>
-                            <source src={msg.audio_url} />
-                          </audio>
-                        )}
-                        <p className={`text-[10px] mt-1 text-right ${isStudent ? "text-indigo-200" : "text-slate-400"}`}>{time}</p>
-                      </div>
-                    </div>
-                    </div>
-                  );
-                })
-              )}
-              <div ref={msgEndRef} />
-            </div>
-
-            {/* Input */}
-            <div className="bg-white border-t border-slate-200 px-4 pt-3 pb-[5.5rem] md:pb-[5.5rem] xl:pb-4 shrink-0">
-              {msgRecording && (
-                <div className="flex items-center gap-2 mb-2 px-3 py-2 bg-red-50 border border-red-200 rounded-xl">
-                  <span className="size-2 bg-red-500 rounded-full animate-pulse" />
-                  <span className="text-red-600 text-sm font-medium flex-1">Recording...</span>
-                  <button onClick={stopMsgRecording} className="px-3 py-1 bg-red-500 text-white text-xs font-semibold rounded-lg hover:bg-red-600 transition-colors">Stop & Send</button>
-                </div>
-              )}
-              <div className="flex items-center gap-2">
-                <button onClick={() => msgFileRef.current?.click()} disabled={msgRecording || msgUploading || msgSending} title="Attach file" className="size-10 flex items-center justify-center rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors disabled:opacity-40 shrink-0">
-                  <span className="material-symbols-outlined text-[22px]">attach_file</span>
-                </button>
-                <input ref={msgFileRef} type="file" accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.zip" className="hidden" onChange={handleMsgFileChange} />
-                <input type="text" value={msgText} onChange={(e) => setMsgText(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); handleSendMsg(); } }} placeholder={t.msgPlaceholder} disabled={msgRecording || msgUploading} className="flex-1 h-10 px-4 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300 focus:border-transparent transition-all disabled:opacity-50" />
-                {msgUploading ? (
-                  <div className="size-10 flex items-center justify-center shrink-0">
-                    <svg className="size-5 animate-spin text-indigo-500" viewBox="0 0 24 24" fill="none"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" /><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" /></svg>
-                  </div>
-                ) : msgText.trim() ? (
-                  <button onClick={handleSendMsg} disabled={msgSending} className="size-10 flex items-center justify-center rounded-xl bg-indigo-600 text-white hover:bg-indigo-700 transition-colors disabled:opacity-40 shrink-0">
-                    {msgSending ? <svg className="size-4 animate-spin" viewBox="0 0 24 24" fill="none"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" /><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" /></svg> : <span className="material-symbols-outlined text-[20px]">send</span>}
-                  </button>
-                ) : (
-                  <button onClick={msgRecording ? stopMsgRecording : startMsgRecording} disabled={msgSending} className={`size-10 flex items-center justify-center rounded-xl transition-colors disabled:opacity-40 shrink-0 ${msgRecording ? "bg-red-500 text-white hover:bg-red-600" : "text-slate-400 hover:text-slate-600 hover:bg-slate-100"}`}>
-                    <span className="material-symbols-outlined text-[22px]">{msgRecording ? "stop" : "mic"}</span>
-                  </button>
-                )}
-              </div>
-            </div>
+            <Conversation studentId={studentId} me="student" hint={t.msgEmptyDesc} onRead={() => setMsgUnread(0)} />
           </div>
         )}
 
@@ -675,27 +459,22 @@ const dateLabel = formatDayLabel(msg.created_at);
               </div>
             ) : (
               homework.map((hw) => {
-                const info = getStatusInfo(hw);
+                const info = homeworkState(hw);
                 return (
                   <button
                     key={hw.id}
                     onClick={() => router.push(`/student/homework/${hw.id}`)}
                     className="w-full bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-md transition-shadow text-left flex items-center gap-3 p-4 cursor-pointer"
                   >
-                    <div className={`size-2.5 rounded-full shrink-0 ${
-                      hw.status === "graded" ? "bg-emerald-500" :
-                      hw.status === "submitted" ? "bg-blue-500" :
-                      hw.due_date && new Date(hw.due_date) < new Date() ? "bg-red-500" :
-                      "bg-amber-400"
-                    }`} />
+                    <div className={`size-2.5 rounded-full shrink-0 ${info.dot}`} />
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
                         <p className="font-semibold text-navy-dark text-sm">{hw.title}</p>
-                        <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${info.cls}`}>{info.label}</span>
+                        <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${info.badge}`}>{info.label}</span>
                       </div>
                       {hw.due_date && (
                         <p className="text-[11px] text-slate-400 mt-0.5">
-                          {t.dueDate} {new Date(hw.due_date).toLocaleDateString(t.dateLocale, { day: "numeric", month: "short", year: "numeric" })}
+                          {t.dueDate} {formatDate(hw.due_date)}
                         </p>
                       )}
                     </div>
@@ -738,13 +517,17 @@ const dateLabel = formatDayLabel(msg.created_at);
                         )}
                       </div>
                     </div>
-                    <a
-                      href={`/lessons/${sl.lesson?.level}/${sl.lesson_content_id}/present`}
+                    {sl.lesson ? (
+                    <Link
+                      href={`/lessons/${sl.lesson.level.toLowerCase()}/${sl.lesson_content_id}/present`}
                       className="shrink-0 flex items-center gap-1.5 px-3.5 h-9 bg-indigo-600 text-white text-sm font-bold rounded-xl hover:bg-indigo-700 transition-colors"
                     >
                       <span className="material-symbols-outlined text-base">play_arrow</span>
                       {t.startLesson}
-                    </a>
+                    </Link>
+                    ) : (
+                      <span className="text-xs text-slate-400">{t.notAvailable}</span>
+                    )}
                   </div>
                 </div>
               ))

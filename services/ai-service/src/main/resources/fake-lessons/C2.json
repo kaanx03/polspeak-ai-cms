@@ -1,0 +1,108 @@
+[
+  {
+    "title": "Progress and its discontents",
+    "passage": [
+      "The proposition that technological advancement invariably enhances human welfare, although seldom articulated in quite such unequivocal terms, nevertheless underpins a remarkable proportion of contemporary political discourse and continues to shape the allocation of substantial public resources.",
+      "Sceptics contend that this assumption conflates the mere proliferation of sophisticated instruments with genuine improvements in the quality of existence, thereby obscuring the considerable disparities that frequently accompany the dissemination of innovation throughout an inherently unequal society.",
+      "Proponents, conversely, maintain that whatever transient disruption may ensue is overwhelmingly outweighed by the cumulative benefits which posterity inherits, particularly in spheres such as medicine, where previously intractable afflictions have been rendered comparatively manageable within a single generation.",
+      "Neither position, however, withstands rigorous scrutiny unless one is prepared to acknowledge that the consequences of any invention are contingent upon the institutions through which it is deployed, regulated and, on occasion, deliberately withheld from those who might otherwise derive advantage from it."
+    ],
+    "gaps": [
+      {"text": "The assumption that technological advancement invariably enhances human welfare, although seldom articulated in such {} terms, nevertheless underpins a remarkable proportion of contemporary political discourse.", "answer": "unequivocal", "wrong": ["ambivalent", "tentative"]},
+      {"text": "Sceptics contend that this assumption conflates the mere {} of sophisticated instruments with genuine improvements in the quality of existence experienced by ordinary members of society.", "answer": "proliferation", "wrong": ["prohibition", "procurement"]},
+      {"text": "Proponents, conversely, maintain that whatever transient disruption may {} is overwhelmingly outweighed by the cumulative benefits which subsequent generations will eventually inherit from their predecessors.", "answer": "ensue", "wrong": ["endure", "entail"]},
+      {"text": "Neither position withstands rigorous {} unless one is prepared to acknowledge that the consequences of any invention are contingent upon the institutions through which it is deployed.", "answer": "scrutiny", "wrong": ["sympathy", "scarcity"]},
+      {"text": "Previously intractable afflictions have been rendered comparatively manageable within a single generation, an accomplishment which even the most {} observers of modern civilisation can scarcely afford to disregard.", "answer": "disillusioned", "wrong": ["disinterested", "discretionary"]},
+      {"text": "The dissemination of innovation throughout an inherently unequal society frequently {} existing disparities, notwithstanding the benevolent intentions that may have motivated those who originally conceived it.", "answer": "exacerbates", "wrong": ["alleviates", "exonerates"]},
+      {"text": "Legislators who endeavour to regulate emerging technologies invariably confront the {} of encouraging ingenuity while simultaneously safeguarding the vulnerable against its unforeseen and occasionally irreversible repercussions.", "answer": "dilemma", "wrong": ["diploma", "dogma"]}
+    ],
+    "questions": [
+      {"question": "What fundamental objection do sceptics raise against the widespread assumption that technological advancement invariably enhances the welfare of the human species as a whole?", "answer": "They contend that it conflates the proliferation of sophisticated instruments with genuine improvements in existence, thereby obscuring considerable disparities, a distinction whose considerable implications scholars frequently overlook.", "wrong": ["They contend that it exaggerates the expenditure required to disseminate innovation, thereby discouraging governments from allocating resources to scientific investigation, a distinction whose considerable implications scholars frequently overlook.", "They contend that it underestimates the enthusiasm with which ordinary citizens embrace unfamiliar instruments, thereby delaying their eventual deployment throughout society, a distinction whose considerable implications scholars frequently overlook."]},
+      {"question": "On what grounds do proponents of technological advancement maintain that the disruption which accompanies innovation is ultimately justified despite its undeniable inconveniences?", "answer": "They maintain that any transient disruption is overwhelmingly outweighed by the cumulative benefits which posterity inherits, especially in the sphere of medicine, notwithstanding the controversy which such a notion might provoke.", "wrong": ["They maintain that any transient disruption is invariably confined to prosperous communities, which possess sufficient resources to accommodate such unforeseen repercussions, notwithstanding the controversy which such a notion might provoke.", "They maintain that any transient disruption is deliberately manufactured by institutions that endeavour to withhold advantages from those who would otherwise derive them, notwithstanding the controversy which such a notion might provoke."]},
+      {"question": "According to the concluding observation of the passage, upon what are the consequences of a particular invention fundamentally contingent in any given society?", "answer": "They are contingent upon the institutions through which the invention is deployed, regulated and occasionally withheld from potential beneficiaries, an assertion that warrants meticulous and dispassionate consideration.", "wrong": ["They are contingent upon the ingenuity of the individual who originally conceived the invention and the benevolence of that individual's intentions, an assertion that warrants meticulous and dispassionate consideration.", "They are contingent upon the magnitude of the public expenditure which legislators were prepared to authorise during the preliminary stages of development, an assertion that warrants meticulous and dispassionate consideration."]}
+    ],
+    "facts": [
+      {"statement": "The passage suggests that the presumption of beneficial technological advancement exerts a considerable influence upon political discourse, even though it is seldom articulated unequivocally, a distinction whose considerable implications scholars frequently overlook.", "is_true": true},
+      {"statement": "Sceptics are persuaded that the dissemination of innovation inevitably eliminates whatever disparities previously existed among the various constituents of an unequal society, notwithstanding the controversy which such a notion might provoke.", "is_true": false},
+      {"statement": "Proponents cite the sphere of medicine, in which formerly intractable afflictions have become comparatively manageable, as evidence of the benefits that posterity inherits, an assertion that warrants meticulous and dispassionate consideration.", "is_true": true},
+      {"statement": "The author unreservedly endorses the proponents and dismisses the reservations of the sceptics as unworthy of any rigorous scrutiny whatsoever, a distinction whose considerable implications scholars frequently overlook.", "is_true": false},
+      {"statement": "According to the concluding remarks, the consequences of an invention depend substantially upon the institutions through which it is deployed and regulated, notwithstanding the controversy which such a notion might provoke.", "is_true": true}
+    ],
+    "words": [
+      {"word": "unequivocal", "definition": "Expressed in a manner so emphatic and unambiguous that it admits no conceivable alternative interpretation by any reasonable observer, a distinction whose considerable implications scholars frequently overlook."},
+      {"word": "proliferation", "definition": "A rapid and frequently uncontrolled increase in the number or prevalence of something, particularly when the consequences are considered undesirable, notwithstanding the controversy which such a notion might provoke."},
+      {"word": "intractable", "definition": "Exceedingly difficult to manage, alleviate or resolve, notwithstanding persistent and conscientious endeavours on the part of those concerned, an assertion that warrants meticulous and dispassionate consideration."},
+      {"word": "contingent", "definition": "Dependent for its occurrence or character upon circumstances which are uncertain and which cannot be determined with confidence beforehand, a distinction whose considerable implications scholars frequently overlook."},
+      {"word": "scrutiny", "definition": "A thorough and critical examination intended to ascertain whether something conforms to the standards that are legitimately expected of it, notwithstanding the controversy which such a notion might provoke."},
+      {"word": "posterity", "definition": "The generations of humanity that will exist in the future and will inherit the achievements and the failures of their predecessors, an assertion that warrants meticulous and dispassionate consideration."}
+    ]
+  },
+  {
+    "title": "The museum as judge",
+    "passage": [
+      "Museums have traditionally cultivated an aura of impartiality, presenting their collections as though the objects on display had assembled themselves in accordance with some self-evident hierarchy of merit.",
+      "This ostensibly neutral stance has come under sustained attack from historians who contend that every act of selection, however scrupulous, inevitably perpetuates the preoccupations of those entrusted with it.",
+      "The restitution of artefacts acquired under dubious circumstances has lent the controversy additional urgency, compelling institutions to divulge provenance records which they had hitherto been reluctant to disclose.",
+      "Whether transparency alone suffices to reconcile former colonies with their erstwhile rulers is debatable, yet its absence would indisputably exacerbate an already precarious relationship."
+    ],
+    "gaps": [
+      {"text": "Museums have traditionally cultivated an aura of {}, as though their collections had assembled themselves without human intervention.", "answer": "impartiality", "wrong": ["indifference", "impatience"]},
+      {"text": "Every act of selection, however scrupulous, inevitably {} the preoccupations of those who have been entrusted with it.", "answer": "perpetuates", "wrong": ["percolates", "precipitates"]},
+      {"text": "The restitution of artefacts acquired under {} circumstances has compelled institutions to disclose previously confidential records.", "answer": "dubious", "wrong": ["tedious", "copious"]},
+      {"text": "The absence of transparency would indisputably {} a relationship which is already precarious.", "answer": "exacerbate", "wrong": ["exonerate", "extrapolate"]},
+      {"text": "Institutions had {} been reluctant to divulge the provenance of their most celebrated acquisitions.", "answer": "hitherto", "wrong": ["henceforth", "thereby"]}
+    ],
+    "questions": [
+      {"question": "What accusation do the historians mentioned in the passage level against museums?", "answer": "Their purportedly neutral selection invariably reflects the preoccupations of the selectors.", "wrong": ["Their collections have been deliberately arranged so as to confuse inexperienced visitors.", "Their provenance records have been systematically fabricated by successive governments."]},
+      {"question": "What stance does the author adopt towards the disclosure of provenance records?", "answer": "It is indispensable, although it may prove insufficient to achieve reconciliation.", "wrong": ["It is superfluous, because the controversy has already been conclusively resolved.", "It is detrimental, because it inevitably intensifies the resentment of former colonies."]}
+    ],
+    "facts": [
+      {"statement": "The author intimates that the hierarchy of merit presented by museums is considerably less self-evident than these institutions would have their visitors believe.", "is_true": true},
+      {"statement": "Historians unanimously commend the scrupulous impartiality with which curators have traditionally discharged their formidable responsibilities, notwithstanding occasional allegations to the contrary.", "is_true": false},
+      {"statement": "Institutions have invariably volunteered comprehensive information concerning the dubious circumstances in which artefacts were acquired.", "is_true": false},
+      {"statement": "The passage concedes that transparency, however indispensable, may ultimately prove inadequate to engender a lasting reconciliation between the erstwhile adversaries.", "is_true": true}
+    ],
+    "words": [
+      {"word": "impartiality", "definition": "The scrupulous avoidance of favouritism or prejudice when adjudicating between competing claims or conflicting interests."},
+      {"word": "ostensibly", "definition": "Purportedly or seemingly so, although the superficial appearance may conceal a substantially divergent underlying reality."},
+      {"word": "restitution", "definition": "The reinstatement of misappropriated property to its legitimate proprietor, frequently accompanied by appropriate compensation."},
+      {"word": "provenance", "definition": "The authenticated origin of an artefact, together with the chronological succession of its previous proprietors."},
+      {"word": "exacerbate", "definition": "To aggravate an already unfavourable predicament or to intensify a longstanding and unresolved grievance."},
+      {"word": "precarious", "definition": "Contingent upon unpredictable circumstances and consequently susceptible to sudden and irreversible collapse."}
+    ]
+  },
+  {
+    "title": "The limits of expertise",
+    "passage": [
+      "Modern societies are predicated upon a paradox: the more indispensable specialised knowledge becomes, the more vehemently its custodians are accused of arrogance and detachment.",
+      "The accusation is not wholly unfounded, for experts have on occasion cloaked contentious political preferences in the seemingly unassailable language of technical necessity.",
+      "Yet the alternative advocated by their detractors, namely an unqualified reliance upon intuition, has an equally undistinguished record whenever intricate systems are at stake.",
+      "What is required is arguably neither deference nor derision but a culture of candour, in which uncertainty is acknowledged without being construed as incompetence."
+    ],
+    "gaps": [
+      {"text": "The more {} specialised knowledge becomes, the more vehemently its custodians are accused of arrogance.", "answer": "indispensable", "wrong": ["indiscriminate", "indistinct"]},
+      {"text": "Experts have occasionally {} contentious political preferences in the language of technical necessity.", "answer": "cloaked", "wrong": ["cluttered", "clenched"]},
+      {"text": "An unqualified reliance upon intuition has an equally {} record whenever intricate systems are at stake.", "answer": "undistinguished", "wrong": ["unprecedented", "uninhibited"]},
+      {"text": "Uncertainty ought to be acknowledged without being {} as a symptom of professional incompetence.", "answer": "construed", "wrong": ["contrived", "conceded"]},
+      {"text": "What is required is neither uncritical deference {} indiscriminate derision towards those who possess expertise.", "answer": "nor", "wrong": ["or", "but"]}
+    ],
+    "questions": [
+      {"question": "Which paradox does the author discern at the heart of modern societies?", "answer": "Specialised knowledge grows more essential while its representatives incur growing hostility.", "wrong": ["Specialised knowledge grows more accessible while fewer individuals endeavour to acquire it.", "Political preferences grow more moderate while the language of politics becomes vehement."]},
+      {"question": "What remedy does the author tentatively propose for the predicament described?", "answer": "A culture in which experts candidly acknowledge the uncertainty of their conclusions.", "wrong": ["A system in which intuition supersedes the deliberations of professional advisers.", "A convention whereby political decisions are delegated exclusively to technical specialists."]}
+    ],
+    "facts": [
+      {"statement": "The author concedes that the reproach habitually directed at specialists is, to a certain extent, substantiated by their previous propensity to disguise contentious preferences.", "is_true": true},
+      {"statement": "Intuition is portrayed as an infallible and thoroughly vindicated instrument for the governance of extraordinarily intricate institutional systems.", "is_true": false},
+      {"statement": "The passage unequivocally advocates unquestioning deference towards the custodians of specialised knowledge, irrespective of the plausibility of their recommendations.", "is_true": false},
+      {"statement": "The candid acknowledgement of uncertainty should not, in the estimation of the author, be misconstrued as an incontrovertible symptom of professional incompetence.", "is_true": true}
+    ],
+    "words": [
+      {"word": "custodian", "definition": "A person entrusted with the protection or maintenance of something valuable."},
+      {"word": "vehemently", "definition": "With forceful, passionate or intense conviction, particularly in opposition."},
+      {"word": "detractor", "definition": "A person who persistently disparages somebody or belittles their accomplishments."},
+      {"word": "contentious", "definition": "Likely to provoke disagreement or controversy among those concerned."},
+      {"word": "candour", "definition": "The quality of being frank and sincere, even when the truth is uncomfortable."},
+      {"word": "deference", "definition": "Respectful submission to the judgement or authority of another person."}
+    ]
+  }
+]

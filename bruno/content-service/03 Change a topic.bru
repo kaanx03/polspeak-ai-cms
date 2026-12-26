@@ -1,0 +1,23 @@
+meta {
+  name: Change a topic
+  type: http
+  seq: 3
+}
+
+patch {
+  url: {{gateway}}/api/v1/curriculum/topics/{{topic_id}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{teacher_token}}
+}
+
+body:json {
+  { "description": "Can, must and should." }
+}
+
+assert {
+  res.status: eq 200
+}

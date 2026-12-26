@@ -1,6 +1,7 @@
 "use client";
 
-import { createContext, useContext, useState, ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useState, ReactNode } from "react";
+import { LOAD_FAILED } from "@/lib/api";
 
 interface Toast {
   id: number;
@@ -19,14 +20,23 @@ let toastIdCounter = 0;
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<Toast[]>([]);
 
-  const showToast = (message: string, type: "success" | "error" | "warning" | "info" = "success") => {
+  const showToast = useCallback((message: string, type: Toast["type"] = "success") => {
     const id = Date.now() + toastIdCounter++;
-    setToasts((prev) => [...prev, { id, message, type }]);
+    // Several parts of a page can fail for the same reason; one message is enough
+    setToasts((prev) => [...prev.filter((toast) => toast.message !== message), { id, message, type }]);
 
     setTimeout(() => {
       setToasts((prev) => prev.filter((toast) => toast.id !== id));
     }, 3000);
-  };
+  }, []);
+
+  useEffect(() => {
+    const showFailure = (event: Event) => {
+      if (event instanceof CustomEvent) showToast(String(event.detail), "error");
+    };
+    window.addEventListener(LOAD_FAILED, showFailure);
+    return () => window.removeEventListener(LOAD_FAILED, showFailure);
+  }, [showToast]);
 
   const removeToast = (id: number) => {
     setToasts((prev) => prev.filter((toast) => toast.id !== id));

@@ -4,19 +4,37 @@ import { useState, useEffect, useRef } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
+import NotificationBell from "@/components/NotificationBell";
 import { fetchTeacherUnreadTotal, getCurrentUser, logout } from "@/lib/api";
+import { onLiveEvent } from "@/lib/live";
 
 interface SidebarProps {
   hideHamburger?: boolean;
   hideProfileMenu?: boolean;
 }
 
-/** How often the unread-message badge is refreshed (until real-time delivery is added). */
-const UNREAD_POLL_INTERVAL_MS = 60_000;
+const MESSAGES = "/messages";
+
+interface NavItem {
+  href: string;
+  icon: string;
+  label: string;
+}
+
+const NAV_ITEMS: NavItem[] = [
+  { href: "/dashboard", icon: "dashboard", label: "Dashboard" },
+  { href: "/library", icon: "library_books", label: "Library" },
+  { href: "/students", icon: "groups", label: "Students" },
+  { href: "/lessons", icon: "book_2", label: "Lessons" },
+  { href: "/schedule", icon: "calendar_month", label: "Schedule" },
+  { href: "/curriculum", icon: "menu_book", label: "Curriculum" },
+  { href: "/teacher/homework", icon: "assignment", label: "Homework" },
+  { href: MESSAGES, icon: "chat_bubble", label: "Messages" },
+];
 
 function initialsOf(name: string): string {
   const initials = name
-    .split(/s+/)
+    .split(/\s+/)
     .filter(Boolean)
     .slice(0, 2)
     .map((part) => part[0]?.toUpperCase() ?? "")
@@ -24,8 +42,29 @@ function initialsOf(name: string): string {
   return initials || "T";
 }
 
+function Icon({ name, filled = false, className = "" }: { name: string; filled?: boolean; className?: string }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={`material-symbols-outlined ${className}`}
+      style={filled ? { fontVariationSettings: "'FILL' 1" } : undefined}
+    >
+      {name}
+    </span>
+  );
+}
+
+function UnreadBadge({ count }: { count: number }) {
+  if (count === 0) return null;
+  return (
+    <span className="absolute -top-1.5 -right-1.5 min-w-[16px] h-4 px-0.5 bg-red-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center leading-none">
+      {count > 99 ? "99+" : count}
+      <span className="sr-only"> unread</span>
+    </span>
+  );
+}
+
 export default function Sidebar({ hideHamburger = false, hideProfileMenu = false }: SidebarProps) {
-  const [isOpen, setIsOpen] = useState(false);
   const [unreadMessages, setUnreadMessages] = useState(0);
   const [showProfileMenu, setShowProfileMenu] = useState(false);
   const profileMenuRef = useRef<HTMLDivElement>(null);
@@ -41,19 +80,21 @@ export default function Sidebar({ hideHamburger = false, hideProfileMenu = false
   useEffect(() => {
     const loadProfile = () =>
       getCurrentUser().then((user) => {
-        if (user) setProfile({ name: user.displayName || "Teacher", email: user.email });
+        if (user) setProfile({ name: user.display_name || "Teacher", email: user.email });
       });
     loadProfile();
 
     const refreshUnread = () => fetchTeacherUnreadTotal().then(setUnreadMessages);
     refreshUnread();
-    const timer = window.setInterval(refreshUnread, UNREAD_POLL_INTERVAL_MS);
+    const unsubscribe = onLiveEvent((event) => {
+      if (event.kind === "message") refreshUnread();
+    });
 
     // The settings page dispatches this event after the profile was updated
     window.addEventListener("settings-updated", loadProfile);
 
     return () => {
-      window.clearInterval(timer);
+      unsubscribe();
       window.removeEventListener("settings-updated", loadProfile);
     };
   }, []);
@@ -75,15 +116,17 @@ export default function Sidebar({ hideHamburger = false, hideProfileMenu = false
     };
   }, [showProfileMenu]);
 
-  const toggleSidebar = () => {
-    setIsOpen(!isOpen);
-  };
+  const isActive = ({ href }: NavItem) => pathname === href || pathname.startsWith(`${href}/`);
 
   // Only hide in actual presentation mode (/lessons/.../present), not in /presentation list page
   const isPresentationMode = pathname?.includes("/present") && !pathname?.endsWith("/presentation");
 
   return (
     <>
+      {!isPresentationMode && !hideHamburger && (
+        <NotificationBell className={`!fixed top-4 z-50 xl:right-6 ${hideProfileMenu ? "right-4" : "right-16"}`} />
+      )}
+
       {/* Profile Menu Button - Tablet & Mobile (not in presentation mode) */}
       {!isPresentationMode && !hideHamburger && !hideProfileMenu && (
         <div className="xl:hidden fixed top-4 right-4 z-50" ref={profileMenuRef}>
@@ -150,158 +193,28 @@ export default function Sidebar({ hideHamburger = false, hideProfileMenu = false
               <p className="text-slate-400 text-xs font-normal">Lesson Content Studio</p>
             </div>
           </div>
-          <nav className="flex flex-col gap-1 mt-4">
-            <Link
-              className={`flex items-center gap-3 px-3 py-3 rounded-lg transition-colors ${
-                pathname === "/dashboard"
-                  ? "bg-white/10 text-white shadow-sm ring-1 ring-white/5"
-                  : "text-slate-400 hover:bg-white/5 hover:text-white group"
-              }`}
-              href="/dashboard"
-            >
-              <span
-                className={`material-symbols-outlined ${
-                  pathname === "/dashboard" ? "text-indigo-400" : "group-hover:text-white"
-                }`}
-                style={pathname === "/dashboard" ? { fontVariationSettings: "'FILL' 1" } : undefined}
-              >
-                dashboard
-              </span>
-              <span className={`text-sm ${pathname === "/dashboard" ? "font-bold" : "font-medium"}`}>Dashboard</span>
-            </Link>
-            <Link
-              className={`flex items-center gap-3 px-3 py-3 rounded-lg transition-colors ${
-                pathname === "/library"
-                  ? "bg-white/10 text-white shadow-sm ring-1 ring-white/5"
-                  : "text-slate-400 hover:bg-white/5 hover:text-white group"
-              }`}
-              href="/library"
-            >
-              <span
-                className={`material-symbols-outlined ${
-                  pathname === "/library" ? "text-indigo-400" : "group-hover:text-white"
-                }`}
-                style={pathname === "/library" ? { fontVariationSettings: "'FILL' 1" } : undefined}
-              >
-                library_books
-              </span>
-              <span className={`text-sm ${pathname === "/library" ? "font-bold" : "font-medium"}`}>Library</span>
-            </Link>
-            <Link
-              className={`flex items-center gap-3 px-3 py-3 rounded-lg transition-colors ${
-                pathname === "/students"
-                  ? "bg-white/10 text-white shadow-sm ring-1 ring-white/5"
-                  : "text-slate-400 hover:bg-white/5 hover:text-white group"
-              }`}
-              href="/students"
-            >
-              <span
-                className={`material-symbols-outlined ${
-                  pathname === "/students" ? "text-indigo-400" : "group-hover:text-white"
-                }`}
-                style={pathname === "/students" ? { fontVariationSettings: "'FILL' 1" } : undefined}
-              >
-                groups
-              </span>
-              <span className={`text-sm ${pathname === "/students" ? "font-bold" : "font-medium"}`}>Students</span>
-            </Link>
-            <Link
-              className={`flex items-center gap-3 px-3 py-3 rounded-lg transition-colors ${
-                pathname.startsWith("/lessons")
-                  ? "bg-white/10 text-white shadow-sm ring-1 ring-white/5"
-                  : "text-slate-400 hover:bg-white/5 hover:text-white group"
-              }`}
-              href="/lessons"
-            >
-              <span
-                className={`material-symbols-outlined transition-colors ${
-                  pathname.startsWith("/lessons") ? "text-indigo-400" : "group-hover:text-white"
-                }`}
-                style={pathname.startsWith("/lessons") ? { fontVariationSettings: "'FILL' 1" } : undefined}
-              >
-                book_2
-              </span>
-              <span className={`text-sm ${pathname.startsWith("/lessons") ? "font-bold" : "font-medium"}`}>Lessons</span>
-            </Link>
-            <Link
-              className={`flex items-center gap-3 px-3 py-3 rounded-lg transition-colors ${
-                pathname === "/schedule"
-                  ? "bg-white/10 text-white shadow-sm ring-1 ring-white/5"
-                  : "text-slate-400 hover:bg-white/5 hover:text-white group"
-              }`}
-              href="/schedule"
-            >
-              <span
-                className={`material-symbols-outlined ${
-                  pathname === "/schedule" ? "text-indigo-400" : "group-hover:text-white transition-colors"
-                }`}
-                style={pathname === "/schedule" ? { fontVariationSettings: "'FILL' 1" } : undefined}
-              >
-                calendar_month
-              </span>
-              <span className={`text-sm ${pathname === "/schedule" ? "font-bold" : "font-medium"}`}>Schedule</span>
-            </Link>
-            <Link
-              className={`flex items-center gap-3 px-3 py-3 rounded-lg transition-colors ${
-                pathname === "/curriculum"
-                  ? "bg-white/10 text-white shadow-sm ring-1 ring-white/5"
-                  : "text-slate-400 hover:bg-white/5 hover:text-white group"
-              }`}
-              href="/curriculum"
-            >
-              <span
-                className={`material-symbols-outlined ${
-                  pathname === "/curriculum" ? "text-indigo-400" : "group-hover:text-white transition-colors"
-                }`}
-                style={pathname === "/curriculum" ? { fontVariationSettings: "'FILL' 1" } : undefined}
-              >
-                menu_book
-              </span>
-              <span className={`text-sm ${pathname === "/curriculum" ? "font-bold" : "font-medium"}`}>Curriculum</span>
-            </Link>
-            <Link
-              className={`flex items-center gap-3 px-3 py-3 rounded-lg transition-colors ${
-                pathname === "/teacher/homework"
-                  ? "bg-white/10 text-white shadow-sm ring-1 ring-white/5"
-                  : "text-slate-400 hover:bg-white/5 hover:text-white group"
-              }`}
-              href="/teacher/homework"
-            >
-              <span
-                className={`material-symbols-outlined ${
-                  pathname === "/teacher/homework" ? "text-indigo-400" : "group-hover:text-white transition-colors"
-                }`}
-                style={pathname === "/teacher/homework" ? { fontVariationSettings: "'FILL' 1" } : undefined}
-              >
-                assignment
-              </span>
-              <span className={`text-sm ${pathname === "/teacher/homework" ? "font-bold" : "font-medium"}`}>Homework</span>
-            </Link>
-            <Link
-              className={`flex items-center gap-3 px-3 py-3 rounded-lg transition-colors ${
-                pathname === "/messages"
-                  ? "bg-white/10 text-white shadow-sm ring-1 ring-white/5"
-                  : "text-slate-400 hover:bg-white/5 hover:text-white group"
-              }`}
-              href="/messages"
-            >
-              <span className="relative">
-                <span
-                  className={`material-symbols-outlined ${
-                    pathname === "/messages" ? "text-indigo-400" : "group-hover:text-white transition-colors"
+          <nav aria-label="Main" className="flex flex-col gap-1 mt-4">
+            {NAV_ITEMS.map((item) => {
+              const active = isActive(item);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-current={active ? "page" : undefined}
+                  className={`flex items-center gap-3 px-3 py-3 rounded-lg transition-colors ${
+                    active
+                      ? "bg-white/10 text-white shadow-sm ring-1 ring-white/5"
+                      : "text-slate-400 hover:bg-white/5 hover:text-white"
                   }`}
-                  style={pathname === "/messages" ? { fontVariationSettings: "'FILL' 1" } : undefined}
                 >
-                  chat_bubble
-                </span>
-                {unreadMessages > 0 && (
-                  <span className="absolute -top-1.5 -right-1.5 min-w-[16px] h-4 px-0.5 bg-red-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center leading-none">
-                    {unreadMessages > 99 ? "99+" : unreadMessages}
+                  <span className="relative flex">
+                    <Icon name={item.icon} filled={active} className={active ? "text-indigo-400" : ""} />
+                    {item.href === MESSAGES && <UnreadBadge count={unreadMessages} />}
                   </span>
-                )}
-              </span>
-              <span className={`text-sm ${pathname === "/messages" ? "font-bold" : "font-medium"}`}>Messages</span>
-            </Link>
+                  <span className={`text-sm ${active ? "font-bold" : "font-medium"}`}>{item.label}</span>
+                </Link>
+              );
+            })}
           </nav>
         </div>
         <div className="p-4 border-t border-white/5 flex flex-col gap-2">
@@ -348,157 +261,25 @@ export default function Sidebar({ hideHamburger = false, hideProfileMenu = false
       {!isPresentationMode && (
         <nav className="flex xl:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#00132c] border-t border-[#0f2545]/50">
           <div className="w-full flex items-center justify-around px-1 md:px-2 py-2 max-w-7xl mx-auto">
-            {/* Dashboard */}
-            <Link
-              href="/dashboard"
-              className={`flex flex-col items-center justify-center gap-1 px-1 md:px-3 py-2 rounded-lg transition-all min-w-[45px] md:min-w-[60px] ${
-                pathname === "/dashboard"
-                  ? "bg-indigo-500/20 text-indigo-300"
-                  : "text-slate-400 hover:text-white"
-              }`}
-            >
-              <span
-                className="material-symbols-outlined text-[24px]"
-                style={pathname === "/dashboard" ? { fontVariationSettings: "'FILL' 1" } : undefined}
-              >
-                dashboard
-              </span>
-              <span className="text-[10px] font-medium hidden md:block">Dashboard</span>
-            </Link>
-
-            {/* Library */}
-            <Link
-              href="/library"
-              className={`flex flex-col items-center justify-center gap-1 px-1 md:px-3 py-2 rounded-lg transition-all min-w-[45px] md:min-w-[60px] ${
-                pathname === "/library"
-                  ? "bg-indigo-500/20 text-indigo-300"
-                  : "text-slate-400 hover:text-white"
-              }`}
-            >
-              <span
-                className="material-symbols-outlined text-[24px]"
-                style={pathname === "/library" ? { fontVariationSettings: "'FILL' 1" } : undefined}
-              >
-                library_books
-              </span>
-              <span className="text-[10px] font-medium hidden md:block">Library</span>
-            </Link>
-
-            {/* Students */}
-            <Link
-              href="/students"
-              className={`flex flex-col items-center justify-center gap-1 px-1 md:px-3 py-2 rounded-lg transition-all min-w-[45px] md:min-w-[60px] ${
-                pathname === "/students"
-                  ? "bg-indigo-500/20 text-indigo-300"
-                  : "text-slate-400 hover:text-white"
-              }`}
-            >
-              <span
-                className="material-symbols-outlined text-[24px]"
-                style={pathname === "/students" ? { fontVariationSettings: "'FILL' 1" } : undefined}
-              >
-                groups
-              </span>
-              <span className="text-[10px] font-medium hidden md:block">Students</span>
-            </Link>
-
-            {/* Lessons */}
-            <Link
-              href="/lessons"
-              className={`flex flex-col items-center justify-center gap-1 px-1 md:px-3 py-2 rounded-lg transition-all min-w-[45px] md:min-w-[60px] ${
-                pathname.startsWith("/lessons")
-                  ? "bg-indigo-500/20 text-indigo-300"
-                  : "text-slate-400 hover:text-white"
-              }`}
-            >
-              <span
-                className="material-symbols-outlined text-[24px]"
-                style={pathname.startsWith("/lessons") ? { fontVariationSettings: "'FILL' 1" } : undefined}
-              >
-                book_2
-              </span>
-              <span className="text-[10px] font-medium hidden md:block">Lessons</span>
-            </Link>
-
-            {/* Schedule */}
-            <Link
-              href="/schedule"
-              className={`flex flex-col items-center justify-center gap-1 px-1 md:px-3 py-2 rounded-lg transition-all min-w-[45px] md:min-w-[60px] ${
-                pathname === "/schedule"
-                  ? "bg-indigo-500/20 text-indigo-300"
-                  : "text-slate-400 hover:text-white"
-              }`}
-            >
-              <span
-                className="material-symbols-outlined text-[24px]"
-                style={pathname === "/schedule" ? { fontVariationSettings: "'FILL' 1" } : undefined}
-              >
-                calendar_month
-              </span>
-              <span className="text-[10px] font-medium hidden md:block">Schedule</span>
-            </Link>
-
-            {/* Curriculum */}
-            <Link
-              href="/curriculum"
-              className={`flex flex-col items-center justify-center gap-1 px-1 md:px-3 py-2 rounded-lg transition-all min-w-[45px] md:min-w-[60px] ${
-                pathname === "/curriculum"
-                  ? "bg-indigo-500/20 text-indigo-300"
-                  : "text-slate-400 hover:text-white"
-              }`}
-            >
-              <span
-                className="material-symbols-outlined text-[24px]"
-                style={pathname === "/curriculum" ? { fontVariationSettings: "'FILL' 1" } : undefined}
-              >
-                menu_book
-              </span>
-              <span className="text-[10px] font-medium hidden md:block">Curriculum</span>
-            </Link>
-
-            {/* Homework */}
-            <Link
-              href="/teacher/homework"
-              className={`flex flex-col items-center justify-center gap-1 px-1 md:px-3 py-2 rounded-lg transition-all min-w-[45px] md:min-w-[60px] ${
-                pathname === "/teacher/homework"
-                  ? "bg-indigo-500/20 text-indigo-300"
-                  : "text-slate-400 hover:text-white"
-              }`}
-            >
-              <span
-                className="material-symbols-outlined text-[24px]"
-                style={pathname === "/teacher/homework" ? { fontVariationSettings: "'FILL' 1" } : undefined}
-              >
-                assignment
-              </span>
-              <span className="text-[10px] font-medium hidden md:block">Homework</span>
-            </Link>
-
-            {/* Messages */}
-            <Link
-              href="/messages"
-              className={`flex flex-col items-center justify-center gap-1 px-1 md:px-3 py-2 rounded-lg transition-all min-w-[45px] md:min-w-[60px] ${
-                pathname === "/messages"
-                  ? "bg-indigo-500/20 text-indigo-300"
-                  : "text-slate-400 hover:text-white"
-              }`}
-            >
-              <span className="relative">
-                <span
-                  className="material-symbols-outlined text-[24px]"
-                  style={pathname === "/messages" ? { fontVariationSettings: "'FILL' 1" } : undefined}
+            {NAV_ITEMS.map((item) => {
+              const active = isActive(item);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-current={active ? "page" : undefined}
+                  className={`flex flex-col items-center justify-center gap-1 px-1 md:px-3 py-2 rounded-lg transition-all min-w-[40px] md:min-w-[60px] ${
+                    active ? "bg-indigo-500/20 text-indigo-300" : "text-slate-400 hover:text-white"
+                  }`}
                 >
-                  chat_bubble
-                </span>
-                {unreadMessages > 0 && (
-                  <span className="absolute -top-1.5 -right-1.5 min-w-[16px] h-4 px-0.5 bg-red-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center leading-none">
-                    {unreadMessages > 99 ? "99+" : unreadMessages}
+                  <span className="relative flex">
+                    <Icon name={item.icon} filled={active} className="text-[24px]" />
+                    {item.href === MESSAGES && <UnreadBadge count={unreadMessages} />}
                   </span>
-                )}
-              </span>
-              <span className="text-[10px] font-medium hidden md:block">Messages</span>
-            </Link>
-
+                  <span className="text-[10px] font-medium sr-only md:not-sr-only">{item.label}</span>
+                </Link>
+              );
+            })}
           </div>
         </nav>
       )}

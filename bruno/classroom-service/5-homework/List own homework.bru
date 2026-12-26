@@ -1,0 +1,25 @@
+meta {
+  name: List own homework
+  type: http
+  seq: 13
+}
+
+get {
+  url: {{gateway}}/api/v1/homework?status=GRADED
+  body: none
+  auth: bearer
+}
+
+params:query {
+  status: GRADED
+}
+
+auth:bearer {
+  token: {{student_token}}
+}
+
+tests {
+  test("answers 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+}

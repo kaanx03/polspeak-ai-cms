@@ -1,0 +1,33 @@
+meta {
+  name: Write an exercise from a text
+  type: http
+  seq: 11
+}
+
+post {
+  url: {{gateway}}/api/v1/ai/blocks
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{teacher_token}}
+}
+
+body:json {
+  {
+    "action": "FROM_TEXT",
+    "level": "B1",
+    "module_type": "fill_in_blank",
+    "source_text": "Maria learns to cook on Saturdays."
+  }
+}
+
+tests {
+  test("answers 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+  test("is of the chosen kind", function () {
+    expect(res.getBody().module.type).to.equal("fill_in_blank");
+  });
+}

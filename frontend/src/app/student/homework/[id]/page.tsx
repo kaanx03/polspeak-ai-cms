@@ -15,10 +15,10 @@ import {
 } from "@/lib/api";
 import PdfViewer from "@/components/PdfViewer";
 import { runAsync } from "@/lib/async";
+import { formatDate } from "@/lib/format";
+import { homeworkState } from "@/lib/homework";
 
 const t = {
-  statusGraded: "Graded", statusSubmitted: "Submitted",
-  statusOverdue: "Overdue", statusPending: "Pending",
   notFound: "Homework not found.", loadFailed: "The homework could not be loaded.",
   goBack: "Go back", due: "Due",
   grade: "Grade:", yourSubmission: "Your submission",
@@ -28,7 +28,6 @@ const t = {
   addFiles: "Add files", uploading: "Uploading...",
   saveChanges: "Save changes", submit: "Submit",
   retract: "Withdraw", retracting: "Withdrawing...",
-  dateLocale: "en-GB",
 };
 
 export default function HomeworkDetailPage() {
@@ -51,13 +50,6 @@ export default function HomeworkDetailPage() {
   const [retracting, setRetracting] = useState(false);
   const [lightbox, setLightbox] = useState<string | null>(null);
 
-
-  const getStatusInfo = (hw: StudentHomework) => {
-    if (hw.status === "graded") return { label: t.statusGraded, cls: "bg-emerald-100 text-emerald-700" };
-    if (hw.status === "submitted") return { label: t.statusSubmitted, cls: "bg-blue-100 text-blue-700" };
-    if (hw.due_date && new Date(hw.due_date) < new Date()) return { label: t.statusOverdue, cls: "bg-red-100 text-red-600" };
-    return { label: t.statusPending, cls: "bg-amber-100 text-amber-700" };
-  };
 
   const loadHw = async () => {
     setLoading(true);
@@ -95,7 +87,7 @@ export default function HomeworkDetailPage() {
   };
 
   const noteChanged = note !== (hw?.student_note || "");
-  const canSubmit = hw?.status !== "graded";
+  const canSubmit = hw?.status !== "GRADED";
 
   const handleRetract = async () => {
     if (!hw) return;
@@ -112,7 +104,7 @@ export default function HomeworkDetailPage() {
     setRetracting(false);
   };
 
-  const isSubmitEnabled = hw?.status === "pending" || staged.length > 0 || removedIndices.size > 0 || noteChanged;
+  const isSubmitEnabled = hw?.status === "PENDING" || staged.length > 0 || removedIndices.size > 0 || noteChanged;
 
   const handleSubmit = async () => {
     if (!hw || !studentId) return;
@@ -121,8 +113,8 @@ export default function HomeworkDetailPage() {
     try {
       const uploaded: HomeworkFile[] = [];
       for (const file of staged) {
-        const result = await uploadFile(file, `homework/student/${studentId}`);
-        uploaded.push({ url: result.url, name: file.name, type: file.type, storagePath: result.storagePath });
+        const result = await uploadFile(file);
+        uploaded.push({ url: result.url, name: file.name });
       }
 
       const existingAll = hw.student_files || [];
@@ -156,7 +148,7 @@ export default function HomeworkDetailPage() {
     );
   }
 
-  const info = getStatusInfo(hw);
+  const info = homeworkState(hw);
   const teacherFiles = hw.teacher_files || [];
   const teacherLinks = hw.teacher_links || [];
   const studentFiles = hw.student_files || [];
@@ -196,7 +188,7 @@ export default function HomeworkDetailPage() {
           <div className="flex-1 min-w-0">
             <p className="font-bold text-navy-dark text-sm truncate">{hw.title}</p>
           </div>
-          <span className={`text-[11px] font-semibold px-2.5 py-1 rounded-full shrink-0 ${info.cls}`}>{info.label}</span>
+          <span className={`text-[11px] font-semibold px-2.5 py-1 rounded-full shrink-0 ${info.badge}`}>{info.label}</span>
         </div>
       </div>
 
@@ -210,7 +202,7 @@ export default function HomeworkDetailPage() {
             {hw.due_date && (
               <p className="text-xs text-slate-400 flex items-center gap-1.5">
                 <span className="material-symbols-outlined text-sm">calendar_today</span>
-                {t.due}: {new Date(hw.due_date).toLocaleDateString(t.dateLocale, { day: "numeric", month: "long", year: "numeric" })}
+                {t.due}: {formatDate(hw.due_date)}
               </p>
             )}
           </div>
@@ -239,8 +231,8 @@ export default function HomeworkDetailPage() {
         {teacherFiles.length > 0 && (
           <div className="space-y-5">
             {teacherFiles.map((f, i) => {
-              const isPdf = f.type === "application/pdf" || f.name?.toLowerCase().endsWith(".pdf");
-              const isImage = f.type?.startsWith("image/") || /\.(jpg|jpeg|png|gif|webp|svg)$/i.test(f.name || "");
+              const isPdf = /\.pdf$/i.test(f.name);
+              const isImage = /\.(jpg|jpeg|png|gif|webp)$/i.test(f.name);
               if (isPdf) {
                 return (
                   <div key={i}>
@@ -283,7 +275,7 @@ export default function HomeworkDetailPage() {
 
         {/* Grade */}
         {hw.grade && (
-          <div className="flex items-center gap-2 bg-emerald-50 border border-emerald-200 rounded-2xl px-4 py-3">
+          <div role="img" aria-label={`${t.grade} ${hw.grade} / 5`} className="flex items-center gap-2 bg-emerald-50 border border-emerald-200 rounded-2xl px-4 py-3">
             <span className="text-sm font-semibold text-emerald-700 mr-1">{t.grade}</span>
             {[1, 2, 3, 4, 5].map((star) => (
               <span key={star} className={`material-symbols-outlined text-2xl ${parseInt(hw.grade!) >= star ? "text-amber-400" : "text-slate-300"}`}
@@ -323,7 +315,7 @@ export default function HomeworkDetailPage() {
               <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide">
                 {studentFiles.length > 0 ? t.yourSubmission : t.submitHomework}
               </p>
-              {hw.status === "submitted" && (
+              {hw.status === "SUBMITTED" && (
                 <button
                   onClick={handleRetract}
                   disabled={retracting}

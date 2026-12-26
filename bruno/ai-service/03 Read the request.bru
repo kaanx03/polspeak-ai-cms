@@ -1,0 +1,24 @@
+meta {
+  name: Read the request
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{gateway}}/api/v1/ai/generations/{{generation_id}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{teacher_token}}
+}
+
+tests {
+  test("answers 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+  test("is the requested one", function () {
+    expect(res.getBody().id).to.equal(bru.getVar("generation_id"));
+  });
+}

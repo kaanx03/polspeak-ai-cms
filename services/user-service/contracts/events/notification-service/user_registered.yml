@@ -1,0 +1,27 @@
+description: An account was created. The new user gets a welcome notification.
+label: user_registered
+input:
+  triggeredBy: registerTeacher()
+outputMessage:
+  sentTo: polspeak.user-events
+  body:
+    event_id: 5b0c4d0e-5a43-4a50-9d0f-0c8a1f2b7e11
+    type: user.registered
+    version: 1
+    occurred_at: "2026-01-15T10:00:00Z"
+    producer: user-service
+    owner_id: null
+    payload:
+      user_id: 0d9c7f5e-6a1b-4f5c-8a55-3f2b1c9d8e70
+      role: TEACHER
+  matchers:
+    body:
+      - path: $.event_id
+        type: by_regex
+        predefined: uuid
+      - path: $.occurred_at
+        type: by_regex
+        value: "[0-9TZ:.-]+"
+      - path: $.payload.user_id
+        type: by_regex
+        predefined: uuid

@@ -1,0 +1,27 @@
+meta {
+  name: Send to an unknown student
+  type: http
+  seq: 13
+}
+
+post {
+  url: {{gateway}}/api/v1/messages
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{teacher_token}}
+}
+
+body:json {
+  {
+    "student_id": "00000000-0000-0000-0000-000000000000",
+    "text": "Hello"
+  }
+}
+
+assert {
+  res.status: eq 404
+}
+

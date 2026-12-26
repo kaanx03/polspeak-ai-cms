@@ -1,0 +1,25 @@
+meta {
+  name: Remove history
+  type: http
+  seq: 5
+}
+
+delete {
+  url: {{gateway}}/api/v1/lesson-history?lesson_id={{lesson_id}}
+  body: none
+  auth: bearer
+}
+
+params:query {
+  lesson_id: {{lesson_id}}
+}
+
+auth:bearer {
+  token: {{teacher_token}}
+}
+
+tests {
+  test("answers 204", function () {
+    expect(res.getStatus()).to.equal(204);
+  });
+}

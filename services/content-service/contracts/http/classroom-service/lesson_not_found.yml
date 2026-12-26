@@ -1,0 +1,14 @@
+description: The lesson does not exist or belongs to someone else
+request:
+  method: GET
+  urlPath: /internal/lessons/ffffffff-ffff-4fff-8fff-ffffffffffff/summary
+  queryParameters:
+    owner_id: 00000000-0000-4000-8000-000000000001
+  headers:
+    Authorization: Bearer service
+  matchers:
+    headers:
+      - key: Authorization
+        regex: "Bearer .+"
+response:
+  status: 404

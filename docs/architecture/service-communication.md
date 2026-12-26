@@ -34,7 +34,8 @@ There are three between services.
 **Rules**
 
 - A called service does not call another one, so there are no chains and no circles.
-- Every call has a timeout and a circuit breaker.
+- Every call goes through `ServiceCalls` in `common-web`. It finds the called service by its name in Eureka and adds the token of the calling service, a timeout and a circuit breaker.
+- After repeated failures the called service is left alone for ten seconds, and callers get their answer at once. A refused request, such as 404 or 409, does not count as a failure.
 - A call is retried only if repeating it is safe. Reading is safe. Creating a login carries the student's id, so a repeat does not create a second one.
 - Every call is covered by a contract test.
 - Internal addresses start with `/internal/` and are not reachable through the gateway.
@@ -46,8 +47,8 @@ An event names something that has happened. The sender does not know who listens
 | Event | Sender | Listeners and what they do |
 |---|---|---|
 | `user.registered` | user | notification: welcome message, printed to the console and stored |
-| `lesson.draft-created` | content | notification: tell the teacher the draft is ready · ai: store the lesson id on the job |
-| `lesson.published`, `lesson.updated` | content | content, every copy: update the search index |
+| `lesson.draft-created` | content | notification: tell the teacher the draft is ready · ai: store the lesson id on the job · content, every copy: update the search index |
+| `lesson.created`, `lesson.published`, `lesson.updated` | content | content, every copy: update the search index |
 | `lesson.archived`, `lesson.deleted` | content | content, every copy: remove it from the index · classroom: mark assignments as unavailable |
 | `learner.created`, `learner.updated`, `learner.account-linked` | classroom | content, notification: keep a small copy of who belongs to which teacher and login |
 | `learner.deleted` | classroom | user: delete the login · content: remove access and files · notification: delete messages and notifications |
@@ -72,7 +73,7 @@ Each sending service has one topic, so the order of its events is kept.
 | `polspeak.generation-events` | job id |
 | `polspeak.conversation-events` | conversation id |
 
-Each listening service is one consumer group. The exceptions are the search index and the live delivery, where every copy needs every event and therefore has its own group.
+Each listening service is one consumer group. The exceptions are the search index and the live delivery, where every copy needs every event and therefore has its own group. An event about a lesson only says which one changed. Each copy reads the lesson from the database, and compares its whole index with the database every few minutes in case an event was missed.
 
 ### Envelope
 
@@ -106,7 +107,7 @@ Events never contain a token. A background worker that has to call another servi
 - **WebSocket.** notification-service pushes notifications and messages to the browser. Messages are sent over REST. Everything pushed is also stored, so a lost connection loses nothing.
 - **Redis between user-service and the gateway.** user-service writes which sessions have ended, and the gateway checks it on each request. Only user-service may write it.
 - **Public key.** Services load the key for checking tokens from user-service once and keep it. People who are signed in can go on working while user-service is down.
-- **Files.** The browser uploads files to content-service. Other services store only the file id.
+- **Files.** The browser uploads files to content-service. Other services store only its address, which ends with the file id. Events about deleted homework and conversations name these ids.
 
 ## Examples
 

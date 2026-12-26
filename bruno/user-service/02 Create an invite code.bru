@@ -1,0 +1,23 @@
+meta {
+  name: Create an invite code
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{gateway}}/api/v1/invite-codes
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{admin_token}}
+}
+
+vars:post-response {
+  invite_code: res.body.code
+}
+
+assert {
+  res.status: eq 201
+}

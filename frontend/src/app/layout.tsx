@@ -2,7 +2,6 @@ import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import "./globals.css";
 import { ToastProvider } from "@/contexts/ToastContext";
-import { LibraryProvider } from "@/contexts/LibraryContext";
 import AuthGuard from "@/components/AuthGuard";
 
 export const metadata: Metadata = {
@@ -32,7 +31,7 @@ export default function RootLayout({
       <body className="bg-bg-main text-text-main antialiased">
         <AuthGuard>
           <ToastProvider>
-            <LibraryProvider>{children}</LibraryProvider>
+            {children}
           </ToastProvider>
         </AuthGuard>
         {/* Load the Material Symbols icon font after page load to avoid render blocking */}

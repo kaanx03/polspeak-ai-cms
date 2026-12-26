@@ -1,0 +1,28 @@
+description: Creates the login of a student
+request:
+  method: POST
+  url: /internal/learner-accounts
+  headers:
+    Authorization: Bearer service
+    Content-Type: application/json
+  body:
+    learner_id: 6f1d1c52-6b7e-4a3a-9a55-0c5c8f1a2b11
+    email: ada@example.org
+    password: an invented password
+    display_name: Ada Example
+  matchers:
+    headers:
+      - key: Authorization
+        regex: "Bearer .+"
+response:
+  status: 201
+  headers:
+    Content-Type: application/json
+  body:
+    user_id: 0d9c7f5e-6a1b-4f5c-8a55-3f2b1c9d8e70
+    email: ada@example.org
+  matchers:
+    body:
+      - path: $.user_id
+        type: by_regex
+        predefined: uuid

@@ -7,35 +7,44 @@ import {
   createCurriculumTopic,
   updateCurriculumTopic,
   deleteCurriculumTopic,
+  CEFR_LEVELS,
+  errorMessage,
+  type CefrLevel,
   type CurriculumTopic,
+  type TopicCategory,
 } from "@/lib/api";
+import { useToast } from "@/contexts/ToastContext";
 import { runAsync } from "@/lib/async";
 
 /** Data entered in the topic form; `id` is present when an existing topic is edited. */
 type TopicInput = Omit<CurriculumTopic, "id" | "created_at" | "updated_at"> & { id?: string };
 
 const levelColors: Record<string, string> = {
-  a1: "bg-emerald-100 text-emerald-700 border-emerald-200",
-  a2: "bg-blue-100 text-blue-700 border-blue-200",
-  b1: "bg-indigo-100 text-indigo-700 border-indigo-200",
-  b2: "bg-purple-100 text-purple-700 border-purple-200",
-  c1: "bg-rose-100 text-rose-700 border-rose-200",
-  c2: "bg-amber-100 text-amber-700 border-amber-200",
+  A1: "bg-emerald-100 text-emerald-700 border-emerald-200",
+  A2: "bg-blue-100 text-blue-700 border-blue-200",
+  B1: "bg-indigo-100 text-indigo-700 border-indigo-200",
+  B2: "bg-purple-100 text-purple-700 border-purple-200",
+  C1: "bg-rose-100 text-rose-700 border-rose-200",
+  C2: "bg-amber-100 text-amber-700 border-amber-200",
 };
 
-const categoryOptions = [
-  "Grammar",
-  "Vocabulary",
-  "Speaking",
-  "Listening",
-  "Reading",
-  "Writing",
-  "Culture",
+const categoryOptions: { value: TopicCategory; label: string }[] = [
+  { value: "GRAMMAR", label: "Grammar" },
+  { value: "VOCABULARY", label: "Vocabulary" },
+  { value: "SPEAKING", label: "Speaking" },
+  { value: "LISTENING", label: "Listening" },
+  { value: "READING", label: "Reading" },
+  { value: "WRITING", label: "Writing" },
+  { value: "CULTURE", label: "Culture" },
 ];
 
+const categoryLabel = (category: TopicCategory) =>
+  categoryOptions.find(({ value }) => value === category)?.label ?? category;
+
 export default function CurriculumPage() {
+  const { showToast } = useToast();
   const [topics, setTopics] = useState<CurriculumTopic[]>([]);
-  const [selectedLevel, setSelectedLevel] = useState<"a1" | "a2" | "b1" | "b2" | "c1" | "c2">("a1");
+  const [selectedLevel, setSelectedLevel] = useState<CefrLevel>("A1");
   const [showAddModal, setShowAddModal] = useState(false);
   const [editingTopic, setEditingTopic] = useState<CurriculumTopic | null>(null);
   const [topicToDelete, setTopicToDelete] = useState<CurriculumTopic | null>(null);
@@ -50,9 +59,11 @@ export default function CurriculumPage() {
     runAsync(loadTopics);
   }, []);
 
+  const titles = new Map(topics.map(({ id, title }) => [id, title]));
+
   const filteredTopics = topics
     .filter((t) => t.level === selectedLevel)
-    .sort((a, b) => a.order - b.order);
+    .sort((a, b) => a.position - b.position);
 
   const handleAddTopic = async (topic: Omit<CurriculumTopic, "id" | "created_at" | "updated_at">) => {
     try {
@@ -60,8 +71,7 @@ export default function CurriculumPage() {
       await loadTopics();
       setShowAddModal(false);
     } catch (error) {
-      console.error('Failed to create topic:', error);
-      alert('Failed to create topic. Please try again.');
+      showToast(errorMessage(error), "error");
     }
   };
 
@@ -73,13 +83,13 @@ export default function CurriculumPage() {
         category: updatedTopic.category,
         title: updatedTopic.title,
         description: updatedTopic.description,
-        order: updatedTopic.order,
+        position: updatedTopic.position,
+        prerequisite_ids: updatedTopic.prerequisite_ids,
       });
       await loadTopics();
       setEditingTopic(null);
     } catch (error) {
-      console.error('Failed to update topic:', error);
-      alert('Failed to update topic. Please try again.');
+      showToast(errorMessage(error), "error");
     }
   };
 
@@ -94,8 +104,7 @@ export default function CurriculumPage() {
         await loadTopics();
         setTopicToDelete(null);
       } catch (error) {
-        console.error('Failed to delete topic:', error);
-        alert('Failed to delete topic. Please try again.');
+        showToast(errorMessage(error), "error");
       }
     }
   };
@@ -108,7 +117,7 @@ export default function CurriculumPage() {
         {/* Header */}
         <div className="flex-shrink-0 bg-white border-b border-[#e2e8f0] px-3 md:px-6 py-4 md:py-5">
           <div className="max-w-7xl mx-auto">
-            <div className="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
+            <div className="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3 xl:pr-14">
               <div className="min-w-0 flex-1">
                 <h2 className="text-xl md:text-2xl lg:text-3xl font-bold text-[#1e293b] tracking-tight truncate">
                   Curriculum
@@ -135,7 +144,7 @@ export default function CurriculumPage() {
         <div className="flex-shrink-0 bg-white border-b border-[#e2e8f0] px-3 md:px-6">
           <div className="max-w-7xl mx-auto">
             <div className="flex gap-1 overflow-x-auto scrollbar-hide">
-              {(["a1", "a2", "b1", "b2", "c1"] as const).map((level) => (
+              {CEFR_LEVELS.map((level) => (
                 <button
                   key={level}
                   onClick={() => setSelectedLevel(level)}
@@ -185,7 +194,7 @@ export default function CurriculumPage() {
                             {topic.level.toUpperCase()}
                           </span>
                           <span className="px-2 py-0.5 rounded text-xs font-medium bg-slate-100 text-slate-700">
-                            {topic.category}
+                            {categoryLabel(topic.category)}
                           </span>
                         </div>
                         <h3 className="text-base md:text-lg font-bold text-slate-900 mb-1">
@@ -197,6 +206,7 @@ export default function CurriculumPage() {
                       <div className="flex items-center gap-1 opacity-100 xl:opacity-0 xl:group-hover:opacity-100 transition-opacity flex-shrink-0">
                         <button
                           onClick={() => setEditingTopic(topic)}
+                          aria-label={`Edit ${topic.title}`}
                           className="p-1.5 hover:bg-slate-100 rounded transition-colors"
                         >
                           <span className="material-symbols-outlined text-[18px] text-slate-600">
@@ -205,6 +215,7 @@ export default function CurriculumPage() {
                         </button>
                         <button
                           onClick={() => handleDeleteTopic(topic)}
+                          aria-label={`Delete ${topic.title}`}
                           className="p-1.5 hover:bg-red-50 rounded transition-colors"
                         >
                           <span className="material-symbols-outlined text-[18px] text-red-600">
@@ -218,7 +229,10 @@ export default function CurriculumPage() {
                       <span className="material-symbols-outlined text-[16px]">
                         format_list_numbered
                       </span>
-                      <span>Order: {topic.order}</span>
+                      <span>Order: {topic.position}</span>
+                      {topic.prerequisite_ids.length > 0 && (
+                        <span>· After {topic.prerequisite_ids.map((id) => titles.get(id)).join(", ")}</span>
+                      )}
                     </div>
                   </div>
                 ))}
@@ -232,6 +246,7 @@ export default function CurriculumPage() {
       {(showAddModal || editingTopic) && (
         <TopicModal
           topic={editingTopic}
+          topics={topics}
           currentLevel={selectedLevel}
           onSave={editingTopic ? handleUpdateTopic : handleAddTopic}
           onClose={() => {
@@ -284,35 +299,52 @@ export default function CurriculumPage() {
 // Topic Modal Component
 function TopicModal({
   topic,
+  topics,
   currentLevel,
   onSave,
   onClose,
 }: {
   topic: CurriculumTopic | null;
-  currentLevel: "a1" | "a2" | "b1" | "b2" | "c1" | "c2";
+  topics: CurriculumTopic[];
+  currentLevel: CefrLevel;
   onSave: (topic: TopicInput) => void;
   onClose: () => void;
 }) {
-  const [level, setLevel] = useState<"a1" | "a2" | "b1" | "b2" | "c1" | "c2" | "c2">(
+  const [level, setLevel] = useState<CefrLevel>(
     topic?.level || currentLevel
   );
-  const [category, setCategory] = useState(topic?.category || "");
+  const [category, setCategory] = useState<TopicCategory | "">(topic?.category ?? "");
   const [title, setTitle] = useState(topic?.title || "");
   const [description, setDescription] = useState(topic?.description || "");
-  const [order, setOrder] = useState(topic?.order || 1);
+  const [position, setPosition] = useState(topic?.position ?? 1);
+
+  const [prerequisites, setPrerequisites] = useState<ReadonlySet<string>>(new Set(topic?.prerequisite_ids));
+
+  const togglePrerequisite = (id: string) => {
+    const next = new Set(prerequisites);
+    if (!next.delete(id)) next.add(id);
+    setPrerequisites(next);
+  };
+
+  // Topics of later levels are offered only if they are chosen already
+  const possible = topics.filter(
+    (other) =>
+      other.id !== topic?.id &&
+      (CEFR_LEVELS.indexOf(other.level) <= CEFR_LEVELS.indexOf(level) || prerequisites.has(other.id)),
+  );
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
     if (!category || !title || !description) {
-      alert("Please fill in all fields");
       return;
     }
 
+    const prerequisite_ids = [...prerequisites];
     if (topic) {
-      onSave({ ...topic, level, category, title, description, order });
+      onSave({ ...topic, level, category, title, description, position, prerequisite_ids });
     } else {
-      onSave({ level, category, title, description, order });
+      onSave({ level, category, title, description, position, prerequisite_ids });
     }
   };
 
@@ -338,7 +370,7 @@ function TopicModal({
               Level
             </label>
             <div className="flex gap-2 flex-wrap">
-              {(["a1", "a2", "b1", "b2", "c1"] as const).map((lvl) => (
+              {CEFR_LEVELS.map((lvl) => (
                 <button
                   key={lvl}
                   type="button"
@@ -362,7 +394,9 @@ function TopicModal({
             </label>
             <select
               value={category}
-              onChange={(e) => setCategory(e.target.value)}
+              onChange={(e) =>
+                setCategory(categoryOptions.find(({ value }) => value === e.target.value)?.value ?? "")
+              }
               className="w-full px-2.5 md:px-3 py-1.5 md:py-2 text-sm border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent cursor-pointer"
               style={{ fontSize: "14px" }}
               required
@@ -370,9 +404,9 @@ function TopicModal({
               <option value="" style={{ fontSize: "14px", padding: "8px" }}>
                 Select a category...
               </option>
-              {categoryOptions.map((cat) => (
-                <option key={cat} value={cat} style={{ fontSize: "14px", padding: "8px" }}>
-                  {cat}
+              {categoryOptions.map(({ value, label }) => (
+                <option key={value} value={value} style={{ fontSize: "14px", padding: "8px" }}>
+                  {label}
                 </option>
               ))}
             </select>
@@ -415,13 +449,34 @@ function TopicModal({
             </label>
             <input
               type="number"
-              value={order}
-              onChange={(e) => setOrder(Number(e.target.value))}
+              value={position}
+              onChange={(e) => setPosition(Number(e.target.value))}
               className="w-full px-2.5 md:px-3 py-1.5 md:py-2 text-sm md:text-base border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-              min="1"
+              min="0"
               required
             />
           </div>
+
+          {possible.length > 0 && (
+            <fieldset>
+              <legend className="text-xs md:text-sm font-medium text-slate-700 mb-1.5 md:mb-2">
+                Topics that come before this one
+              </legend>
+              <div className="max-h-40 overflow-y-auto rounded-lg border border-slate-200 p-2 space-y-1 text-sm text-slate-700">
+                {possible.map((other) => (
+                  <label key={other.id} className="flex items-center gap-2">
+                    <input
+                      type="checkbox"
+                      checked={prerequisites.has(other.id)}
+                      onChange={() => togglePrerequisite(other.id)}
+                    />
+                    <span className="text-xs font-semibold text-slate-500">{other.level}</span>
+                    {other.title}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          )}
 
           {/* Actions */}
           <div className="flex gap-2 md:gap-3 pt-3 md:pt-4">

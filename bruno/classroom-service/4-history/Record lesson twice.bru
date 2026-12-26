@@ -1,0 +1,31 @@
+meta {
+  name: Record lesson twice
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{gateway}}/api/v1/lesson-history
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{teacher_token}}
+}
+
+body:json {
+  {
+    "student_id": "{{student_id}}",
+    "lesson_id": "{{lesson_id}}",
+    "date": "2027-03-15",
+    "topic": "Travel",
+    "duration": 60
+  }
+}
+
+tests {
+  test("answers 409", function () {
+    expect(res.getStatus()).to.equal(409);
+  });
+}

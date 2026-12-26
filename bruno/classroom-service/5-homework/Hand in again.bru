@@ -1,0 +1,28 @@
+meta {
+  name: Hand in again
+  type: http
+  seq: 9
+}
+
+post {
+  url: {{gateway}}/api/v1/homework/{{homework_id}}/submission
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{student_token}}
+}
+
+body:json {
+  {
+    "files": [],
+    "note": "Second version."
+  }
+}
+
+tests {
+  test("answers 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+}

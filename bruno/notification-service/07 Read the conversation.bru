@@ -1,0 +1,24 @@
+meta {
+  name: Read the conversation
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{gateway}}/api/v1/messages?student_id={{student_id}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{student_token}}
+}
+
+
+assert {
+  res.status: eq 200
+}
+
+tests {
+  test("lists the message", () => expect(res.body.total).to.be.above(0));
+}

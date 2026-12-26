@@ -1,0 +1,21 @@
+meta {
+  name: Count unread messages
+  type: http
+  seq: 8
+}
+
+get {
+  url: {{gateway}}/api/v1/messages/unread-count?student_id={{student_id}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{student_token}}
+}
+
+
+assert {
+  res.status: eq 200
+}
+

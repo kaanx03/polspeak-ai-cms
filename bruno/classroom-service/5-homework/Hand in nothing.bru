@@ -1,0 +1,27 @@
+meta {
+  name: Hand in nothing
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{gateway}}/api/v1/homework/{{homework_id}}/submission
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{student_token}}
+}
+
+body:json {
+  {
+    "files": []
+  }
+}
+
+tests {
+  test("answers 422", function () {
+    expect(res.getStatus()).to.equal(422);
+  });
+}

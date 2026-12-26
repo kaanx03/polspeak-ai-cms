@@ -1,0 +1,21 @@
+meta {
+  name: Student may not list history
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{gateway}}/api/v1/lesson-history
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{student_token}}
+}
+
+tests {
+  test("answers 403", function () {
+    expect(res.getStatus()).to.equal(403);
+  });
+}

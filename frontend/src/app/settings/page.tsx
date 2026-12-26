@@ -34,7 +34,7 @@ export default function SettingsPage() {
   useEffect(() => {
     getCurrentUser().then((user) => {
       if (user) {
-        setDisplayName(user.displayName);
+        setDisplayName(user.display_name);
         setEmail(user.email);
       }
     });
@@ -82,7 +82,7 @@ export default function SettingsPage() {
     setFormError("");
     setIsSaving(true);
     try {
-      await updateProfile({ displayName: displayName.trim() });
+      await updateProfile({ display_name: displayName.trim() });
       window.dispatchEvent(new Event("settings-updated"));
 
       if (changingPassword) {
@@ -113,7 +113,7 @@ export default function SettingsPage() {
         {/* Header */}
         <div className="sticky top-0 z-10 bg-white border-b border-[#e2e8f0]">
           <div className="px-3 md:px-6 py-4 md:py-5">
-            <div className="max-w-4xl mx-auto flex items-center justify-between gap-4">
+            <div className="max-w-4xl mx-auto flex items-center justify-between gap-4 pr-24 xl:pr-0">
               <div>
                 <h2 className="text-xl md:text-2xl lg:text-3xl font-bold text-[#1e293b] tracking-tight">Settings</h2>
                 <p className="text-[#64748b] text-xs md:text-sm mt-1 hidden sm:block">Manage your profile</p>

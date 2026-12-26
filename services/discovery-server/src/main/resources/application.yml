@@ -1,0 +1,21 @@
+spring:
+  application.name: discovery-server
+  threads.virtual.enabled: true
+
+server:
+  port: 8761
+  shutdown: graceful
+
+management.endpoints.web.exposure.include: health
+
+eureka:
+  client:
+    # There is one server, so it does not look for others.
+    register-with-eureka: false
+    fetch-registry: false
+  server:
+    # Forgets a copy that stopped without saying so after seconds instead of minutes. Eureka's
+    # protection against network failures would keep it in the list.
+    enable-self-preservation: false
+    eviction-interval-timer-in-ms: 5000
+    response-cache-update-interval-ms: 2000

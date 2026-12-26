@@ -1,0 +1,23 @@
+meta {
+  name: Publish it again
+  type: http
+  seq: 10
+}
+
+post {
+  url: {{gateway}}/api/v1/lessons/{{lesson_id}}/publish
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{teacher_token}}
+}
+
+body:json {
+  { "version": {{version}} }
+}
+
+assert {
+  res.status: eq 409
+}

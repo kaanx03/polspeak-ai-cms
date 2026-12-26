@@ -1,38 +1,16 @@
-import { apiFetch, withFallback } from "./http";
+import type { components } from "./generated/classroom";
+import { apiFetch, query, withFallback } from "./http";
 
-export interface HomeworkFile {
-  url: string;
-  name: string;
-  type: string;
-  storagePath?: string;
-}
+type Schemas = components["schemas"];
 
-export interface HomeworkLink {
-  url: string;
-  label: string;
-}
-
-export interface StudentHomework {
-  id: string;
-  student_id: string;
-  title: string;
-  description?: string;
-  type: "file" | "lesson";
-  teacher_files?: HomeworkFile[];
-  teacher_links?: HomeworkLink[];
-  student_files?: HomeworkFile[];
-  student_note?: string | null;
-  status?: "pending" | "submitted" | "graded";
-  grade?: string;
-  submitted_at?: string | null;
-  lesson_content_id?: string;
-  due_date?: string;
-  created_at?: string;
-}
+export type HomeworkFile = Schemas["HomeworkFile"];
+export type HomeworkLink = Schemas["HomeworkLink"];
+export type StudentHomework = Schemas["Homework"];
+export type NewHomework = Schemas["NewHomework"];
 
 export function fetchStudentHomework(studentId: string): Promise<StudentHomework[]> {
   return withFallback(
-    apiFetch<StudentHomework[]>(`/homework?studentId=${encodeURIComponent(studentId)}`),
+    apiFetch<StudentHomework[]>(`/homework${query({ student_id: studentId })}`),
     [],
     "Error fetching student homework",
   );
@@ -46,13 +24,13 @@ export function fetchHomeworkById(id: string): Promise<StudentHomework | null> {
   return withFallback(apiFetch<StudentHomework>(`/homework/${id}`), null, "Error fetching homework");
 }
 
-export function createStudentHomework(hw: Omit<StudentHomework, "id" | "created_at">): Promise<StudentHomework> {
+export function createStudentHomework(hw: NewHomework): Promise<StudentHomework> {
   return apiFetch<StudentHomework>("/homework", { method: "POST", body: hw });
 }
 
 export function updateStudentHomework(
   id: string,
-  updates: Partial<Omit<StudentHomework, "id" | "created_at">>,
+  updates: Schemas["HomeworkUpdate"],
 ): Promise<StudentHomework> {
   return apiFetch<StudentHomework>(`/homework/${id}`, { method: "PATCH", body: updates });
 }
@@ -74,8 +52,6 @@ export function gradeHomework(id: string, grade: string): Promise<StudentHomewor
   return apiFetch<StudentHomework>(`/homework/${id}/grade`, { method: "PUT", body: { grade } });
 }
 
-/** Deletes the homework together with its uploaded files. */
-export async function deleteStudentHomework(id: string): Promise<boolean> {
-  await apiFetch<void>(`/homework/${id}`, { method: "DELETE" });
-  return true;
+export function deleteStudentHomework(id: string): Promise<void> {
+  return apiFetch<void>(`/homework/${id}`, { method: "DELETE" });
 }

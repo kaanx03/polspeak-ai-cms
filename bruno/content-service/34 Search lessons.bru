@@ -1,0 +1,23 @@
+meta {
+  name: Search lessons
+  type: http
+  seq: 34
+}
+
+get {
+  url: {{gateway}}/api/v1/search?q=learning
+  body: none
+  auth: bearer
+}
+
+params:query {
+  q: learning
+}
+
+auth:bearer {
+  token: {{teacher_token}}
+}
+
+assert {
+  res.status: eq 200
+}

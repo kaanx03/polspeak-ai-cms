@@ -1,0 +1,26 @@
+meta {
+  name: Withdraw lesson
+  type: http
+  seq: 5
+}
+
+delete {
+  url: {{gateway}}/api/v1/assignments?lesson_id={{published_lesson_id}}&student_id={{student_id}}
+  body: none
+  auth: bearer
+}
+
+params:query {
+  lesson_id: {{published_lesson_id}}
+  student_id: {{student_id}}
+}
+
+auth:bearer {
+  token: {{teacher_token}}
+}
+
+tests {
+  test("answers 204", function () {
+    expect(res.getStatus()).to.equal(204);
+  });
+}

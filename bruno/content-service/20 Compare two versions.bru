@@ -1,0 +1,26 @@
+meta {
+  name: Compare two versions
+  type: http
+  seq: 20
+}
+
+get {
+  url: {{gateway}}/api/v1/lessons/{{lesson_id}}/versions/comparison?from=1&to=2
+  body: none
+  auth: bearer
+}
+
+params:query {
+  from: 1
+  to: 2
+}
+
+auth:bearer {
+  token: {{teacher_token}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.from: eq 1
+  res.body.to: eq 2
+}

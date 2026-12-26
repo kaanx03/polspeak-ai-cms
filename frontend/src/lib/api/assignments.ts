@@ -1,16 +1,14 @@
-import { apiFetch, withFallback } from "./http";
+import type { components } from "./generated/classroom";
+import { apiFetch, query, withFallback } from "./http";
 
-/** A lesson made available to a student ("shared lesson"). */
-export interface SharedLesson {
-  id: string;
-  lesson_content_id: string;
-  student_id: string;
-  shared_at?: string;
-}
+type Schemas = components["schemas"];
+
+/** A lesson made available to a student. It is `available` while the lesson is published. */
+export type SharedLesson = Schemas["Assignment"];
 
 export function fetchSharedLessonsForStudent(studentId: string): Promise<SharedLesson[]> {
   return withFallback(
-    apiFetch<SharedLesson[]>(`/assignments?studentId=${encodeURIComponent(studentId)}`),
+    apiFetch<SharedLesson[]>(`/assignments${query({ student_id: studentId })}`),
     [],
     "Error fetching shared lessons",
   );
@@ -18,7 +16,7 @@ export function fetchSharedLessonsForStudent(studentId: string): Promise<SharedL
 
 export function fetchStudentsForSharedLesson(lessonContentId: string): Promise<SharedLesson[]> {
   return withFallback(
-    apiFetch<SharedLesson[]>(`/assignments?lessonId=${encodeURIComponent(lessonContentId)}`),
+    apiFetch<SharedLesson[]>(`/assignments${query({ lesson_id: lessonContentId })}`),
     [],
     "Error fetching lesson assignments",
   );
@@ -32,10 +30,9 @@ export function shareLesson(lessonContentId: string, studentId: string): Promise
   });
 }
 
-export async function unshareLesson(lessonContentId: string, studentId: string): Promise<boolean> {
-  await apiFetch<void>(
-    `/assignments?lessonId=${encodeURIComponent(lessonContentId)}&studentId=${encodeURIComponent(studentId)}`,
+export function unshareLesson(lessonContentId: string, studentId: string): Promise<void> {
+  return apiFetch<void>(
+    `/assignments${query({ lesson_id: lessonContentId, student_id: studentId })}`,
     { method: "DELETE" },
   );
-  return true;
 }

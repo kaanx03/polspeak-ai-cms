@@ -1,0 +1,26 @@
+meta {
+  name: List too long range
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{gateway}}/api/v1/schedule/lessons?from=2027-01-01&to=2028-06-01
+  body: none
+  auth: bearer
+}
+
+params:query {
+  from: 2027-01-01
+  to: 2028-06-01
+}
+
+auth:bearer {
+  token: {{teacher_token}}
+}
+
+tests {
+  test("answers 422", function () {
+    expect(res.getStatus()).to.equal(422);
+  });
+}

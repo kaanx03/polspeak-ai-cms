@@ -1,0 +1,28 @@
+meta {
+  name: Create second login
+  type: http
+  seq: 10
+}
+
+post {
+  url: {{gateway}}/api/v1/students/{{student_id}}/account
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{teacher_token}}
+}
+
+body:json {
+  {
+    "email": "other@example.org",
+    "password": "{{new_student_password}}"
+  }
+}
+
+tests {
+  test("answers 409", function () {
+    expect(res.getStatus()).to.equal(409);
+  });
+}

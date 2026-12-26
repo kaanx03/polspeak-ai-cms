@@ -1,0 +1,1326 @@
+openapi: 3.0.3
+info:
+  title: content-service
+  description: Curriculum topics, lessons, files and search.
+  version: 1.0.0
+servers:
+  - url: http://localhost:8082
+security:
+  - bearer: []
+tags:
+  - name: Curriculum
+  - name: Lessons
+  - name: Versions
+  - name: Search
+  - name: Media
+  - name: Internal
+
+paths:
+  /api/v1/curriculum/topics:
+    get:
+      tags: [Curriculum]
+      operationId: listTopics
+      summary: List the own curriculum topics
+      parameters:
+        - { name: level, in: query, schema: { $ref: '#/components/schemas/CefrLevel' } }
+      responses:
+        '200':
+          description: Topics ordered by level and position
+          content:
+            application/json:
+              schema:
+                type: array
+                maxItems: 1000
+                items: { $ref: '#/components/schemas/Topic' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '429': { $ref: '#/components/responses/Problem' }
+    post:
+      tags: [Curriculum]
+      operationId: createTopic
+      summary: Create a curriculum topic
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NewTopic' }
+      responses:
+        '201': { $ref: '#/components/responses/Topic' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+        '429': { $ref: '#/components/responses/Problem' }
+  /api/v1/curriculum/topics/next:
+    post:
+      tags: [Curriculum]
+      operationId: suggestNextTopic
+      summary: Suggest the next topic for a student
+      description: >-
+        The first topic, by level and position, that is not covered although all its prerequisites
+        are. Nothing is changed; the covered topics are in the body because the list can be long.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CoveredTopics' }
+      responses:
+        '200':
+          description: The topic, or nothing if none is left
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TopicSuggestion' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '429': { $ref: '#/components/responses/Problem' }
+
+  /api/v1/curriculum/topics/without-lesson:
+    get:
+      tags: [Curriculum]
+      operationId: listTopicsWithoutLesson
+      summary: List the topics that have no lesson yet
+      responses:
+        '200':
+          description: Topics in the order of teaching
+          content:
+            application/json:
+              schema:
+                type: array
+                maxItems: 1000
+                items: { $ref: '#/components/schemas/Topic' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '429': { $ref: '#/components/responses/Problem' }
+
+  /api/v1/curriculum/topics/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      tags: [Curriculum]
+      operationId: getTopic
+      summary: Read a curriculum topic
+      responses:
+        '200': { $ref: '#/components/responses/Topic' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '429': { $ref: '#/components/responses/Problem' }
+    patch:
+      tags: [Curriculum]
+      operationId: updateTopic
+      summary: Change a curriculum topic
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TopicUpdate' }
+      responses:
+        '200': { $ref: '#/components/responses/Topic' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+        '429': { $ref: '#/components/responses/Problem' }
+    delete:
+      tags: [Curriculum]
+      operationId: deleteTopic
+      summary: Delete a curriculum topic
+      description: Lessons of the topic are kept and lose the link to it.
+      responses:
+        '204': { description: Deleted }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '429': { $ref: '#/components/responses/Problem' }
+
+  /api/v1/lessons:
+    get:
+      tags: [Lessons]
+      operationId: listLessons
+      summary: List the own lessons
+      description: Archived lessons are listed only with their status.
+      parameters:
+        - { name: level, in: query, schema: { $ref: '#/components/schemas/CefrLevel' } }
+        - { name: topic_id, in: query, schema: { type: string, format: uuid } }
+        - { name: status, in: query, schema: { $ref: '#/components/schemas/LessonStatus' } }
+        - { name: page, in: query, schema: { type: integer, minimum: 0, maximum: 100000, default: 0 } }
+        - { name: size, in: query, schema: { type: integer, minimum: 1, maximum: 200, default: 100 } }
+      responses:
+        '200':
+          description: One page of lessons, ordered by level and position
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LessonPage' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '429': { $ref: '#/components/responses/Problem' }
+    post:
+      tags: [Lessons]
+      operationId: createLesson
+      summary: Create a draft lesson
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NewLesson' }
+      responses:
+        '201': { $ref: '#/components/responses/Lesson' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+        '429': { $ref: '#/components/responses/Problem' }
+  /api/v1/lessons/order:
+    put:
+      tags: [Lessons]
+      operationId: reorderLessons
+      summary: Set the manual order of lessons
+      description: All positions are saved in one transaction. Lesson versions do not change.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: array
+              minItems: 1
+              maxItems: 500
+              items: { $ref: '#/components/schemas/LessonPosition' }
+      responses:
+        '204': { description: Saved }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+        '429': { $ref: '#/components/responses/Problem' }
+  /api/v1/lessons/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      tags: [Lessons]
+      operationId: getLesson
+      summary: Read a lesson with its modules
+      responses:
+        '200': { $ref: '#/components/responses/Lesson' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '429': { $ref: '#/components/responses/Problem' }
+    patch:
+      tags: [Lessons]
+      operationId: updateLesson
+      summary: Change a lesson
+      description: >-
+        A field that is not sent stays as it is. The request names the version it is based on,
+        and an outdated version gets 409. A published lesson stays published, so its modules
+        must remain complete.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LessonUpdate' }
+      responses:
+        '200': { $ref: '#/components/responses/Lesson' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+        '429': { $ref: '#/components/responses/Problem' }
+    delete:
+      tags: [Lessons]
+      operationId: deleteLesson
+      summary: Delete a lesson
+      responses:
+        '204': { description: Deleted }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '429': { $ref: '#/components/responses/Problem' }
+  /api/v1/lessons/{id}/publish:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      tags: [Lessons]
+      operationId: publishLesson
+      summary: Publish a draft
+      description: Every module must be complete. Errors name the module and the field.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/VersionReference' }
+      responses:
+        '200': { $ref: '#/components/responses/Lesson' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+        '429': { $ref: '#/components/responses/Problem' }
+  /api/v1/lessons/{id}/unpublish:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      tags: [Lessons]
+      operationId: unpublishLesson
+      summary: Return a published lesson to draft
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/VersionReference' }
+      responses:
+        '200': { $ref: '#/components/responses/Lesson' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+        '429': { $ref: '#/components/responses/Problem' }
+
+  /api/v1/lessons/{id}/archive:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      tags: [Lessons]
+      operationId: archiveLesson
+      summary: Archive a lesson
+      description: It leaves the lists and the search, and its students lose it.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/VersionReference' }
+      responses:
+        '200': { $ref: '#/components/responses/Lesson' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+        '429': { $ref: '#/components/responses/Problem' }
+
+  /api/v1/lessons/{id}/restore:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      tags: [Lessons]
+      operationId: restoreLesson
+      summary: Restore an archived lesson
+      description: It becomes a draft. Its students have to get it again.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/VersionReference' }
+      responses:
+        '200': { $ref: '#/components/responses/Lesson' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+        '429': { $ref: '#/components/responses/Problem' }
+
+  /api/v1/lessons/{id}/versions:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      tags: [Versions]
+      operationId: listLessonVersions
+      summary: List the saved versions of a lesson
+      responses:
+        '200':
+          description: At most 1000 versions, the newest first
+          content:
+            application/json:
+              schema:
+                type: array
+                maxItems: 1000
+                items: { $ref: '#/components/schemas/LessonVersion' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '429': { $ref: '#/components/responses/Problem' }
+
+  /api/v1/lessons/{id}/versions/comparison:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      - { name: from, in: query, required: true, schema: { type: integer, minimum: 1, maximum: 2147483647 } }
+      - { name: to, in: query, required: true, schema: { type: integer, minimum: 1, maximum: 2147483647 } }
+    get:
+      tags: [Versions]
+      operationId: compareLessonVersions
+      summary: Show what changed between two versions of a lesson
+      description: Capital letters and punctuation do not count as changed words.
+      responses:
+        '200':
+          description: The changes
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/VersionComparison' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '429': { $ref: '#/components/responses/Problem' }
+
+  /api/v1/media/files:
+    get:
+      tags: [Media]
+      operationId: listFiles
+      summary: List the files in the own library
+      responses:
+        '200':
+          description: Files, newest first
+          content:
+            application/json:
+              schema:
+                type: array
+                maxItems: 1000
+                items: { $ref: '#/components/schemas/MediaFile' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '429': { $ref: '#/components/responses/Problem' }
+    post:
+      tags: [Media]
+      operationId: uploadFile
+      summary: Upload a file
+      description: >-
+        Without learner_id the file goes to the library of the teacher. With it, the file is an
+        attachment that only this student and the teacher can open. The files of a student are
+        always attachments of their own.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file: { type: string, format: binary }
+                folder_id: { type: string, format: uuid }
+                learner_id: { type: string, format: uuid }
+      responses:
+        '201':
+          description: The stored file
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MediaFile' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '413': { $ref: '#/components/responses/Problem' }
+        '415': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+        '429': { $ref: '#/components/responses/Problem' }
+  /api/v1/media/files/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      tags: [Media]
+      operationId: openFile
+      summary: Read the content of a file
+      description: >-
+        For the owner, for the student it was sent to, and for students with an assigned lesson
+        that uses it. A Range header asks for a part.
+      parameters:
+        - name: download
+          in: query
+          description: Save the file instead of showing it
+          schema: { type: boolean, default: false }
+      responses:
+        '200':
+          description: The content
+          content:
+            '*/*':
+              schema: { type: string, format: binary }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '429': { $ref: '#/components/responses/Problem' }
+    patch:
+      tags: [Media]
+      operationId: updateFile
+      summary: Rename, move or pin a file of the library
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/MediaFileUpdate' }
+      responses:
+        '200':
+          description: The file
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MediaFile' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+        '429': { $ref: '#/components/responses/Problem' }
+    delete:
+      tags: [Media]
+      operationId: deleteFile
+      summary: Delete a file
+      responses:
+        '204': { description: Deleted }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '429': { $ref: '#/components/responses/Problem' }
+  /api/v1/media/files/{id}/lessons:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      tags: [Media]
+      operationId: listLessonsWithFile
+      summary: List the own lessons that use a file
+      responses:
+        '200':
+          description: Lessons ordered by title
+          content:
+            application/json:
+              schema:
+                type: array
+                maxItems: 100
+                items: { $ref: '#/components/schemas/LessonReference' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '429': { $ref: '#/components/responses/Problem' }
+  /api/v1/media/folders:
+    get:
+      tags: [Media]
+      operationId: listFolders
+      summary: List the own folders
+      responses:
+        '200':
+          description: Folders ordered by name
+          content:
+            application/json:
+              schema:
+                type: array
+                maxItems: 1000
+                items: { $ref: '#/components/schemas/Folder' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '429': { $ref: '#/components/responses/Problem' }
+    post:
+      tags: [Media]
+      operationId: createFolder
+      summary: Create a folder
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NewFolder' }
+      responses:
+        '201':
+          description: The folder
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Folder' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+        '429': { $ref: '#/components/responses/Problem' }
+  /api/v1/media/folders/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    patch:
+      tags: [Media]
+      operationId: updateFolder
+      summary: Change a folder
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/FolderUpdate' }
+      responses:
+        '200':
+          description: The folder
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Folder' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '429': { $ref: '#/components/responses/Problem' }
+    delete:
+      tags: [Media]
+      operationId: deleteFolder
+      summary: Delete a folder. The files in it stay in the library.
+      responses:
+        '204': { description: Deleted }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '429': { $ref: '#/components/responses/Problem' }
+  /api/v1/search:
+    get:
+      tags: [Search]
+      operationId: searchLessons
+      summary: Search the own lessons
+      description: >-
+        Looks in titles, descriptions and the text of all blocks. Different forms of a word are
+        found together. A change is found after a short delay.
+      parameters:
+        - { name: q, in: query, required: true, schema: { type: string, minLength: 1, maxLength: 200 } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 20 } }
+      responses:
+        '200':
+          description: The lessons, the best first
+          content:
+            application/json:
+              schema:
+                type: array
+                maxItems: 100
+                items: { $ref: '#/components/schemas/LessonListItem' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '429': { $ref: '#/components/responses/Problem' }
+  /internal/lessons/similar:
+    post:
+      tags: [Internal]
+      operationId: findSimilarLessons
+      summary: Lessons of a teacher about the same things as a text
+      description: Not reachable through the gateway.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RelatedLessonsRequest' }
+      responses:
+        '200':
+          description: At most 20 lessons, the best first
+          content:
+            application/json:
+              schema:
+                type: array
+                maxItems: 20
+                items: { $ref: '#/components/schemas/LessonExcerpt' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+  /internal/lessons/duplicates:
+    post:
+      tags: [Internal]
+      operationId: findDuplicateLessons
+      summary: Lessons of a teacher that say nearly the same as a text
+      description: Not reachable through the gateway.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RelatedLessonsRequest' }
+      responses:
+        '200':
+          description: At most 20 lessons, the most similar first
+          content:
+            application/json:
+              schema:
+                type: array
+                maxItems: 20
+                items: { $ref: '#/components/schemas/LessonDuplicate' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+  /internal/lessons/{id}/summary:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      - { name: owner_id, in: query, required: true, schema: { type: string, format: uuid } }
+    get:
+      tags: [Internal]
+      operationId: getLessonSummary
+      summary: Lesson facts for other services
+      description: Not reachable through the gateway. A different owner gets 404.
+      responses:
+        '200':
+          description: The lesson
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LessonSummary' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /internal/topics/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      - { name: owner_id, in: query, required: true, schema: { type: string, format: uuid } }
+    get:
+      tags: [Internal]
+      operationId: getTopicContext
+      summary: Topic facts for other services
+      description: Not reachable through the gateway. A different owner gets 404.
+      responses:
+        '200':
+          description: The topic
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TopicContext' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+
+components:
+  securitySchemes:
+    bearer: { type: http, scheme: bearer, bearerFormat: JWT }
+  responses:
+    Topic:
+      description: The curriculum topic
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Topic' }
+    Lesson:
+      description: The lesson
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Lesson' }
+    Problem:
+      description: Problem details (RFC 9457)
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+  schemas:
+    CefrLevel: { type: string, enum: [A1, A2, B1, B2, C1, C2] }
+    LessonStatus: { type: string, enum: [DRAFT, PUBLISHED, ARCHIVED] }
+    MediaType: { type: string, enum: [PDF, IMAGE, AUDIO, VIDEO, DOCUMENT] }
+    LessonOrigin: { type: string, enum: [MANUAL, AI] }
+    TopicCategory: { type: string, enum: [GRAMMAR, VOCABULARY, SPEAKING, LISTENING, READING, WRITING, CULTURE] }
+    Topic:
+      type: object
+      required: [id, level, category, title, description, position, prerequisite_ids, created_at, updated_at]
+      properties:
+        id: { type: string, format: uuid }
+        level: { $ref: '#/components/schemas/CefrLevel' }
+        category: { $ref: '#/components/schemas/TopicCategory' }
+        title: { type: string, maxLength: 200 }
+        description: { type: string, maxLength: 2000 }
+        position: { type: integer, minimum: 0, maximum: 100000 }
+        prerequisite_ids: { type: array, maxItems: 100, uniqueItems: true, items: { type: string, format: uuid } }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+    NewTopic:
+      type: object
+      required: [level, category, title]
+      properties:
+        level: { $ref: '#/components/schemas/CefrLevel' }
+        category: { $ref: '#/components/schemas/TopicCategory' }
+        title: { type: string, minLength: 1, maxLength: 200, pattern: '.*\S.*' }
+        description: { type: string, maxLength: 2000 }
+        position: { type: integer, minimum: 0, maximum: 100000 }
+        prerequisite_ids: { type: array, maxItems: 100, uniqueItems: true, items: { type: string, format: uuid } }
+    TopicUpdate:
+      type: object
+      minProperties: 1
+      properties:
+        level: { $ref: '#/components/schemas/CefrLevel' }
+        category: { $ref: '#/components/schemas/TopicCategory' }
+        title: { type: string, minLength: 1, maxLength: 200, pattern: '.*\S.*' }
+        description: { type: string, maxLength: 2000 }
+        position: { type: integer, minimum: 0, maximum: 100000 }
+        prerequisite_ids: { type: array, maxItems: 100, uniqueItems: true, items: { type: string, format: uuid } }
+    CoveredTopics:
+      type: object
+      required: [covered_topic_ids]
+      properties:
+        covered_topic_ids: { type: array, maxItems: 500, uniqueItems: true, items: { type: string, format: uuid } }
+    TopicSuggestion:
+      type: object
+      properties:
+        topic: { $ref: '#/components/schemas/Topic' }
+    TopicContext:
+      type: object
+      required: [id, owner_id, level, category, title, description]
+      properties:
+        id: { type: string, format: uuid }
+        owner_id: { type: string, format: uuid }
+        level: { $ref: '#/components/schemas/CefrLevel' }
+        category: { $ref: '#/components/schemas/TopicCategory' }
+        title: { type: string, maxLength: 200 }
+        description: { type: string, maxLength: 2000 }
+    Lesson:
+      type: object
+      required: [id, level, title, description, status, origin, position, modules, version, created_at, updated_at]
+      properties:
+        id: { type: string, format: uuid }
+        level: { $ref: '#/components/schemas/CefrLevel' }
+        title: { type: string, maxLength: 200 }
+        description: { type: string, maxLength: 2000 }
+        topic_id: { type: string, format: uuid, nullable: true }
+        topic_title: { type: string, maxLength: 200, nullable: true }
+        status: { $ref: '#/components/schemas/LessonStatus' }
+        origin: { $ref: '#/components/schemas/LessonOrigin' }
+        position: { type: integer, minimum: 0, maximum: 100000 }
+        modules:
+          type: array
+          maxItems: 100
+          items: { $ref: '#/components/schemas/Module' }
+        version: { type: integer, minimum: 0, maximum: 2147483647 }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+    LessonListItem:
+      type: object
+      required: [id, level, title, description, status, origin, position, module_count, version, created_at, updated_at]
+      properties:
+        id: { type: string, format: uuid }
+        level: { $ref: '#/components/schemas/CefrLevel' }
+        title: { type: string, maxLength: 200 }
+        description: { type: string, maxLength: 2000 }
+        topic_id: { type: string, format: uuid, nullable: true }
+        topic_title: { type: string, maxLength: 200, nullable: true }
+        status: { $ref: '#/components/schemas/LessonStatus' }
+        origin: { $ref: '#/components/schemas/LessonOrigin' }
+        position: { type: integer, minimum: 0, maximum: 100000 }
+        module_count: { type: integer, minimum: 0, maximum: 100 }
+        version: { type: integer, minimum: 0, maximum: 2147483647 }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+    LessonPage:
+      type: object
+      required: [items, page, size, total]
+      properties:
+        items:
+          type: array
+          maxItems: 200
+          items: { $ref: '#/components/schemas/LessonListItem' }
+        page: { type: integer, minimum: 0, maximum: 100000 }
+        size: { type: integer, minimum: 1, maximum: 200 }
+        total: { type: integer, format: int64, minimum: 0 }
+    NewLesson:
+      type: object
+      required: [level, title]
+      properties:
+        level: { $ref: '#/components/schemas/CefrLevel' }
+        title: { type: string, minLength: 1, maxLength: 200, pattern: '.*\S.*' }
+        description: { type: string, maxLength: 2000 }
+        topic_id: { type: string, format: uuid, nullable: true }
+        modules:
+          type: array
+          maxItems: 100
+          items: { $ref: '#/components/schemas/Module' }
+    LessonUpdate:
+      type: object
+      required: [version]
+      properties:
+        version: { type: integer, minimum: 0, maximum: 2147483647 }
+        level: { $ref: '#/components/schemas/CefrLevel' }
+        title: { type: string, minLength: 1, maxLength: 200, pattern: '.*\S.*' }
+        description: { type: string, maxLength: 2000 }
+        topic_id: { type: string, format: uuid, nullable: true }
+        modules:
+          type: array
+          nullable: true
+          maxItems: 100
+          description: Replaces all modules. If not sent, they are kept. An empty list or null removes them.
+          items: { $ref: '#/components/schemas/Module' }
+    LessonVersion:
+      type: object
+      required: [number, ai_draft, title, created_at]
+      properties:
+        number: { type: integer, minimum: 1 }
+        ai_draft: { type: boolean, description: The state in which the AI delivered the lesson. }
+        title: { type: string, maxLength: 200 }
+        created_at: { type: string, format: date-time }
+    TextRun:
+      type: object
+      required: [change, text]
+      properties:
+        change: { type: string, enum: [KEPT, REMOVED, ADDED] }
+        text: { type: string }
+    FieldChange:
+      type: object
+      required: [field, text]
+      properties:
+        field: { type: string, enum: [TITLE, DESCRIPTION, LEVEL, TOPIC] }
+        text: { type: array, items: { $ref: '#/components/schemas/TextRun' } }
+    BlockChange:
+      type: object
+      required: [module_id, type, change, text]
+      properties:
+        module_id: { type: string }
+        type: { type: string }
+        change:
+          type: string
+          enum: [ADDED, REMOVED, MOVED, CHANGED]
+          description: >-
+            A changed block without changed words has other settings, files or correct answers. A
+            moved block can have changed words too.
+        text: { type: array, items: { $ref: '#/components/schemas/TextRun' } }
+    VersionComparison:
+      type: object
+      required: [from, to, fields, blocks]
+      properties:
+        from: { type: integer }
+        to: { type: integer }
+        fields: { type: array, items: { $ref: '#/components/schemas/FieldChange' } }
+        blocks: { type: array, items: { $ref: '#/components/schemas/BlockChange' } }
+        ai_draft_kept:
+          type: number
+          format: double
+          minimum: 0
+          maximum: 1
+          description: >-
+            Share of the words of the AI draft that the second version still has. Missing if the
+            lesson was not generated.
+    VersionReference:
+      type: object
+      required: [version]
+      properties:
+        version: { type: integer, minimum: 0, maximum: 2147483647 }
+    LessonPosition:
+      type: object
+      required: [id, position]
+      properties:
+        id: { type: string, format: uuid }
+        position: { type: integer, minimum: 0, maximum: 100000 }
+    RelatedLessonsRequest:
+      type: object
+      required: [owner_id, text]
+      properties:
+        owner_id: { type: string, format: uuid }
+        text: { type: string, maxLength: 200000 }
+    LessonExcerpt:
+      type: object
+      required: [id, level, title, excerpt, score]
+      properties:
+        id: { type: string, format: uuid }
+        level: { $ref: '#/components/schemas/CefrLevel' }
+        title: { type: string, maxLength: 200 }
+        excerpt: { type: string, maxLength: 3000, description: The beginning of the text }
+        score: { type: number, format: double, minimum: 0 }
+    LessonDuplicate:
+      type: object
+      required: [id, title, similarity]
+      properties:
+        id: { type: string, format: uuid }
+        title: { type: string, maxLength: 200 }
+        similarity: { type: number, format: double, minimum: 0, maximum: 1 }
+    LessonSummary:
+      type: object
+      required: [id, owner_id, level, title, status]
+      properties:
+        id: { type: string, format: uuid }
+        owner_id: { type: string, format: uuid }
+        level: { $ref: '#/components/schemas/CefrLevel' }
+        title: { type: string, maxLength: 200 }
+        status: { $ref: '#/components/schemas/LessonStatus' }
+
+    MediaFile:
+      type: object
+      required: [id, name, type, size, url, is_pinned, created_at]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        type: { $ref: '#/components/schemas/MediaType' }
+        size: { type: integer, format: int64, description: Bytes }
+        url: { type: string, description: "The address to use in lessons, homework and messages" }
+        is_pinned: { type: boolean }
+        folder_id: { type: string, format: uuid }
+        created_at: { type: string, format: date-time }
+    MediaFileUpdate:
+      type: object
+      properties:
+        name: { type: string, minLength: 1, maxLength: 255, pattern: '.*\S.*' }
+        folder_id: { type: string, format: uuid, nullable: true, description: "null moves the file out of its folder." }
+        is_pinned: { type: boolean }
+    LessonReference:
+      type: object
+      required: [id, title, level]
+      properties:
+        id: { type: string, format: uuid }
+        title: { type: string }
+        level: { $ref: '#/components/schemas/CefrLevel' }
+    Folder:
+      type: object
+      required: [id, name, color, created_at]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        color: { type: string }
+        created_at: { type: string, format: date-time }
+    NewFolder:
+      type: object
+      required: [name, color]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 100, pattern: '.*\S.*' }
+        color: { type: string, minLength: 1, maxLength: 40 }
+    FolderUpdate:
+      type: object
+      properties:
+        name: { type: string, minLength: 1, maxLength: 100, pattern: '.*\S.*' }
+        color: { type: string, minLength: 1, maxLength: 40 }
+    Module:
+      description: One block of a lesson. The field type selects the schema.
+      oneOf:
+        - $ref: '#/components/schemas/SectionModule'
+        - $ref: '#/components/schemas/TextModule'
+        - $ref: '#/components/schemas/FillInBlankModule'
+        - $ref: '#/components/schemas/InlineChoiceModule'
+        - $ref: '#/components/schemas/QuizModule'
+        - $ref: '#/components/schemas/TrueFalseModule'
+        - $ref: '#/components/schemas/MatchingModule'
+        - $ref: '#/components/schemas/VocabularyModule'
+        - $ref: '#/components/schemas/ImageChoiceModule'
+        - $ref: '#/components/schemas/ImageModule'
+        - $ref: '#/components/schemas/AudioModule'
+        - $ref: '#/components/schemas/PdfModule'
+        - $ref: '#/components/schemas/YoutubeModule'
+        - $ref: '#/components/schemas/LinkModule'
+        - $ref: '#/components/schemas/WordwallModule'
+        - $ref: '#/components/schemas/MiroModule'
+        - $ref: '#/components/schemas/QuizletModule'
+        - $ref: '#/components/schemas/GeniallyModule'
+        - $ref: '#/components/schemas/BaamboozleModule'
+      discriminator:
+        propertyName: type
+        mapping:
+          section: '#/components/schemas/SectionModule'
+          text: '#/components/schemas/TextModule'
+          fill_in_blank: '#/components/schemas/FillInBlankModule'
+          inline_choice: '#/components/schemas/InlineChoiceModule'
+          quiz: '#/components/schemas/QuizModule'
+          true_false: '#/components/schemas/TrueFalseModule'
+          matching: '#/components/schemas/MatchingModule'
+          vocabulary: '#/components/schemas/VocabularyModule'
+          image_choice: '#/components/schemas/ImageChoiceModule'
+          image: '#/components/schemas/ImageModule'
+          audio: '#/components/schemas/AudioModule'
+          pdf: '#/components/schemas/PdfModule'
+          youtube: '#/components/schemas/YoutubeModule'
+          link: '#/components/schemas/LinkModule'
+          wordwall: '#/components/schemas/WordwallModule'
+          miro: '#/components/schemas/MiroModule'
+          quizlet: '#/components/schemas/QuizletModule'
+          genially: '#/components/schemas/GeniallyModule'
+          baamboozle: '#/components/schemas/BaamboozleModule'
+    SectionModule:
+      type: object
+      required: [id, type]
+      properties:
+        id: { type: string, minLength: 1, maxLength: 64 }
+        type: { type: string, maxLength: 20, description: section }
+        title: { type: string, maxLength: 200 }
+    TextModule:
+      type: object
+      required: [id, type]
+      properties:
+        id: { type: string, minLength: 1, maxLength: 64 }
+        type: { type: string, maxLength: 20, description: text }
+        text: { type: string, maxLength: 20000, description: 'Simple markup, never HTML.' }
+        background_color: { type: string, maxLength: 7, pattern: '^#[0-9a-fA-F]{6}$' }
+    FillInBlankModule:
+      type: object
+      required: [id, type, blanks]
+      properties:
+        id: { type: string, minLength: 1, maxLength: 64 }
+        type: { type: string, maxLength: 20, description: fill_in_blank }
+        text:
+          type: string
+          maxLength: 5000
+          description: 'Holds numbered placeholders such as {{1}}. Placeholder {{n}} stands for item n of blanks.'
+        blanks:
+          type: array
+          maxItems: 50
+          items: { $ref: '#/components/schemas/TextBlank' }
+    TextBlank:
+      type: object
+      required: [id]
+      properties:
+        id: { type: string, minLength: 1, maxLength: 64 }
+        answer: { type: string, maxLength: 200 }
+        alternatives:
+          type: array
+          maxItems: 10
+          description: Other answers that also count as correct.
+          items: { type: string, maxLength: 200 }
+    InlineChoiceModule:
+      type: object
+      required: [id, type, sentences]
+      properties:
+        id: { type: string, minLength: 1, maxLength: 64 }
+        type: { type: string, maxLength: 20, description: inline_choice }
+        title: { type: string, maxLength: 200 }
+        sentences:
+          type: array
+          maxItems: 50
+          items: { $ref: '#/components/schemas/InlineChoiceSentence' }
+    InlineChoiceSentence:
+      type: object
+      required: [id, blanks]
+      properties:
+        id: { type: string, minLength: 1, maxLength: 64 }
+        text:
+          type: string
+          maxLength: 1000
+          description: 'Holds numbered placeholders such as {{1}}. Placeholder {{n}} stands for item n of blanks.'
+        blanks:
+          type: array
+          maxItems: 20
+          items: { $ref: '#/components/schemas/ChoiceBlank' }
+    ChoiceBlank:
+      type: object
+      required: [id, options]
+      properties:
+        id: { type: string, minLength: 1, maxLength: 64 }
+        options:
+          type: array
+          maxItems: 10
+          description: All choices, including the correct one.
+          items: { type: string, maxLength: 200 }
+        correct_option: { type: string, maxLength: 200, description: Equals one of the options. }
+    QuizModule:
+      type: object
+      required: [id, type, options]
+      properties:
+        id: { type: string, minLength: 1, maxLength: 64 }
+        type: { type: string, maxLength: 20, description: quiz }
+        question: { type: string, maxLength: 2000 }
+        options:
+          type: array
+          maxItems: 10
+          items: { $ref: '#/components/schemas/QuizOption' }
+        image_url: { type: string, maxLength: 2000 }
+        image_name: { type: string, maxLength: 255 }
+        audio_url: { type: string, maxLength: 2000 }
+        audio_name: { type: string, maxLength: 255 }
+    QuizOption:
+      type: object
+      required: [id]
+      properties:
+        id: { type: string, minLength: 1, maxLength: 64 }
+        text: { type: string, maxLength: 500 }
+        correct: { type: boolean }
+    TrueFalseModule:
+      type: object
+      required: [id, type, statements]
+      properties:
+        id: { type: string, minLength: 1, maxLength: 64 }
+        type: { type: string, maxLength: 20, description: true_false }
+        title: { type: string, maxLength: 200 }
+        statements:
+          type: array
+          maxItems: 50
+          items: { $ref: '#/components/schemas/TrueFalseStatement' }
+    TrueFalseStatement:
+      type: object
+      required: [id]
+      properties:
+        id: { type: string, minLength: 1, maxLength: 64 }
+        statement: { type: string, maxLength: 1000 }
+        is_true: { type: boolean }
+    MatchingType: { type: string, enum: [WORD_DEFINITION, WORD_IMAGE] }
+    MatchingModule:
+      type: object
+      required: [id, type, pairs]
+      properties:
+        id: { type: string, minLength: 1, maxLength: 64 }
+        type: { type: string, maxLength: 20, description: matching }
+        matching_type: { $ref: '#/components/schemas/MatchingType' }
+        pairs:
+          type: array
+          maxItems: 50
+          items: { $ref: '#/components/schemas/MatchingPair' }
+    MatchingPair:
+      type: object
+      required: [id]
+      properties:
+        id: { type: string, minLength: 1, maxLength: 64 }
+        left: { type: string, maxLength: 500 }
+        right: { type: string, maxLength: 500, description: Used by WORD_DEFINITION. }
+        right_image_url: { type: string, maxLength: 2000, description: Used by WORD_IMAGE. }
+    VocabularyModule:
+      type: object
+      required: [id, type, items]
+      properties:
+        id: { type: string, minLength: 1, maxLength: 64 }
+        type: { type: string, maxLength: 20, description: vocabulary }
+        title: { type: string, maxLength: 200 }
+        items:
+          type: array
+          maxItems: 100
+          items: { $ref: '#/components/schemas/VocabularyItem' }
+    VocabularyItem:
+      type: object
+      required: [id]
+      properties:
+        id: { type: string, minLength: 1, maxLength: 64 }
+        word: { type: string, maxLength: 200 }
+        definition: { type: string, maxLength: 1000 }
+        image_url: { type: string, maxLength: 2000 }
+        image_name: { type: string, maxLength: 255 }
+        audio_url: { type: string, maxLength: 2000 }
+        audio_name: { type: string, maxLength: 255 }
+    ImageChoiceModule:
+      type: object
+      required: [id, type, items]
+      properties:
+        id: { type: string, minLength: 1, maxLength: 64 }
+        type: { type: string, maxLength: 20, description: image_choice }
+        title: { type: string, maxLength: 200 }
+        items:
+          type: array
+          maxItems: 30
+          items: { $ref: '#/components/schemas/ImageChoiceItem' }
+    ImageChoiceItem:
+      type: object
+      required: [id, options]
+      properties:
+        id: { type: string, minLength: 1, maxLength: 64 }
+        image_url: { type: string, maxLength: 2000 }
+        image_name: { type: string, maxLength: 255 }
+        options:
+          type: array
+          maxItems: 10
+          description: All choices, including the correct one.
+          items: { type: string, maxLength: 200 }
+        correct_option: { type: string, maxLength: 200, description: Equals one of the options. }
+    ImageOrientation: { type: string, enum: [LANDSCAPE, PORTRAIT] }
+    ImageModule:
+      type: object
+      required: [id, type, items]
+      properties:
+        id: { type: string, minLength: 1, maxLength: 64 }
+        type: { type: string, maxLength: 20, description: image }
+        items:
+          type: array
+          maxItems: 30
+          items: { $ref: '#/components/schemas/ImageItem' }
+    ImageItem:
+      type: object
+      required: [id]
+      properties:
+        id: { type: string, minLength: 1, maxLength: 64 }
+        image_url: { type: string, maxLength: 2000 }
+        image_name: { type: string, maxLength: 255 }
+        caption: { type: string, maxLength: 500 }
+        orientation: { $ref: '#/components/schemas/ImageOrientation' }
+    AudioPlayMode: { type: string, enum: [CONTROLS, CLICK] }
+    AudioModule:
+      type: object
+      required: [id, type, items]
+      properties:
+        id: { type: string, minLength: 1, maxLength: 64 }
+        type: { type: string, maxLength: 20, description: audio }
+        play_mode: { $ref: '#/components/schemas/AudioPlayMode' }
+        items:
+          type: array
+          maxItems: 30
+          items: { $ref: '#/components/schemas/AudioItem' }
+    AudioItem:
+      type: object
+      required: [id]
+      properties:
+        id: { type: string, minLength: 1, maxLength: 64 }
+        audio_url: { type: string, maxLength: 2000 }
+        audio_name: { type: string, maxLength: 255 }
+        title: { type: string, maxLength: 200 }
+    PdfModule:
+      type: object
+      required: [id, type]
+      properties:
+        id: { type: string, minLength: 1, maxLength: 64 }
+        type: { type: string, maxLength: 20, description: pdf }
+        url: { type: string, maxLength: 2000 }
+        name: { type: string, maxLength: 255 }
+    YoutubeModule:
+      type: object
+      required: [id, type]
+      properties:
+        id: { type: string, minLength: 1, maxLength: 64 }
+        type: { type: string, maxLength: 20, description: youtube }
+        url: { type: string, maxLength: 2000 }
+        title: { type: string, maxLength: 200 }
+    LinkModule:
+      type: object
+      required: [id, type]
+      properties:
+        id: { type: string, minLength: 1, maxLength: 64 }
+        type: { type: string, maxLength: 20, description: link }
+        url: { type: string, maxLength: 2000, description: Any https address. Embed code is not accepted. }
+        height: { type: integer, minimum: 100, maximum: 2000 }
+    WordwallModule:
+      type: object
+      required: [id, type]
+      properties:
+        id: { type: string, minLength: 1, maxLength: 64 }
+        type: { type: string, maxLength: 20, description: wordwall }
+        url: { type: string, maxLength: 2000, description: Embed address. Embed code is not accepted. }
+    MiroModule:
+      type: object
+      required: [id, type]
+      properties:
+        id: { type: string, minLength: 1, maxLength: 64 }
+        type: { type: string, maxLength: 20, description: miro }
+        url: { type: string, maxLength: 2000 }
+    QuizletModule:
+      type: object
+      required: [id, type]
+      properties:
+        id: { type: string, minLength: 1, maxLength: 64 }
+        type: { type: string, maxLength: 20, description: quizlet }
+        url: { type: string, maxLength: 2000, description: Embed address. Embed code is not accepted. }
+    GeniallyModule:
+      type: object
+      required: [id, type]
+      properties:
+        id: { type: string, minLength: 1, maxLength: 64 }
+        type: { type: string, maxLength: 20, description: genially }
+        url: { type: string, maxLength: 2000 }
+    BaamboozleModule:
+      type: object
+      required: [id, type]
+      properties:
+        id: { type: string, minLength: 1, maxLength: 64 }
+        type: { type: string, maxLength: 20, description: baamboozle }
+        url: { type: string, maxLength: 2000 }
+
+    Problem:
+      type: object
+      properties:
+        type: { type: string, maxLength: 2000 }
+        title: { type: string, maxLength: 200 }
+        status: { type: integer, minimum: 100, maximum: 599 }
+        detail: { type: string, maxLength: 2000 }
+        instance: { type: string, maxLength: 2000 }
+        errors:
+          type: array
+          maxItems: 100
+          items: { $ref: '#/components/schemas/FieldError' }
+    FieldError:
+      type: object
+      description: The position (from 1), id and type are present if a module is at fault.
+      required: [field, message]
+      properties:
+        position: { type: integer, minimum: 1, maximum: 100 }
+        module_id: { type: string, maxLength: 64 }
+        type: { type: string, maxLength: 20 }
+        field: { type: string, maxLength: 200 }
+        message: { type: string, maxLength: 500 }

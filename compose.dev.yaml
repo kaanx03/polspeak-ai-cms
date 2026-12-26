@@ -1,0 +1,9 @@
+# For writing code: opens PostgreSQL, Redis and Kafka to services that run outside Docker.
+#   docker compose -f compose.yaml -f compose.dev.yaml up -d --wait postgres redis kafka
+services:
+  postgres:
+    ports: ["127.0.0.1:${POSTGRES_PORT:-5432}:5432"]
+  redis:
+    ports: ["127.0.0.1:${REDIS_PORT:-6379}:6379"]
+  kafka:
+    ports: ["127.0.0.1:${KAFKA_PORT:-9092}:9092"]

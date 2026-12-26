@@ -1,0 +1,26 @@
+meta {
+  name: Save a forbidden address
+  type: http
+  seq: 6
+}
+
+patch {
+  url: {{gateway}}/api/v1/lessons/{{lesson_id}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{teacher_token}}
+}
+
+body:json {
+  {
+    "version": {{version}},
+    "modules": [{ "id": "board", "type": "miro", "url": "https://example.org/board" }]
+  }
+}
+
+assert {
+  res.status: eq 422
+}

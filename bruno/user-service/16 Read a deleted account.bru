@@ -1,0 +1,19 @@
+meta {
+  name: Read a deleted account
+  type: http
+  seq: 16
+}
+
+get {
+  url: {{gateway}}/api/v1/users/{{new_user}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{admin_token}}
+}
+
+assert {
+  res.status: eq 404
+}

@@ -1,0 +1,24 @@
+description: Lessons of the named teacher that nearly repeat a text
+request:
+  method: POST
+  urlPath: /internal/lessons/duplicates
+  headers:
+    Authorization: Bearer service
+    Content-Type: application/json
+  body:
+    owner_id: 00000000-0000-4000-8000-000000000001
+    text: Past simple
+  matchers:
+    headers:
+      - key: Authorization
+        regex: "Bearer .+"
+      - key: Content-Type
+        regex: "application/json.*"
+response:
+  status: 200
+  headers:
+    Content-Type: application/json
+  body:
+    - id: 7a0f5a3e-2f0b-4c43-8a0e-5b6c7d8e9f01
+      title: Past simple
+      similarity: 0.75

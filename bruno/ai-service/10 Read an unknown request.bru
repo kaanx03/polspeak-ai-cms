@@ -1,0 +1,21 @@
+meta {
+  name: Read an unknown request
+  type: http
+  seq: 10
+}
+
+get {
+  url: {{gateway}}/api/v1/ai/generations/00000000-0000-0000-0000-000000000000
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{teacher_token}}
+}
+
+tests {
+  test("answers 404", function () {
+    expect(res.getStatus()).to.equal(404);
+  });
+}

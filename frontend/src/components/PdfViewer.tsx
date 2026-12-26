@@ -7,7 +7,7 @@ interface PdfViewerProps {
 }
 
 /**
- * Renders a PDF with the browser's built-in viewer. Files are served by the media-service
+ * Renders a PDF with the browser's built-in viewer. Files are served by content-service
  * on the same origin, so no third-party viewer is needed (and no file URL leaves the app).
  */
 export default function PdfViewer({ url, className = "", title = "PDF document" }: PdfViewerProps) {

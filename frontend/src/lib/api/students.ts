@@ -1,36 +1,14 @@
+import type { components } from "./generated/classroom";
 import { apiFetch, withFallback } from "./http";
 
-export interface RecurringSchedule {
-  day: number;
-  startTime: string;
-  endTime: string;
-  duration: number;
-}
+type Schemas = components["schemas"];
 
-export interface Student {
-  id: string;
-  name: string;
-  initials: string;
-  color: string;
-  level: string;
-  status: "active" | "paused";
-  group_id?: string;
-  email?: string;
-  phone?: string;
-  parent_name?: string;
-  parent_email?: string;
-  parent_phone?: string;
-  notes?: string;
-  recurring_schedule?: RecurringSchedule;
-  topics_covered: string[];
-  custom_topics: string[];
-  /** Login account of the student (owned by the user-service). */
-  user_id?: string;
-  created_at?: string;
-  updated_at?: string;
-}
-
-export type NewStudent = Omit<Student, "id" | "created_at" | "updated_at">;
+/** The weekly lesson time in a profile, or null. `duration` is calculated by the server. */
+export type RecurringSchedule = NonNullable<Schemas["RecurringSchedule"]>;
+export type Weekday = Schemas["Weekday"];
+export type Student = Schemas["Student"];
+export type NewStudent = Schemas["NewStudent"];
+export type StudentUpdate = Schemas["StudentUpdate"];
 
 export function fetchStudents(): Promise<Student[]> {
   return withFallback(apiFetch<Student[]>("/students"), [], "Error fetching students");
@@ -53,7 +31,7 @@ export function createStudent(student: NewStudent): Promise<Student> {
   return apiFetch<Student>("/students", { method: "POST", body: student });
 }
 
-export function updateStudent(id: string, updates: Partial<Student>): Promise<Student> {
+export function updateStudent(id: string, updates: StudentUpdate): Promise<Student> {
   return apiFetch<Student>(`/students/${id}`, { method: "PATCH", body: updates });
 }
 
@@ -63,18 +41,17 @@ export function removeStudentFromGroup(id: string): Promise<Student> {
 }
 
 /**
- * Deletes the learner profile. The backend removes the login account, homework,
- * lesson assignments and uploaded files in the same operation.
+ * Deletes the learner profile. The login account, homework, lesson assignments and
+ * messages are removed as well, a moment later.
  */
-export async function deleteStudent(id: string): Promise<boolean> {
-  await apiFetch<void>(`/students/${id}`, { method: "DELETE" });
-  return true;
+export function deleteStudent(id: string): Promise<void> {
+  return apiFetch<void>(`/students/${id}`, { method: "DELETE" });
 }
 
 /** Creates the login account of a student (email + initial password chosen by the teacher). */
 export function createStudentAccount(
   studentId: string,
-  credentials: { email: string; password: string },
-): Promise<{ userId: string; email: string }> {
+  credentials: Schemas["NewStudentAccount"],
+): Promise<Schemas["StudentAccount"]> {
   return apiFetch(`/students/${studentId}/account`, { method: "POST", body: credentials });
 }

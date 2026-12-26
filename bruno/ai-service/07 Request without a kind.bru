@@ -1,0 +1,30 @@
+meta {
+  name: Request without a kind
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{gateway}}/api/v1/ai/generations
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{teacher_token}}
+}
+
+body:json {
+  {
+    "level": "B1",
+    "topic_id": "{{topic_id}}",
+    "length": "SHORT",
+    "module_types": []
+  }
+}
+
+tests {
+  test("answers 400", function () {
+    expect(res.getStatus()).to.equal(400);
+  });
+}

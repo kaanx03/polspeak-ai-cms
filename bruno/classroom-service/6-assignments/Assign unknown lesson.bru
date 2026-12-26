@@ -1,0 +1,28 @@
+meta {
+  name: Assign unknown lesson
+  type: http
+  seq: 3
+}
+
+put {
+  url: {{gateway}}/api/v1/assignments
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{teacher_token}}
+}
+
+body:json {
+  {
+    "lesson_content_id": "00000000-0000-4000-8000-000000000000",
+    "student_id": "{{student_id}}"
+  }
+}
+
+tests {
+  test("answers 404", function () {
+    expect(res.getStatus()).to.equal(404);
+  });
+}

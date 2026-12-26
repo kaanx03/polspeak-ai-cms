@@ -1,0 +1,23 @@
+meta {
+  name: Make a topic its own prerequisite
+  type: http
+  seq: 24
+}
+
+patch {
+  url: {{gateway}}/api/v1/curriculum/topics/{{topic_id}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{teacher_token}}
+}
+
+body:json {
+  { "prerequisite_ids": ["{{topic_id}}"] }
+}
+
+assert {
+  res.status: eq 422
+}

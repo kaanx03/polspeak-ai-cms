@@ -1,0 +1,29 @@
+meta {
+  name: List history
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{gateway}}/api/v1/lesson-history?student_id={{student_id}}
+  body: none
+  auth: bearer
+}
+
+params:query {
+  student_id: {{student_id}}
+}
+
+auth:bearer {
+  token: {{teacher_token}}
+}
+
+tests {
+  test("answers 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("has the entry", function () {
+    expect(res.body.length).to.equal(1);
+  });
+}

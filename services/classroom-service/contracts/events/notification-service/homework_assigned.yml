@@ -1,0 +1,39 @@
+description: A teacher gave homework to a student who has a login. The student is told.
+label: homework_assigned
+input:
+  triggeredBy: assignHomework()
+outputMessage:
+  sentTo: polspeak.classroom-events
+  body:
+    event_id: 8a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d
+    type: homework.assigned
+    version: 1
+    occurred_at: "2026-01-15T10:00:00Z"
+    producer: classroom-service
+    owner_id: 00000000-0000-4000-8000-000000000001
+    payload:
+      homework_id: 3e4f5a6b-7c8d-4e9f-8a0b-1c2d3e4f5a6b
+      learner_id: 6f1d1c52-6b7e-4a3a-9a55-0c5c8f1a2b11
+      learner_user_id: 0d9c7f5e-6a1b-4f5c-8a55-3f2b1c9d8e70
+      learner_name: Ada Example
+      owner_id: 00000000-0000-4000-8000-000000000001
+      title: Essay
+      due_date: "2027-01-20"
+      grade: null
+  matchers:
+    body:
+      - path: $.event_id
+        type: by_regex
+        predefined: uuid
+      - path: $.occurred_at
+        type: by_regex
+        value: "[0-9TZ:.-]+"
+      - path: $.payload.homework_id
+        type: by_regex
+        predefined: uuid
+      - path: $.payload.learner_id
+        type: by_regex
+        predefined: uuid
+      - path: $.payload.learner_user_id
+        type: by_regex
+        predefined: uuid

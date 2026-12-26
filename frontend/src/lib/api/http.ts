@@ -9,15 +9,26 @@
 
 export const API_BASE = "/api/v1";
 
+/** One rule that a request broke, for example an empty answer in a lesson. */
+export interface Violation {
+  field: string;
+  message: string;
+  /** Position of the lesson module, counted from 0. */
+  position?: number;
+  module_id?: string;
+}
+
 export class ApiError extends Error {
   readonly status: number;
   readonly detail?: string;
+  readonly violations: Violation[];
 
-  constructor(status: number, message: string, detail?: string) {
+  constructor(status: number, message: string, detail?: string, violations: Violation[] = []) {
     super(message);
     this.name = "ApiError";
     this.status = status;
     this.detail = detail;
+    this.violations = violations;
   }
 }
 
@@ -53,17 +64,17 @@ export function friendlyMessage(status: number, detail?: string): string {
     case 401:
       return "Your session has expired. Please sign in again.";
     case 403:
-      return "You do not have permission to do this.";
+      return detail || "You do not have permission to do this.";
     case 404:
       return "The requested item could not be found.";
     case 409:
       return detail || "This item was changed elsewhere. Reload the page and try again.";
     case 413:
-      return "The file is too large.";
+      return detail || "The file is too large.";
     case 415:
-      return "This file type is not supported.";
+      return detail || "This file type is not supported.";
     case 429:
-      return "Too many requests. Please wait a moment and try again.";
+      return detail || "Too many requests. Please wait a moment and try again.";
     default:
       return detail || "Something went wrong. Please try again.";
   }
@@ -79,7 +90,8 @@ export function errorMessage(error: unknown): string {
 export async function apiFetch<T>(path: string, options: ApiRequestOptions = {}): Promise<T> {
   const { body, redirectOnUnauthorized = true, headers, method = "GET", ...rest } = options;
   const requestHeaders = new Headers(headers);
-  requestHeaders.set("Accept", "application/json");
+  // A failed request is answered with problem details, which have a media type of their own.
+  requestHeaders.set("Accept", "application/json, application/problem+json");
 
   let requestBody: BodyInit | undefined;
   if (body !== undefined) {
@@ -120,13 +132,15 @@ export async function apiFetch<T>(path: string, options: ApiRequestOptions = {})
 
   if (!response.ok) {
     let detail: string | undefined;
+    let violations: Violation[] | undefined;
     try {
-      const problem = (await response.json()) as { detail?: string };
+      const problem = (await response.json()) as { detail?: string; errors?: Violation[] };
       detail = problem.detail;
+      violations = problem.errors;
     } catch {
       // The body is not a problem document (e.g. the gateway is down); keep the generic message.
     }
-    throw new ApiError(response.status, friendlyMessage(response.status, detail), detail);
+    throw new ApiError(response.status, friendlyMessage(response.status, detail), detail, violations);
   }
 
   if (response.status === 204) return undefined as T;
@@ -135,12 +149,22 @@ export async function apiFetch<T>(path: string, options: ApiRequestOptions = {})
   return (await response.json()) as T;
 }
 
-/** Runs a read request and falls back to a default value (and logs) when it fails. */
+/** Sent on `window` when data could not be loaded; the toasts show it. */
+export const LOAD_FAILED = "polspeak:load-failed";
+
+/**
+ * Runs a read request and falls back to a default value when it fails. The page stays usable, and
+ * a message says that something is missing, so an empty list is not mistaken for "no data".
+ */
 export async function withFallback<T>(request: Promise<T>, fallback: T, label: string): Promise<T> {
   try {
     return await request;
   } catch (error) {
-    console.error(`${label}:`, error);
+    const expected = error instanceof ApiError && (error.status === 401 || error.status === 404);
+    if (!expected) {
+      console.error(`${label}:`, error);
+      window.dispatchEvent(new CustomEvent(LOAD_FAILED, { detail: errorMessage(error) }));
+    }
     return fallback;
   }
 }
@@ -153,4 +177,23 @@ export function query(params: Record<string, string | number | boolean | undefin
   }
   const text = search.toString();
   return text ? `?${text}` : "";
+}
+
+interface Page<T> {
+  items: T[];
+  total: number;
+}
+
+/** Reads every page of a list. `path` must not contain a query. */
+export async function fetchAllPages<T>(
+  path: string,
+  params: Parameters<typeof query>[0],
+  size: number,
+): Promise<T[]> {
+  const items: T[] = [];
+  for (let page = 0; ; page++) {
+    const result = await apiFetch<Page<T>>(`${path}${query({ ...params, page, size })}`);
+    items.push(...result.items);
+    if (result.items.length === 0 || items.length >= result.total) return items;
+  }
 }

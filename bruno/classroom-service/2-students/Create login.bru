@@ -1,0 +1,33 @@
+meta {
+  name: Create login
+  type: http
+  seq: 9
+}
+
+post {
+  url: {{gateway}}/api/v1/students/{{student_id}}/account
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{teacher_token}}
+}
+
+body:json {
+  {
+    "email": "{{new_student_email}}",
+    "password": "{{new_student_password}}"
+  }
+}
+
+script:pre-request {
+  bru.setVar("new_student_email", "learner-" + Date.now() + "@example.org");
+  bru.setVar("new_student_password", "pw-" + Math.random().toString(36).slice(2, 14));
+}
+
+tests {
+  test("answers 201", function () {
+    expect(res.getStatus()).to.equal(201);
+  });
+}

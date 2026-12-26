@@ -1,0 +1,27 @@
+meta {
+  name: Send a message
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{gateway}}/api/v1/messages
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{teacher_token}}
+}
+
+body:json {
+  {
+    "student_id": "{{student_id}}",
+    "text": "See you on Monday"
+  }
+}
+
+assert {
+  res.status: eq 201
+}
+

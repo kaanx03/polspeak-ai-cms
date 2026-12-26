@@ -1,0 +1,30 @@
+meta {
+  name: List lessons
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{gateway}}/api/v1/schedule/lessons?from=2027-03-15&to=2027-04-05
+  body: none
+  auth: bearer
+}
+
+params:query {
+  from: 2027-03-15
+  to: 2027-04-05
+}
+
+auth:bearer {
+  token: {{teacher_token}}
+}
+
+tests {
+  test("answers 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("has the weekly dates", function () {
+    expect(res.body.filter(l => l.id === bru.getVar("lesson_id")).length).to.equal(4);
+  });
+}

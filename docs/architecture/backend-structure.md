@@ -12,10 +12,14 @@ A service therefore uses only what another service *publishes*, never its folder
 polspeak-ai-cms/
 ├── settings.gradle.kts         joins the separate builds
 ├── gradlew
-├── gradle/libs.versions.toml   library versions in one place
-├── compose.yaml                the local system
-├── .env.example                list of settings, without real secrets
+├── gradle/
+│   ├── libs.versions.toml      library versions in one place
+│   └── build-logic/            shared build rules: Java version, formatting, analysis, tests
+├── compose.yaml                the whole system in containers
+├── compose.dev.yaml            opens the databases to services outside Docker
+├── .env.example                list of settings; infra/create-env.sh fills in the secrets
 ├── services/
+│   ├── Dockerfile              builds the image of each service
 │   ├── discovery-server/
 │   ├── api-gateway/
 │   ├── user-service/
@@ -24,10 +28,11 @@ polspeak-ai-cms/
 │   ├── notification-service/
 │   └── ai-service/
 ├── libs/
-│   ├── common-web/             error format, token checking, request ids
+│   ├── common-web/             error format, tokens, request ids, calls to other services
 │   └── common-events/          event envelope, outbox, "already handled" check
 ├── bruno/                      API requests, one folder per service
-├── infra/postgres/             one schema and one user per service
+├── infra/                      starts the system, creates .env, and one database schema and user per service
+├── tools/level-estimator/      fits and measures the level estimate
 ├── frontend/
 └── docs/
 ```
@@ -36,6 +41,7 @@ polspeak-ai-cms/
 |---|---|---|
 | API contracts and stubs | Yes | Published by the service that owns them |
 | Small technical code | Yes | A library with its own version |
+| Build rules and library versions | Yes | `gradle/`. A service that moves out takes a copy. |
 | Business classes, such as `Lesson` | No | Each service has its own |
 | Database tables | No | Through the API or events |
 | Generated clients | No | Each caller generates its own |
@@ -47,12 +53,11 @@ polspeak-ai-cms/
 ```
 content-service/
 ├── build.gradle.kts, settings.gradle.kts
-├── Dockerfile
 ├── README.md                   port, settings, how to run it alone
 ├── contracts/
 │   ├── openapi.yaml            the full REST API
 │   ├── http/<caller>/          examples that a calling service relies on
-│   └── events/                 examples of the events it sends
+│   └── events/<listener>/      examples of the events it sends
 └── src/
     ├── main/java/com/polspeak/content/
     ├── main/resources/application.yml, db/migration/
@@ -117,7 +122,7 @@ The data shapes are in `frontend/src/lib/api/`, one file per area.
 | Service | Paths below `/api/v1` |
 |---|---|
 | user | `/auth/login`, `/auth/logout`, `/auth/logout-all`, `/auth/password`, `/auth/me`, `/users/me` |
-| content | `/curriculum/topics`, `/lessons`, `/lessons/order`, `/media/uploads`, `/media/files/{key}`, `/media/folders`, `/media/library` |
+| content | `/curriculum/topics`, `/lessons`, `/lessons/order`, `/media/files`, `/media/files/{id}`, `/media/files/{id}/lessons`, `/media/folders` |
 | classroom | `/students`, `/students/by-user/{userId}`, `/students/{id}/account`, `/groups`, `/schedule/lessons`, `/lesson-history`, `/homework`, `/homework/{id}/submission`, `/homework/{id}/grade`, `/assignments` |
 | notification | `/messages`, `/messages/latest`, `/messages/read`, `/messages/unread-counts`, `/messages/unread-count` |
 
@@ -125,10 +130,10 @@ New addresses:
 
 | Service | Paths |
 |---|---|
-| user | `/auth/register`, `/users` (administrator) |
-| content | `/lessons/{id}/versions`, `/search` |
+| user | `/auth/register`, `/users` and `/invite-codes` (administrator) |
+| content | `/lessons/{id}/versions`, `/lessons/{id}/archive` and `/restore`, `/curriculum/topics/next` and `/without-lesson`, `/search` |
 | notification | `/notifications`, and `/ws` for live delivery |
-| ai | `/ai/generations`, `/ai/blocks`, `/ai/rewrite`, `/ai/usage` |
+| ai | `/ai/generations`, `/ai/blocks`, `/ai/rewrite`, `/ai/level-estimate`, `/ai/usage` |
 
 ## Contract tests
 
@@ -136,11 +141,13 @@ See [ADR 0005](../adr/0005-contract-tests-between-services.md). Example: ai-serv
 
 1. An example request and answer is added to `content-service/contracts/http/ai-service/`.
 2. A test generated from it runs against content-service.
-3. content-service publishes its `openapi.yaml` and stubs to the local Maven repository.
+3. content-service publishes its `openapi.yaml` and stubs to the local Maven repository (`./gradlew publishContracts`).
 4. ai-service generates its client from the published contract.
 5. The test of ai-service calls the stub with that client.
 
-If content-service renames a field, step 2 fails there before a caller breaks. Events are covered in the same way.
+If content-service renames a field, step 2 fails there before a caller breaks. Events are covered in the same way: `user-service/contracts/events/notification-service/` holds an example of `user.registered`, and notification-service handles exactly this example in its test.
+
+The stubs use the Jetty version of Spring Boot: a service that starts them adds the platform `jetty-ee10-bom` to its tests.
 
 ## Configuration
 
@@ -161,14 +168,34 @@ Settings are checked at start-up, and a missing one stops the service with a cle
 | Infrastructure only | PostgreSQL, Redis, Kafka | Services started from the IDE | Writing code |
 | Everything | All parts | Only the browser | Checking the full path, demos |
 
+`infra/start.sh` starts everything. For the infrastructure only, `compose.dev.yaml` opens the ports of the databases:
+
+```bash
+docker compose -f compose.yaml -f compose.dev.yaml up -d --wait postgres redis kafka
+```
+
+Both ways use the same database. Uploaded files are separate: in Docker they are on the volume `content-files`, outside in the folder of content-service.
+
 The two are not mixed. On macOS and Windows, a service outside Docker cannot reach the container addresses that the discovery server hands out.
+
+## Containers
+
+| Topic | Choice |
+|---|---|
+| Image of a service | `services/Dockerfile`, one file for all, because the images differ only in the name of the service. The first stage builds all jars once, and Docker reuses it. A service that moves out takes a copy. |
+| Content | A Java runtime on Alpine Linux, with libraries and own code in separate layers |
+| Rights | A user without root rights, no Linux capabilities, no way to gain more rights |
+| Network | Only the gateway publishes a port, on this computer only. The parts find each other by name in the network of Compose. |
+| Order | A part starts when the parts it needs report healthy |
+| Memory | Every container has a limit, and the Java heap is 45% of it |
+| Secrets | Each container gets only the passwords it uses |
 
 ## Tests
 
 | Kind | Tool | Checks |
 |---|---|---|
 | Unit | JUnit | Rules in `domain`, without Spring or a database |
-| Property | jqwik | Algorithms, with many random inputs |
+| Property | JUnit | Algorithms, each rule with 1,000 random inputs. The number of the repetition is the seed, so a failure can be repeated |
 | Contract | Stubborn Contract | That services agree with each other |
 | Integration | Testcontainers | One service with a real PostgreSQL, Kafka or Redis |
 | Failure | WireMock | Slow or failing neighbours and AI provider |

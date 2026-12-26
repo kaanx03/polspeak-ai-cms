@@ -1,0 +1,18 @@
+description: The e-mail address belongs to another account
+request:
+  method: POST
+  url: /internal/learner-accounts
+  headers:
+    Authorization: Bearer service
+    Content-Type: application/json
+  body:
+    learner_id: 2b9e4f60-1c3d-4e5f-8a7b-9c0d1e2f3a4b
+    email: used@example.org
+    password: an invented password
+    display_name: Ada Example
+  matchers:
+    headers:
+      - key: Authorization
+        regex: "Bearer .+"
+response:
+  status: 409

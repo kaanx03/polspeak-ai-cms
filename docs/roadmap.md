@@ -13,28 +13,21 @@ The order in which PolSpeak is built, and what each step contributes to the two 
 | Track | Status | Next |
 |---|---|---|
 | Phase A: preparation (Steps 0–2) | ✅ done | |
-| Phase B: definition and design (Steps 3–5) | 2 of 3 | Step 4: algorithm note |
-| Lab, required concepts 1–6 | 0 of 6 | Step 6: skeleton |
-| Lab, voluntary concepts 7–17 | 0 of 11 | Steps 7–26 |
-| IT Project, evidence for W1–W15 | 3 of 15 | W3 |
+| Phase B: definition and design (Steps 3–5) | ✅ done | |
+| Lab, required concepts 1–6 | ✅ 6 of 6 | |
+| Lab, voluntary concepts 7–17 | 2 of 11 (8 and 11), parts of 9, 13 and 17 | Steps 20–26 |
+| IT Project, evidence for W1–W15 | 8 of 15 | W7 and W9 |
 | Reports, API collection, presentations | 0 of 5 | Written along the way, finished in Step 27 |
 
 ## Current state
 
 | Area | Today |
 |---|---|
-| Frontend | All teacher and student pages exist, see [screens](product/screens.md). They call the API at `/api/v1` and show empty pages until it exists. |
-| Backend, database, containers, CI | Not started |
-| Tests | None. Type check, lint and build of the frontend pass. |
-
-**Known gaps in the frontend**
-
-| Gap | Solved in |
-|---|---|
-| The editor (5,329 lines) and the presentation page (1,604 lines) are single components with untyped data | Step 13 |
-| Blanks are recognised by a pattern in the text, and embedded links are stored as entered | Steps 8 and 13 |
-| Lesson files are plain addresses instead of file ids | Step 14 |
-| Messages and unread counts are fetched every minute | Steps 10 and 17 |
+| Frontend | All teacher and student pages exist, see [screens](product/screens.md). They work with the services through the gateway, with types generated from the OpenAPI files. |
+| Backend | user-service, content-service (curriculum, lessons with versions, files and search), classroom-service, notification-service and ai-service work through the gateway. Lessons are generated with the fake provider or with real models through OpenRouter, with a second model as a fallback. |
+| Infrastructure | All services, the frontend, PostgreSQL, Redis and Kafka in Docker Compose, started with one command. Only the gateway publishes a port. |
+| CI | Runs for every pull request. Builds and tests the libraries, every service and the frontend, scans for secrets, starts the whole system from a clean clone and runs the browser tests against it. |
+| Tests | Unit tests of the libraries, example and property tests of the algorithms A1–A9, start-up test of each service, tests of the gateway with Redis, API tests of user-service on H2 and on PostgreSQL with Redis, of content-service on PostgreSQL with Redis, of classroom-service on PostgreSQL, of ai-service on PostgreSQL with Redis, and of notification-service on H2 and on PostgreSQL with Kafka. Contract tests cover the direct calls to user-service and content-service and the events `user.registered`, `homework.assigned`, `homework.deleted`, `learner.deleted` and `generation.completed`. Type check, lint and build of the frontend pass. Playwright tests cover the main path, search, versions, topic order, AI errors, files, messages, homework and the schedule against the running system. |
 
 ## Phase A: Preparation ✅
 
@@ -51,14 +44,12 @@ IT: W1, W2
 - [x] [Concept](product/concept.md), [functional](product/functional-requirements.md) and [non-functional requirements](product/non-functional-requirements.md), acceptance criteria
 - [x] [User journeys](product/user-journeys.md), [use cases](product/use-cases.md) and [screens](product/screens.md)
 
-### Step 4: Algorithm note
+### Step 4: Algorithm note ✅
 
 IT: W3, algorithms
 
-- [ ] Complete [algorithms](architecture/algorithms.md): data structures, a worked example and a test case for each algorithm
-- [ ] Choose and cite the data sets for level estimation, check their licences, and define the split between training and test data
-
-*Done when* every algorithm has a complexity analysis and an example test case.
+- [x] [Algorithms](architecture/algorithms.md): data structures, cost, a worked example and test cases for each algorithm
+- [x] Data sets for level estimation with their licences, the split between training and test data, and first weights ([`tools/level-estimator`](../tools/level-estimator/README.md))
 
 ### Step 5: Architecture and decisions ✅
 
@@ -69,65 +60,65 @@ IT: W4, system design, technologies · Lab: report
 
 ## Phase C: Skeleton and first services (M3)
 
-### Step 6: Skeleton
+### Step 6: Skeleton ✅
 
 IT: W5, code quality · Lab: 6 (first part), 13
 
-- [ ] Gradle builds, the seven service folders and both libraries, see [backend structure](architecture/backend-structure.md)
-- [ ] `compose.yaml` with PostgreSQL, Redis and Kafka, with health checks
-- [ ] CI: build and tests for each service, formatting and static analysis, frontend checks, scan for secrets
+- [x] Gradle builds, the seven service folders and both libraries, see [backend structure](architecture/backend-structure.md)
+- [x] `compose.yaml` with PostgreSQL, Redis and Kafka, with health checks
+- [x] CI: build and tests for each service, formatting and static analysis, frontend checks, scan for secrets
 
 *Done when* one command starts the infrastructure, an empty service reports healthy, and CI is green.
 
-### Step 7: user-service
+### Step 7: user-service ✅
 
 Lab: 1, 8, 17
 
 *Lab 1 asks for* a REST service with create, read, update and delete for a "User", built in layers, on H2.
 
-- [ ] `openapi.yaml`, then accounts with roles and status, managed by an administrator
-- [ ] Registration with an invite code, sign-in, sign-out, sign-out on all devices, password change
-- [ ] RS256 tokens in a cookie and the public key address
-- [ ] Limits on failed sign-ins (A9)
-- [ ] H2 in the profile for the lab, PostgreSQL otherwise
-- [ ] Bruno requests with checks, including error cases; curl examples in the README
+- [x] `openapi.yaml`, then accounts with roles and status, managed by an administrator
+- [x] Registration with an invite code, sign-in, sign-out, sign-out on all devices, password change
+- [x] RS256 tokens in a cookie and the public key address
+- [x] Limits on failed sign-ins (A9)
+- [x] H2 in the profile for the lab, PostgreSQL otherwise
+- [x] Bruno requests with checks, including error cases; curl examples in the README
 
 *Done when* registering, signing in and `/auth/me` work from Bruno, and a wrong role gets 403.
 
-### Step 8: content-service
+### Step 8: content-service ✅
 
 Lab: 2 · IT: functional completeness
 
 *Lab 2 asks for* a second service on PostgreSQL, MySQL or MongoDB, and optionally a Redis or Caffeine cache.
 
-- [ ] Curriculum topics and lessons, filters by level, topic and status, manual order, publish and unpublish
-- [ ] Content model with explicit blanks and allowed embed addresses, and validation for all 19 module types
-- [ ] An outdated save gets 409
-- [ ] Redis cache for lessons and curriculum, tests for hits and for removal after an update
-- [ ] Seed data: a curriculum from A1 to C2 and several sample lessons
+- [x] Curriculum topics and lessons, filters by level, topic and status, manual order, publish and unpublish
+- [x] Content model with explicit blanks and allowed embed addresses, and validation for all 19 module types
+- [x] An outdated save gets 409
+- [x] Redis cache for lessons and curriculum, tests for hits and for removal after an update
+- [x] Seed data: a curriculum from A1 to C2 and several sample lessons
 
 *Done when* data survives a restart, and cache hits and misses show up in the metrics.
 
-### Step 9: Discovery and gateway
+### Step 9: Discovery and gateway ✅
 
 Lab: 3, 4, 8
 
-- [ ] Eureka, with every service registered
-- [ ] Gateway routes for all paths in [backend structure](architecture/backend-structure.md#api-rules), found by service name
-- [ ] Session check, CSRF protection, request limits, request ids, readable answer when a service is down
-- [ ] `X-Instance-Id` response header that shows which copy answered
+- [x] Eureka, with every service registered
+- [x] Gateway routes for all paths in [backend structure](architecture/backend-structure.md#api-rules), found by service name
+- [x] Session check, CSRF protection, request limits, request ids, readable answer when a service is down
+- [x] `X-Instance-Id` response header that shows which copy answered
 
 *Done when* everything is reachable through port 8080 only, and Eureka shows every service as UP.
 
-### Step 10: Events and notification-service
+### Step 10: Events and notification-service ✅
 
 Lab: 5, 11 · IT: W8
 
 *Lab 5 asks for* a notification service connected to the user and order services, which prints each event.
 
-- [ ] Outbox and "already handled" check in `common-events`, dead-letter topics
-- [ ] `user.registered` creates a welcome notification and a console line, with the first event contract
-- [ ] List notifications, mark as read, live delivery over WebSocket
+- [x] Outbox and "already handled" check in `common-events`, dead-letter topics
+- [x] `user.registered` creates a welcome notification and a console line, with the first event contract
+- [x] List notifications, mark as read, live delivery over WebSocket
 
 *Done when* registering a user creates a notification, a broken event ends in the dead-letter topic, and an event survives a Kafka restart.
 
@@ -135,79 +126,81 @@ Lab: 5, 11 · IT: W8
 
 Lab: 9 (first part), 11 · IT: W6, W7, A3, A7, innovation
 
-- [ ] `LessonModel` with the fake provider and one real provider
-- [ ] Generation jobs through the queue, structured output for the eight text-based module types
-- [ ] Quality gate with structure and level checks, repair and up to three attempts
-- [ ] Budget, job limit, cost log, timeout, circuit breaker
-- [ ] First contract with a generated client: ai → content
-- [ ] Editor actions: exercise from a text, easier, harder, simplify
+- [x] `LessonModel` with the fake provider
+- [x] One real provider: OpenRouter, with a second model as a fallback
+- [x] Generation jobs through the queue, structured output for the eight text-based module types
+- [x] Quality gate with structure and level checks, repair and up to three attempts
+- [x] Budget, job limit, cost log, timeout, circuit breaker
+- [x] First contract with a generated client: ai → content
+- [x] Editor actions: exercise from a text, easier, harder, simplify
 
 *Done when* a generated draft is saved in content-service and its teacher is notified, and AC-1 to AC-5 pass through the API.
 
-### Step 12: classroom-service
+### Step 12: classroom-service ✅
 
 Lab: 5 (orders) · IT: A6, functional completeness
 
-- [ ] Students, groups, topics covered, creating a login through user-service
-- [ ] Assigning and withdrawing lessons, with the access copy in content-service
-- [ ] Homework: assign, hand in, withdraw, grade, reminder before the due date
-- [ ] Schedule: single and weekly lessons, warning about overlaps, lesson history
-- [ ] Deleting a student in all services
+- [x] Students, groups, topics covered, creating a login through user-service
+- [x] Assigning and withdrawing lessons, with the access copy in content-service
+- [x] Homework: assign, hand in, withdraw, grade, reminder before the due date
+- [x] Schedule: single and weekly lessons, warning about overlaps, lesson history
+- [x] Deleting a student in all services
 - [ ] *(optional)* Lesson rating
 
 *Done when* assigning homework notifies the student, another student's homework cannot be opened, and AC-6 passes through the API.
 
 ## Phase D: Integrated system (M4)
 
-### Step 13: Frontend connection
+### Step 13: Frontend connection ✅
 
 IT: W6, code quality
 
-- [ ] TypeScript types generated from the OpenAPI files
-- [ ] Every existing page connected; menus without a backend hidden by a setting
-- [ ] Editor and presentation page split into one component per module type, without untyped data
-- [ ] New parts: generate with AI, generation list, editor actions, estimated level, notifications
+- [x] TypeScript types generated from the OpenAPI files
+- [x] Every existing page connected; menus without a backend hidden by a setting
+- [x] Editor and presentation page split into one component per module type, without untyped data
+- [x] New parts: generate with AI, generation list, editor actions, estimated level, notifications
 
 *Done when* AC-1 to AC-7 pass in the browser, and a Playwright test covers the main path.
 
-### Step 14: Files
+### Step 14: Files ✅
 
 IT: W8 · Lab: 17
 
-- [ ] Upload with size and type checks, folders, pinning, moving
-- [ ] Private downloads, including parts of audio and video files
-- [ ] File ids in lessons, homework and messages; a warning before deleting a used file
-- [ ] Free or self-made sample files
+- [x] Upload with size and type checks, folders, pinning, moving
+- [x] Private downloads, including parts of audio and video files
+- [x] File ids in lessons, homework and messages; a warning before deleting a used file
+- [x] Free or self-made sample files
 
 *Done when* the tests pass, including a file that is too large (413) and one of the wrong type (415).
 
-### Step 15: Search and similar lessons
+### Step 15: Search and similar lessons ✅
 
 IT: A1, A2, A8
 
-- [ ] Search index and ranking, search on the lesson and library pages
-- [ ] Similar lessons as context for generation, packed into a fixed size
-- [ ] Near-duplicate check in the quality gate
+- [x] Search index and ranking, search on the lesson and library pages
+- [x] Similar lessons as context for generation, packed into a fixed size
+- [x] Near-duplicate check in the quality gate
 
 *Done when* the tests for A1, A2 and A8 pass, and a labelled set of queries exists.
 
-### Step 16: Versions, workflow and curriculum order
+### Step 16: Versions, workflow and curriculum order ✅
 
 IT: A4, A5
 
-- [ ] Version history with comparison, and the share of an AI draft that was kept
-- [ ] Archive and restore
-- [ ] Prerequisites, refusal of cycles, suggestion of the next topic
-- [ ] *(optional)* Topic suggestions for generation, practice homework from a lesson
+- [x] Version history with comparison, and the share of an AI draft that was kept
+- [x] Archive and restore
+- [x] Prerequisites, refusal of cycles, suggestion of the next topic
+- [x] *(optional)* Topic suggestions for generation
+- [ ] *(optional)* Practice homework from a lesson
 
 *Done when* the tests for A4 and A5 pass, and the flow works in the browser.
 
-### Step 17: Messages
+### Step 17: Messages ✅
 
 Lab: 5
 
-- [ ] Conversations with files and voice messages, read marks, unread counts, clearing
-- [ ] Live delivery instead of polling
+- [x] Conversations with files and voice messages, read marks, unread counts, clearing
+- [x] Live delivery instead of polling
 
 *Done when* two browsers exchange messages at once, and nobody can follow another conversation.
 
@@ -222,13 +215,13 @@ IT: W9
 
 *Done when* `docs/testing.md` lists the findings and fixes.
 
-### Step 19: Containers and integrated review
+### Step 19: Containers and integrated review ✅
 
 Lab: 6 · IT: W10, bonus
 
-- [ ] A small image for each service and the frontend, run without root rights
-- [ ] All parts in Compose; only the gateway publishes a port
-- [ ] Architecture documents compared with the built system, and a status for each requirement
+- [x] A small image for each service and the frontend, run without root rights
+- [x] All parts in Compose; only the gateway publishes a port
+- [x] Architecture documents compared with the built system, and a status for each requirement
 
 *Done when* one command starts everything from a clean clone.
 
@@ -320,14 +313,14 @@ Lab: all deliverables · IT: W14, W15
 |---|---|---|---|
 | W1 | [Concept](product/concept.md) | 3 | ✅ |
 | W2 | [Requirements and acceptance criteria](product/functional-requirements.md) | 3 | ✅ |
-| W3 | [Algorithms](architecture/algorithms.md) | 4 | ⬜ |
+| W3 | [Algorithms](architecture/algorithms.md) | 4 | ✅ |
 | W4 | [Architecture](architecture/overview.md), [decision records](adr/README.md) | 5 | ✅ |
-| W5 | Skeleton, README, CI | 6 | ⬜ |
-| W6 | Sign-in, lesson, AI draft with level check | 7–13 | ⬜ |
+| W5 | Skeleton, [README](../README.md), CI | 6 | ✅ |
+| W6 | Sign-in, lesson, AI draft with level check (fake provider) | 7–13 | ✅ |
 | W7 | `docs/testing.md`: demonstration, limits, revised backlog | 11 | ⬜ |
-| W8 | Seed data, invalid inputs, service failures | 10, 14 | ⬜ |
+| W8 | Seed data, invalid inputs, service failures | 10, 14 | ✅ |
 | W9 | End-to-end scenario and findings | 18 | ⬜ |
-| W10 | Integrated build, updated architecture, requirement status | 19 | ⬜ |
+| W10 | Integrated build, updated architecture, requirement status | 19 | ✅ |
 | W11 | Test plan, test data, CI reports | 22 | ⬜ |
 | W12 | Measurements before and after, recovery tests | 25 | ⬜ |
 | W13 | Validation report, release candidate | 25 | ⬜ |

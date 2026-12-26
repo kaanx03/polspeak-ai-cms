@@ -1,0 +1,40 @@
+meta {
+  name: Make a quiz easier
+  type: http
+  seq: 13
+}
+
+post {
+  url: {{gateway}}/api/v1/ai/rewrite
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{teacher_token}}
+}
+
+body:json {
+  {
+    "action": "EASIER",
+    "level": "B1",
+    "module": {
+      "id": "quiz-1",
+      "type": "quiz",
+      "question": "Where is the cat?",
+      "options": [
+        { "id": "1", "text": "In the house", "correct": true },
+        { "id": "2", "text": "In the shop", "correct": false }
+      ]
+    }
+  }
+}
+
+tests {
+  test("answers 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+  test("keeps the id", function () {
+    expect(res.getBody().module.id).to.equal("quiz-1");
+  });
+}
