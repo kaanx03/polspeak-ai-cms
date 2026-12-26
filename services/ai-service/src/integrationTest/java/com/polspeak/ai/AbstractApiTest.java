@@ -71,15 +71,15 @@ abstract class AbstractApiTest {
   @TestConfiguration
   static class TestBeans {
 
-    /** A token is {@code ROLE:user-id}. */
+    /** A token is {@code ROLE.user-id}. */
     @Bean
     JwtDecoder jwtDecoder() {
       return token -> {
-        int colon = token.indexOf(':');
+        int dot = token.indexOf('.');
         return Jwt.withTokenValue(token)
             .header("alg", "none")
-            .subject(token.substring(colon + 1))
-            .claim("role", token.substring(0, colon))
+            .subject(token.substring(dot + 1))
+            .claim("role", token.substring(0, dot))
             .issuedAt(Instant.now())
             .expiresAt(Instant.now().plusSeconds(600))
             .build();
@@ -108,11 +108,11 @@ abstract class AbstractApiTest {
   @MockitoBean protected ServiceTokens serviceTokens;
 
   static String teacher() {
-    return "TEACHER:" + UUID.randomUUID();
+    return "TEACHER." + UUID.randomUUID();
   }
 
   static UUID idOf(String token) {
-    return UUID.fromString(token.substring(token.indexOf(':') + 1));
+    return UUID.fromString(token.substring(token.indexOf('.') + 1));
   }
 
   MvcTestResult send(HttpMethod method, String path, String token, Object content) {

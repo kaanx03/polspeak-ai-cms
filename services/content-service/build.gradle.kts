@@ -14,6 +14,8 @@ dependencies {
     runtimeOnly("org.postgresql:postgresql")
 
     testImplementation(libs.archunit)
+    testImplementation(libs.stubborn.stub.runner)
+    testImplementation(platform(libs.jetty.ee10.bom)) // the stubs need the same Jetty as Spring Boot
     testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
     testImplementation("org.springframework.boot:spring-boot-testcontainers")
     testImplementation("org.testcontainers:testcontainers-junit-jupiter")

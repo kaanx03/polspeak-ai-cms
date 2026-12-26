@@ -24,10 +24,10 @@ The order in which PolSpeak is built, and what each step contributes to the two 
 | Area | Today |
 |---|---|
 | Frontend | All teacher and student pages exist, see [screens](product/screens.md). They call the API at `/api/v1` and show empty pages until it exists. |
-| Backend | user-service, content-service (curriculum and lessons), classroom-service and notification-service work through the gateway. ai-service exists as a first version. |
+| Backend | user-service, content-service (curriculum and lessons), classroom-service, notification-service and ai-service (with the fake provider) work through the gateway. |
 | Infrastructure | PostgreSQL, Redis and Kafka in Docker Compose |
-| CI | Runs for every pull request. Fails for ai-service, which is not finished. |
-| Tests | Unit tests of the libraries, start-up test of each service, tests of the gateway with Redis, API tests of user-service on H2 and on PostgreSQL with Redis, of content-service on PostgreSQL with Redis, of classroom-service on PostgreSQL, and of notification-service on H2 and on PostgreSQL with Kafka. Contract tests cover the direct calls to user-service and content-service and the events `user.registered`, `homework.assigned` and `learner.deleted`. Type check, lint and build of the frontend pass. |
+| CI | Runs for every pull request. Builds and tests the libraries, every service and the frontend. |
+| Tests | Unit tests of the libraries, start-up test of each service, tests of the gateway with Redis, API tests of user-service on H2 and on PostgreSQL with Redis, of content-service on PostgreSQL with Redis, of classroom-service on PostgreSQL, of ai-service on PostgreSQL with Redis, and of notification-service on H2 and on PostgreSQL with Kafka. Contract tests cover the direct calls to user-service and content-service and the events `user.registered`, `homework.assigned`, `learner.deleted` and `generation.completed`. Type check, lint and build of the frontend pass. |
 
 **Known gaps in the frontend**
 
@@ -110,12 +110,12 @@ Lab: 2 · IT: functional completeness
 
 *Done when* data survives a restart, and cache hits and misses show up in the metrics.
 
-### Step 9: Discovery and gateway
+### Step 9: Discovery and gateway ✅
 
 Lab: 3, 4, 8
 
-- [ ] Eureka, with every service registered
-- [ ] Gateway routes for all paths in [backend structure](architecture/backend-structure.md#api-rules), found by service name
+- [x] Eureka, with every service registered
+- [x] Gateway routes for all paths in [backend structure](architecture/backend-structure.md#api-rules), found by service name
 - [x] Session check, CSRF protection, request limits, request ids, readable answer when a service is down
 - [x] `X-Instance-Id` response header that shows which copy answered
 
@@ -138,11 +138,11 @@ Lab: 5, 11 · IT: W8
 Lab: 9 (first part), 11 · IT: W6, W7, A3, A7, innovation
 
 - [ ] `LessonModel` with the fake provider and one real provider
-- [ ] Generation jobs through the queue, structured output for the eight text-based module types
-- [ ] Quality gate with structure and level checks, repair and up to three attempts
-- [ ] Budget, job limit, cost log, timeout, circuit breaker
-- [ ] First contract with a generated client: ai → content
-- [ ] Editor actions: exercise from a text, easier, harder, simplify
+- [x] Generation jobs through the queue, structured output for the eight text-based module types
+- [x] Quality gate with structure and level checks, repair and up to three attempts
+- [x] Budget, job limit, cost log, timeout, circuit breaker
+- [x] First contract with a generated client: ai → content
+- [x] Editor actions: exercise from a text, easier, harder, simplify
 
 *Done when* a generated draft is saved in content-service and its teacher is notified, and AC-1 to AC-5 pass through the API.
 

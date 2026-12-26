@@ -1,9 +1,10 @@
+import org.openapitools.generator.gradle.plugin.tasks.GenerateTask
 import java.net.URI
 import java.security.MessageDigest
 import java.util.HexFormat
 import java.util.zip.ZipInputStream
 
-plugins { id("polspeak.api-conventions") }
+plugins { id("polspeak.contract-conventions") }
 
 version = "0.1.0"
 
@@ -13,7 +14,6 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
     implementation("org.springframework.boot:spring-boot-starter-data-redis")
     implementation("org.springframework.boot:spring-boot-starter-flyway")
-    implementation("org.springframework.boot:spring-boot-starter-restclient")
     implementation(libs.resilience4j.circuitbreaker)
     implementation(libs.resilience4j.timelimiter)
     runtimeOnly("org.flywaydb:flyway-database-postgresql")
@@ -21,11 +21,51 @@ dependencies {
 
     testImplementation(libs.archunit)
     testImplementation(libs.jqwik)
-    testImplementation(libs.wiremock)
+    testImplementation(libs.stubborn.stub.runner)
+    testImplementation(platform(libs.jetty.ee10.bom)) // the stubs need the same Jetty as Spring Boot
     testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
     testImplementation("org.springframework.boot:spring-boot-testcontainers")
     testImplementation("org.testcontainers:testcontainers-junit-jupiter")
     testImplementation("org.testcontainers:testcontainers-postgresql")
+}
+
+// The client of content-service is generated from the API description that service publishes.
+val contentDescription = configurations.create("contentDescription")
+
+dependencies { contentDescription("com.polspeak:content-service:0.1.0:openapi@yaml") }
+
+val contentClient = layout.buildDirectory.dir("generated/content-client")
+
+val generateContentClient =
+    tasks.register<GenerateTask>("generateContentClient") {
+        group = "build"
+        description = "Generates the client for the internal API of content-service."
+        generatorName = "spring"
+        library = "spring-http-interface"
+        inputSpec.fileProvider(contentDescription.elements.map { it.single().asFile })
+        outputDir = contentClient
+        apiPackage = "com.polspeak.ai.client.content"
+        modelPackage = "com.polspeak.ai.client.content.model"
+        modelNameSuffix = "Dto"
+        globalProperties =
+            mapOf(
+                "apis" to "Internal",
+                "models" to "TopicContext,LessonSummary,Problem,FieldError,CefrLevel,TopicCategory,LessonStatus",
+            )
+        cleanupOutput = true
+        configOptions =
+            mapOf(
+                "useSpringBoot4" to "true",
+                "useJackson3" to "true",
+                "useTags" to "true",
+                "openApiNullable" to "false",
+                "documentationProvider" to "none",
+                "useBeanValidation" to "false",
+            )
+    }
+
+sourceSets.named("openapi") {
+    java.srcDir(generateContentClient.map { contentClient.get().dir("src/main/java") })
 }
 
 /** Downloads the word lists of the level estimator and keeps the parts that are used. */

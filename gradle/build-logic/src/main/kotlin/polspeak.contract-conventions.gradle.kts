@@ -30,6 +30,13 @@ tasks.named<JavaCompile>("compileContractTestJava") {
     options.compilerArgs = listOf("-parameters", "-Xlint:none")
 }
 
+// Also for a build of all services at once, where Gradle takes the project instead of the package.
+artifacts.add("runtimeElements", file("contracts/openapi.yaml")) {
+    name = project.name
+    type = "yaml"
+    classifier = "openapi"
+}
+
 publishing {
     publications.register<MavenPublication>("contracts") {
         artifact(tasks.named("verifierStubsJar"))

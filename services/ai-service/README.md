@@ -18,11 +18,11 @@ From the root of the repository:
 ```bash
 infra/create-env.sh                        # once: creates .env with random secrets
 docker compose up -d --wait postgres redis kafka
-./gradlew publishLibraries                 # once, and after a change in libs/
+./gradlew publishLibraries publishContracts   # once, and after a change in libs/ or a contract
 ./gradlew -p services/ai-service bootRun
 ```
 
-A generation needs user-service (for the token of this service) and content-service (for the topic). Until they answer, the job waits and is tried again.
+A generation needs discovery-server, user-service (for the token of this service) and content-service (for the topic). The client of content-service is generated from the API description that service publishes. Until they answer, the job waits and is tried again.
 
 ## The fake provider
 
@@ -53,7 +53,8 @@ The build downloads three files, checks their SHA-256 and packs the parts that a
 | `AI_SERVICE_SECRET` | Secret of the service account |
 | `AI_PROVIDER` | `fake` |
 | `REDIS_HOST`, `REDIS_PORT`, `KAFKA_BOOTSTRAP_SERVERS` | Where Redis and Kafka are |
-| `CONTENT_SERVICE_URL`, `USER_SERVICE_URL`, `JWKS_URI` | Where the other services are |
+| `EUREKA_URL` | Discovery server, which knows the other services |
+| `JWKS_URI` | Public key for checking tokens |
 
 Budget, limits, time limits and the level check are under `ai` in [application.yml](src/main/resources/application.yml).
 
@@ -61,6 +62,7 @@ Budget, limits, time limits and the level check are under `ai` in [application.y
 
 ```bash
 ./gradlew -p services/ai-service test              # nothing else needed
+./gradlew -p services/ai-service contractTest      # events as described in contracts/events
 ./gradlew -p services/ai-service integrationTest   # PostgreSQL and Redis through Testcontainers
 ```
 

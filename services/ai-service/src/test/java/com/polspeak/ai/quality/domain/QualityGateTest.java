@@ -91,6 +91,8 @@ class QualityGateTest {
     assertThat(reason(text("Read https://example.org today."))).contains("link");
     assertThat(reason(text("Кот сидит дома."))).contains("English");
     assertThat(reason(text("Kot siedzi w domu i pije mleko. ".repeat(6)))).contains("English");
+    assertThat(reason(text("On idzie do domu, a my czytamy i to jest nudne. ".repeat(4))))
+        .contains("English");
   }
 
   @Test

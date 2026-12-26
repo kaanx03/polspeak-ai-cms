@@ -18,7 +18,7 @@ spring:
     connect-timeout: 1s
     timeout: 1s
   kafka:
-    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:${KAFKA_PORT:9092}}
     consumer.auto-offset-reset: earliest # a request made before the first start is not lost
 
 server:
@@ -41,6 +41,7 @@ eureka:
     lease-expiration-duration-in-seconds: 15
 
 polspeak:
+  security.jwks-uri: ${JWKS_URI:http://localhost:8081/.well-known/jwks.json}
   events:
     topic: polspeak.generation-events
     listen-to: polspeak.generation-events, polspeak.lesson-events
@@ -48,9 +49,6 @@ polspeak:
   service-account:
     name: ai-service
     secret: ${AI_SERVICE_SECRET}
-    token-url: ${USER_SERVICE_URL:http://localhost:8081}/internal/service-tokens
-  services:
-    content-url: ${CONTENT_SERVICE_URL:http://localhost:8082}
 
 ai:
   provider: ${AI_PROVIDER:fake}
@@ -73,9 +71,6 @@ ai:
     max-pause: 2m
     fail-after: 15m
     poll-interval: 5s
-  topics:
-    connect-timeout: 1s
-    read-timeout: 3s
   level:
     tolerance: 1.0
     max-unlisted: 0.35

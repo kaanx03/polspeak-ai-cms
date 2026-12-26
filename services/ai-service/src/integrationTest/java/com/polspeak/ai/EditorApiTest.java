@@ -92,7 +92,7 @@ class EditorApiTest extends AbstractApiTest {
   @Test
   void onlyTeachersUseTheEditorActions() {
     var request = Map.of("text", "A cat.");
-    String student = "STUDENT:" + UUID.randomUUID();
+    String student = "STUDENT." + UUID.randomUUID();
 
     assertThat(send(HttpMethod.POST, "/api/v1/ai/level-estimate", student, request)).hasStatus(403);
     assertThat(send(HttpMethod.GET, "/api/v1/ai/usage", student, null)).hasStatus(403);

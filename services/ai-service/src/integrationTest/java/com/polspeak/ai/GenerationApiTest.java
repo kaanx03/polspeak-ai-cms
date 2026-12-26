@@ -6,6 +6,7 @@ import static com.github.tomakehurst.wiremock.client.WireMock.okJson;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlPathMatching;
 import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.wireMockConfig;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.when;
 
 import com.github.tomakehurst.wiremock.junit5.WireMockExtension;
 import com.polspeak.common.events.EventEnvelope;
@@ -34,7 +35,8 @@ class GenerationApiTest extends AbstractApiTest {
 
   @DynamicPropertySource
   static void contentService(DynamicPropertyRegistry registry) {
-    registry.add("polspeak.services.content-url", () -> CONTENT.baseUrl());
+    registry.add(
+        "spring.cloud.discovery.client.simple.instances.content-service[0].uri", CONTENT::baseUrl);
   }
 
   @Autowired private List<EventHandler> handlers;
@@ -43,10 +45,12 @@ class GenerationApiTest extends AbstractApiTest {
 
   @BeforeEach
   void topicExists() {
-    org.mockito.Mockito.when(serviceTokens.bearer()).thenReturn("Bearer service-token");
+    when(serviceTokens.bearer()).thenReturn("Bearer service-token");
     CONTENT.stubFor(
         get(urlPathMatching("/internal/topics/.*"))
-            .willReturn(okJson("{\"title\":\"Food\",\"level\":\"B1\"}")));
+            .willReturn(
+                okJson(
+                    "{\"title\":\"Food\",\"level\":\"B1\",\"category\":\"VOCABULARY\",\"description\":\"\"}")));
   }
 
   @Test
@@ -135,7 +139,7 @@ class GenerationApiTest extends AbstractApiTest {
     assertThat(send(HttpMethod.POST, PATH + "/" + id + "/retry", teacher(), null)).hasStatus(404);
     assertThat(send(HttpMethod.POST, PATH + "/" + id + "/retry", teacher, null)).hasStatus(409);
     assertThat(send(HttpMethod.GET, PATH, null, null)).hasStatus(401);
-    assertThat(send(HttpMethod.GET, PATH, "STUDENT:" + UUID.randomUUID(), null)).hasStatus(403);
+    assertThat(send(HttpMethod.GET, PATH, "STUDENT." + UUID.randomUUID(), null)).hasStatus(403);
     assertThat(body(send(HttpMethod.GET, PATH, teacher, null)).get("total").asInt()).isEqualTo(1);
     assertThat(body(send(HttpMethod.GET, PATH, teacher(), null)).get("total").asInt()).isZero();
   }

@@ -12,7 +12,6 @@ public record AiProperties(
     @DefaultValue JobLimit jobLimit,
     @DefaultValue Call call,
     @DefaultValue Generation generation,
-    @DefaultValue Topics topics,
     @DefaultValue Level level) {
 
   public AiProperties {
@@ -40,9 +39,6 @@ public record AiProperties(
       @DefaultValue("10s") Duration firstPause,
       @DefaultValue("2m") Duration maxPause,
       @DefaultValue("15m") Duration failAfter) {}
-
-  public record Topics(
-      @DefaultValue("1s") Duration connectTimeout, @DefaultValue("3s") Duration readTimeout) {}
 
   public record Level(
       @DefaultValue("1.0") double tolerance, @DefaultValue("0.35") double maxUnlisted) {}

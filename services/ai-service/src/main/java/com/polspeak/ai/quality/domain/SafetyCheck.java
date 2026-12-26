@@ -20,11 +20,14 @@ public final class SafetyCheck implements QualityCheck {
   private static final double LATIN_SHARE = 0.9;
   private static final double COMMON_SHARE = 0.1;
   private static final int ENOUGH_WORDS = 30;
+
+  /** Without words that are also common in Polish, such as "a", "do", "i", "on" and "to". */
   private static final Set<String> COMMON =
       Set.of(
-          "a", "an", "and", "are", "as", "at", "be", "but", "by", "do", "for", "from", "has",
-          "have", "he", "her", "his", "i", "in", "is", "it", "my", "not", "of", "on", "or", "she",
-          "that", "the", "their", "they", "this", "to", "was", "we", "what", "who", "with", "you");
+          "an", "and", "are", "at", "be", "because", "but", "by", "can", "for", "from", "had",
+          "has", "have", "he", "her", "his", "in", "is", "it", "like", "not", "of", "or", "our",
+          "she", "that", "the", "their", "there", "they", "this", "very", "was", "were", "what",
+          "when", "who", "will", "with", "you", "your");
 
   @Override
   public CheckKind kind() {
