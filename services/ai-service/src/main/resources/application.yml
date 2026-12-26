@@ -57,6 +57,9 @@ ai:
     api-key: ${OPENROUTER_API_KEY:}
     model: ${OPENROUTER_MODEL:anthropic/claude-haiku-5.5} # must support structured outputs
     reasoning-effort: ${OPENROUTER_REASONING:none} # some models need low or more
+    fallback-model: ${OPENROUTER_FALLBACK_MODEL:} # asked if the first model fails; empty for none
+    fallback-reasoning-effort: ${OPENROUTER_FALLBACK_REASONING:none}
+    data-collection: ${OPENROUTER_DATA_COLLECTION:deny} # allow also uses providers that keep texts
   budget:
     daily-units: 200000 # capacity and daily refill are half of this
     input-weight: 1 # how the prices of input and output tokens relate for the chosen model

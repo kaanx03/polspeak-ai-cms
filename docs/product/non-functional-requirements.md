@@ -47,7 +47,7 @@ These describe the system rather than what its users do.
 | CR-09 | Requests can be traced across services; metrics and logs are collected. | Could | Lab 10, 14 | 23 | Open |
 | CR-10 | The core algorithms are written by the team, with a complexity analysis, tests and measurements against a simpler alternative. | Must | W3, W12, IT | 4, 25 | Partly |
 | CR-11 | At least one service runs in two or more copies, requests are spread across them, and stopping one copy does not stop the system. | Should | Lab 12, 16, Lab E | 21, 24 | Open |
-| CR-12 | The AI provider sits behind one common interface and is chosen by configuration, so it can be replaced without changing the rest of the system. | Must | Own target | 11 | Partly |
+| CR-12 | The AI provider sits behind one common interface and is chosen by configuration, so it can be replaced without changing the rest of the system. | Must | Own target | 11 | Done |
 | CR-13 | Requests are rate limited. A client over the limit gets "429 Too Many Requests" and is told when to retry. | Should | Lab 17 | 9, 21 | Done |
 | CR-14 | One endpoint is offered in two API versions. | Could | Lab 15 | 24 | Open |
 
@@ -64,7 +64,6 @@ These describe the system rather than what its users do.
 | CR-09 | Requests have an id in the logs; tracing and metrics are missing, Step 23 |
 | CR-10 | The algorithms are written and tested; the measurements are missing, Step 25 |
 | CR-11 | Copies are prepared but not tested, Steps 21 and 24 |
-| CR-12 | Two adapters exist, but the one for real models is tested with simulated answers only, Step 11 |
 | CR-14 | Second API version, Step 24 |
 
 The design that meets these requirements is in [architecture](../architecture/overview.md).

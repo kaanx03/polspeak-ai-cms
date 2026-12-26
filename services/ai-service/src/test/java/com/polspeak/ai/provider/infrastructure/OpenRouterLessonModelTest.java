@@ -320,7 +320,7 @@ class OpenRouterLessonModelTest {
 
   private static AiProperties.OpenRouter settings(String reasoning) {
     return new AiProperties.OpenRouter(
-        SERVER.baseUrl() + "/api/v1", "test-key", "some/model", reasoning);
+        SERVER.baseUrl() + "/api/v1", "test-key", "some/model", reasoning, "", "none", "deny");
   }
 
   private OpenRouterLessonModel model(String reasoning) {

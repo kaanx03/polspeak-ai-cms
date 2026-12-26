@@ -24,7 +24,7 @@ The order in which PolSpeak is built, and what each step contributes to the two 
 | Area | Today |
 |---|---|
 | Frontend | All teacher and student pages exist, see [screens](product/screens.md). They work with the services through the gateway, with types generated from the OpenAPI files. |
-| Backend | user-service, content-service (curriculum, lessons with versions, files and search), classroom-service, notification-service and ai-service work through the gateway. Lessons are generated with the fake provider. The adapter for OpenRouter is tested with simulated answers only. |
+| Backend | user-service, content-service (curriculum, lessons with versions, files and search), classroom-service, notification-service and ai-service work through the gateway. Lessons are generated with the fake provider or with real models through OpenRouter, with a second model as a fallback. |
 | Infrastructure | All services, the frontend, PostgreSQL, Redis and Kafka in Docker Compose, started with one command. Only the gateway publishes a port. |
 | CI | Runs for every pull request. Builds and tests the libraries, every service and the frontend, scans for secrets, starts the whole system from a clean clone and runs the browser tests against it. |
 | Tests | Unit tests of the libraries, example and property tests of the algorithms A1–A9, start-up test of each service, tests of the gateway with Redis, API tests of user-service on H2 and on PostgreSQL with Redis, of content-service on PostgreSQL with Redis, of classroom-service on PostgreSQL, of ai-service on PostgreSQL with Redis, and of notification-service on H2 and on PostgreSQL with Kafka. Contract tests cover the direct calls to user-service and content-service and the events `user.registered`, `homework.assigned`, `homework.deleted`, `learner.deleted` and `generation.completed`. Type check, lint and build of the frontend pass. Playwright tests cover the main path, search, versions, topic order, AI errors, files, messages, homework and the schedule against the running system. |
@@ -127,7 +127,7 @@ Lab: 5, 11 · IT: W8
 Lab: 9 (first part), 11 · IT: W6, W7, A3, A7, innovation
 
 - [x] `LessonModel` with the fake provider
-- [ ] One real provider: the adapter for OpenRouter works with simulated answers, a lesson from a real model is still missing
+- [x] One real provider: OpenRouter, with a second model as a fallback
 - [x] Generation jobs through the queue, structured output for the eight text-based module types
 - [x] Quality gate with structure and level checks, repair and up to three attempts
 - [x] Budget, job limit, cost log, timeout, circuit breaker

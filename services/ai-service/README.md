@@ -48,6 +48,16 @@ OPENROUTER_API_KEY=your-key
 
 `OPENROUTER_MODEL` chooses the model. It must be in the [list of models with structured outputs](https://openrouter.ai/models?supported_parameters=structured_outputs). After a change, check two more settings: the weights under `ai.budget` should have the same relation as the prices of input and output tokens, and models that always reason need `OPENROUTER_REASONING=low` instead of `none`.
 
+`OPENROUTER_FALLBACK_MODEL` names a second model. It is asked when the first one is busy, too slow, down or sends something that is not a lesson. This makes a free model usable as the first one, because free models are often busy:
+
+```bash
+OPENROUTER_MODEL=nvidia/nemotron-3.5-super-vl:free
+OPENROUTER_FALLBACK_MODEL=anthropic/claude-haiku-5.5
+OPENROUTER_DATA_COLLECTION=allow
+```
+
+Providers of free models often keep the texts and train on them. The default `OPENROUTER_DATA_COLLECTION=deny` excludes such providers for both models. Use `allow` only with invented content.
+
 The tests use simulated answers and need no key.
 
 ## Level estimate
@@ -70,6 +80,9 @@ The build downloads three files, checks their SHA-256 and packs the parts that a
 | `OPENROUTER_API_KEY` | Key of OpenRouter, only for that provider |
 | `OPENROUTER_MODEL` | Model at OpenRouter, `anthropic/claude-haiku-5.5` if not set |
 | `OPENROUTER_REASONING` | How much the model reasons before it writes: `none`, `low` and more; `none` if not set |
+| `OPENROUTER_FALLBACK_MODEL` | Second model, asked if the first one fails; none if not set |
+| `OPENROUTER_FALLBACK_REASONING` | The same as `OPENROUTER_REASONING` for the second model |
+| `OPENROUTER_DATA_COLLECTION` | `deny` (default) uses only providers that do not keep the texts, `allow` uses all |
 | `REDIS_HOST`, `REDIS_PORT`, `KAFKA_BOOTSTRAP_SERVERS` | Where Redis and Kafka are |
 | `EUREKA_URL` | Discovery server, which knows the other services |
 | `JWKS_URI` | Public key for checking tokens |

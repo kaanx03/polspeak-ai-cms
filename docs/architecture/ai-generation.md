@@ -44,7 +44,7 @@ If content-service does not answer, the job continues without similar lessons, b
 
 ```mermaid
 flowchart LR
-  J[Generation job] --> B[Budget] --> T[Timeout and<br/>circuit breaker] --> L[Cost log] --> M{{LessonModel}}
+  J[Generation job] --> R[Fallback] --> B[Budget] --> T[Timeout and<br/>circuit breaker] --> L[Cost log] --> M{{LessonModel}}
   M --> F[Fake]
   M --> O[OpenRouter] --> C[Models of Anthropic,<br/>OpenAI, Google and others]
 ```
@@ -53,16 +53,17 @@ flowchart LR
 |---|---|
 | Ports and adapters | The rest of ai-service knows only the interface `LessonModel` |
 | Strategy | The setting `ai.provider` chooses the adapter |
-| Decorator | Budget, timeouts and cost logging wrap any provider without changing it |
+| Decorator | Fallback, budget, timeouts and cost logging wrap any provider without changing it |
 | Chain of responsibility | Each check of the quality gate is one link |
 
 - `fake` is the default. It returns fixed lessons, including broken ones on request, so development, tests and demos need neither a key nor a network.
 - `openrouter` reaches the models of many providers with one key and one format. The model is a setting.
-- The answer has to follow a JSON schema with one part for each requested module. Only routes that support schemas and do not store the texts are allowed.
+- The answer has to follow a JSON schema with one part for each requested module. Only routes that support schemas are allowed, and by default only those that do not store the texts.
+- A second model can be set as a fallback. It is asked when the first one gives no answer or one that cannot be used. Each call reserves its own part of the budget, and the tokens of an unusable answer count too. A lesson that is readable but fails the quality checks goes back to the first model as the next attempt.
 - Provider, model and limits are settings. The weights of input and output tokens in the budget are settings too, because prices differ between models.
 - The number of parallel calls is limited by the number of queue workers.
-- When a provider refuses or cuts off an answer, the attempt counts as failed. Its tokens still count for the budget, and the reason is shown to the teacher.
-- When a provider gives no answer, for example because of a rate limit, missing credit or an outage, the job waits and is tried again. The reason is in the log.
+- When a provider refuses or cuts off an answer and no fallback helps, the attempt counts as failed. Its tokens still count for the budget, and the reason is shown to the teacher.
+- When no model gives an answer, for example because of a rate limit, missing credit or an outage, the job waits and is tried again. The reason is in the log.
 
 ## What is generated
 

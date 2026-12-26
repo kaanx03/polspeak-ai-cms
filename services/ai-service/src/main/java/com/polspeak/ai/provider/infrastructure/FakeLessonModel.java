@@ -113,6 +113,7 @@ public final class FakeLessonModel implements LessonModel {
     int characters =
         modules.stream().flatMap(m -> m.visibleText().stream()).mapToInt(String::length).sum();
     return new ModelReply(
+        model(),
         content,
         prompt.estimatedInputTokens(),
         Math.min(prompt.maxOutputTokens(), characters / CHARACTERS_PER_TOKEN));

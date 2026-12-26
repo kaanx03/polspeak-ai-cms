@@ -102,7 +102,7 @@ class DecoratorsTest {
   }
 
   private ModelReply reply() {
-    return new ModelReply(new LessonContent("t", "d", List.of()), 100, 100);
+    return new ModelReply("test", new LessonContent("t", "d", List.of()), 100, 100);
   }
 
   private LessonModel model(Supplier<ModelReply> answer) {

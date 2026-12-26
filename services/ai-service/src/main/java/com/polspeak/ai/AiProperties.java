@@ -35,17 +35,43 @@ public record AiProperties(
    * How to reach OpenRouter.
    *
    * @param reasoningEffort how much the model thinks before it writes; empty sends no wish
+   * @param fallbackModel the model that is asked if the first one fails; empty for none
+   * @param dataCollection {@code deny} uses only providers that do not keep the texts
    */
   public record OpenRouter(
       @DefaultValue("https://openrouter.ai/api/v1") String baseUrl,
       @DefaultValue("") String apiKey,
       @DefaultValue("anthropic/claude-haiku-5.5") String model,
-      @DefaultValue("none") String reasoningEffort) {
+      @DefaultValue("none") String reasoningEffort,
+      @DefaultValue("") String fallbackModel,
+      @DefaultValue("none") String fallbackReasoningEffort,
+      @DefaultValue("deny") String dataCollection) {
+
+    public OpenRouter {
+      if (!dataCollection.equals("deny") && !dataCollection.equals("allow")) {
+        throw new IllegalStateException(
+            "ai.openrouter.data-collection must be 'deny' or 'allow', but it is '"
+                + dataCollection
+                + "'");
+      }
+    }
+
+    /** The same access with the second model as the chosen one. */
+    public OpenRouter forFallback() {
+      return new OpenRouter(
+          baseUrl, apiKey, fallbackModel, fallbackReasoningEffort, "", "none", dataCollection);
+    }
 
     /** Leaves out the key, so that it cannot reach a log. */
     @Override
     public String toString() {
-      return "OpenRouter[baseUrl=" + baseUrl + ", model=" + model + "]";
+      return "OpenRouter[baseUrl="
+          + baseUrl
+          + ", model="
+          + model
+          + ", fallbackModel="
+          + fallbackModel
+          + "]";
     }
   }
 

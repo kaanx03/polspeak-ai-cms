@@ -71,11 +71,18 @@ public class AskForModuleUseCase {
     try {
       reply = model.generate(prompt);
     } catch (ProviderUnavailableException e) {
-      record(teacher, model, 0, 0, start, UsageResult.UNAVAILABLE);
+      record(teacher, model, model.model(), 0, 0, start, UsageResult.UNAVAILABLE);
       throw new ProblemException(
           HttpStatus.SERVICE_UNAVAILABLE, "The AI is not available now. Please try again later.");
     } catch (ModelOutputException e) {
-      record(teacher, model, e.inputTokens(), e.outputTokens(), start, UsageResult.UNUSABLE);
+      record(
+          teacher,
+          model,
+          model.model(),
+          e.inputTokens(),
+          e.outputTokens(),
+          start,
+          UsageResult.UNUSABLE);
       throw new ProblemException(
           HttpStatus.UNPROCESSABLE_CONTENT, "The AI gave no usable answer. Please try again.");
     }
@@ -86,6 +93,7 @@ public class AskForModuleUseCase {
     record(
         teacher,
         model,
+        reply.model(),
         reply.inputTokens(),
         reply.outputTokens(),
         start,
@@ -102,11 +110,17 @@ public class AskForModuleUseCase {
   }
 
   private void record(
-      UUID teacher, LessonModel model, long input, long output, Instant start, UsageResult result) {
+      UUID teacher,
+      LessonModel model,
+      String answeredBy,
+      long input,
+      long output,
+      Instant start,
+      UsageResult result) {
     var now = clock.instant();
     var call =
         new UsageRecord.Call(
-            model.provider(), model.model(), input, output, Duration.between(start, now));
+            model.provider(), answeredBy, input, output, Duration.between(start, now));
     usage.save(new UsageRecord(teacher, null, call, cost, result, now));
   }
 }

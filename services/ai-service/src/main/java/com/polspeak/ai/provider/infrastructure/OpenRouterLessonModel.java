@@ -77,7 +77,7 @@ final class OpenRouterLessonModel implements LessonModel {
     String answer = result.getOutput().getText();
     try {
       return new ModelReply(
-          schema.read(answer == null ? "" : answer, prompt.moduleTypes()), input, output);
+          model(), schema.read(answer == null ? "" : answer, prompt.moduleTypes()), input, output);
     } catch (IllegalArgumentException e) {
       throw new ModelOutputException(
           "The answer did not have the shape of a lesson.", input, output);
@@ -125,8 +125,10 @@ final class OpenRouterLessonModel implements LessonModel {
 
   private OpenAiChatOptions.Builder options() {
     var extra = new LinkedHashMap<String, Object>();
-    // Only providers that follow the JSON schema and do not keep the texts
-    extra.put("provider", Map.of("require_parameters", true, "data_collection", "deny"));
+    // Only providers that follow the JSON schema and, with "deny", do not keep the texts
+    extra.put(
+        "provider",
+        Map.of("require_parameters", true, "data_collection", settings.dataCollection()));
     if (!settings.reasoningEffort().isBlank()) {
       extra.put("reasoning", Map.of("effort", settings.reasoningEffort()));
     }

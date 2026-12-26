@@ -41,6 +41,14 @@ class AiPropertiesTest {
   }
 
   @Test
+  void anUnknownRuleForKeepingTextsStopsTheStart() {
+    service
+        .withPropertyValues("ai.openrouter.data-collection=maybe")
+        .run(context ->
+            assertThat(context).getFailure().rootCause().hasMessageContaining("'maybe'"));
+  }
+
+  @Test
   void anUnknownProviderStopsTheStart() {
     service
         .withPropertyValues("ai.provider=other")

@@ -202,11 +202,18 @@ public class RunGenerationUseCase {
       try {
         reply = model.generate(prompt);
       } catch (ProviderUnavailableException e) {
-        record(model, 0, 0, Duration.between(start, clock.instant()), UsageResult.UNAVAILABLE);
+        record(
+            model,
+            model.model(),
+            0,
+            0,
+            Duration.between(start, clock.instant()),
+            UsageResult.UNAVAILABLE);
         throw e;
       } catch (ModelOutputException e) {
         record(
             model,
+            model.model(),
             e.inputTokens(),
             e.outputTokens(),
             Duration.between(start, clock.instant()),
@@ -223,11 +230,18 @@ public class RunGenerationUseCase {
         rejection = gate.check(draft, this::checking);
       } catch (ContentUnavailableException e) {
         // The answer is lost, but its cost is not.
-        record(model, reply.inputTokens(), reply.outputTokens(), duration, UsageResult.UNUSABLE);
+        record(
+            model,
+            reply.model(),
+            reply.inputTokens(),
+            reply.outputTokens(),
+            duration,
+            UsageResult.UNUSABLE);
         throw e;
       }
       record(
           model,
+          reply.model(),
           reply.inputTokens(),
           reply.outputTokens(),
           duration,
@@ -262,8 +276,13 @@ public class RunGenerationUseCase {
     }
 
     private void record(
-        LessonModel model, long input, long output, Duration duration, UsageResult result) {
-      var call = new UsageRecord.Call(model.provider(), model.model(), input, output, duration);
+        LessonModel model,
+        String answeredBy,
+        long input,
+        long output,
+        Duration duration,
+        UsageResult result) {
+      var call = new UsageRecord.Call(model.provider(), answeredBy, input, output, duration);
       usage.save(
           new UsageRecord(job.getOwnerId(), job.getId(), call, cost, result, clock.instant()));
     }
