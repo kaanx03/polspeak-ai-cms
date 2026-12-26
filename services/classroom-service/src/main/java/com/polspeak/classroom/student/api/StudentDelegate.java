@@ -1,6 +1,6 @@
 package com.polspeak.classroom.student.api;
 
-import com.polspeak.classroom.api.StudentsApi;
+import com.polspeak.classroom.api.StudentsApiDelegate;
 import com.polspeak.classroom.api.model.NewStudentAccountDto;
 import com.polspeak.classroom.api.model.NewStudentDto;
 import com.polspeak.classroom.api.model.StudentAccountDto;
@@ -23,10 +23,10 @@ import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.stereotype.Component;
 
-@RestController
-class StudentController implements StudentsApi {
+@Component
+class StudentDelegate implements StudentsApiDelegate {
 
   private final ListStudentsUseCase list;
   private final GetStudentUseCase get;
@@ -36,7 +36,7 @@ class StudentController implements StudentsApi {
   private final DeleteStudentUseCase delete;
   private final CreateStudentAccountUseCase createAccount;
 
-  StudentController(
+  StudentDelegate(
       ListStudentsUseCase list,
       GetStudentUseCase get,
       GetStudentByUserUseCase getByUser,

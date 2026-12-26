@@ -15,6 +15,8 @@ tags:
     description: Internal, not reachable through the gateway
   - name: LearnerAccounts
     description: Internal, not reachable through the gateway
+  - name: Keys
+    description: Internal, not reachable through the gateway
 
 paths:
   /api/v1/auth/register:
@@ -181,6 +183,18 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/InviteCode' }
         '403': { $ref: '#/components/responses/Problem' }
+  /.well-known/jwks.json:
+    get:
+      tags: [Keys]
+      operationId: getPublicKeys
+      summary: Public keys that check the signature of a token
+      security: []
+      responses:
+        '200':
+          description: A JSON Web Key Set (RFC 7517)
+          content:
+            application/json:
+              schema: { type: object, additionalProperties: true }
   /internal/service-tokens:
     post:
       tags: [ServiceTokens]

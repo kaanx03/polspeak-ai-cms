@@ -1,6 +1,6 @@
 package com.polspeak.ai.editor.api;
 
-import com.polspeak.ai.api.EditorApi;
+import com.polspeak.ai.api.EditorApiDelegate;
 import com.polspeak.ai.api.model.BlockActionDto;
 import com.polspeak.ai.api.model.BlockRequestDto;
 import com.polspeak.ai.api.model.BlockResultDto;
@@ -19,18 +19,18 @@ import com.polspeak.ai.provider.domain.LessonPrompt;
 import com.polspeak.common.web.CurrentUser;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.stereotype.Component;
 
-@RestController
+@Component
 @PreAuthorize("hasRole('TEACHER')")
-class EditorController implements EditorApi {
+class EditorDelegate implements EditorApiDelegate {
 
   private final CreateBlockUseCase create;
   private final RewriteModuleUseCase rewrite;
   private final EstimateLevelUseCase estimate;
   private final ModuleMapper modules;
 
-  EditorController(
+  EditorDelegate(
       CreateBlockUseCase create,
       RewriteModuleUseCase rewrite,
       EstimateLevelUseCase estimate,

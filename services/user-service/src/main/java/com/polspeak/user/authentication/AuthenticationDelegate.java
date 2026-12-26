@@ -5,14 +5,13 @@ import com.polspeak.user.UserProperties;
 import com.polspeak.user.account.User;
 import com.polspeak.user.account.UserMapper;
 import com.polspeak.user.account.UserService;
-import com.polspeak.user.api.AuthenticationApi;
+import com.polspeak.user.api.AuthenticationApiDelegate;
 import com.polspeak.user.api.model.CredentialsDto;
 import com.polspeak.user.api.model.PasswordChangeDto;
 import com.polspeak.user.api.model.RegistrationDto;
 import com.polspeak.user.api.model.UserDto;
 import jakarta.servlet.http.HttpServletRequest;
 import java.time.Duration;
-import java.util.Map;
 import java.util.UUID;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -20,11 +19,10 @@ import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.stereotype.Component;
 
-@RestController
-class AuthenticationController implements AuthenticationApi {
+@Component
+class AuthenticationDelegate implements AuthenticationApiDelegate {
 
   static final String COOKIE = "POLSPEAK_SESSION";
 
@@ -35,7 +33,7 @@ class AuthenticationController implements AuthenticationApi {
   private final UserProperties.Token settings;
   private final HttpServletRequest request; // a proxy for the current request
 
-  AuthenticationController(
+  AuthenticationDelegate(
       AuthenticationService authentication,
       UserService accounts,
       TokenService tokens,
@@ -48,11 +46,6 @@ class AuthenticationController implements AuthenticationApi {
     this.endedSessions = endedSessions;
     this.settings = properties.token();
     this.request = request;
-  }
-
-  @GetMapping("/.well-known/jwks.json")
-  Map<String, Object> publicKeys() {
-    return tokens.publicKeys();
   }
 
   @Override

@@ -1,18 +1,18 @@
 package com.polspeak.user.account;
 
-import com.polspeak.user.api.InviteCodesApi;
+import com.polspeak.user.api.InviteCodesApiDelegate;
 import com.polspeak.user.api.model.InviteCodeDto;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.stereotype.Component;
 
-@RestController
-class InviteCodeController implements InviteCodesApi {
+@Component
+class InviteCodeDelegate implements InviteCodesApiDelegate {
 
   private final UserService users;
 
-  InviteCodeController(UserService users) {
+  InviteCodeDelegate(UserService users) {
     this.users = users;
   }
 

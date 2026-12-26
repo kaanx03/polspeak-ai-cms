@@ -1,4 +1,3 @@
-import org.openapitools.generator.gradle.plugin.tasks.GenerateTask
 import java.io.IOException
 import java.net.URI
 import java.security.MessageDigest
@@ -32,44 +31,23 @@ dependencies {
     testImplementation("org.testcontainers:testcontainers-postgresql")
 }
 
-// The client of content-service is generated from the API description that service publishes.
-val contentDescription = configurations.create("contentDescription")
-
-dependencies { contentDescription("com.polspeak:content-service:0.1.0:openapi@yaml") }
-
-val contentClient = layout.buildDirectory.dir("generated/content-client")
-
-val generateContentClient =
-    tasks.register<GenerateTask>("generateContentClient") {
-        group = "build"
-        description = "Generates the client for the internal API of content-service."
-        generatorName = "spring"
-        library = "spring-http-interface"
-        inputSpec.fileProvider(contentDescription.elements.map { it.single().asFile })
-        outputDir = contentClient
-        apiPackage = "com.polspeak.ai.client.content"
-        modelPackage = "com.polspeak.ai.client.content.model"
-        modelNameSuffix = "Dto"
-        globalProperties =
-            mapOf(
-                "apis" to "Internal",
-                "models" to "TopicContext,LessonSummary,RelatedLessonsRequest,LessonExcerpt,LessonDuplicate,Problem,FieldError,CefrLevel,TopicCategory,LessonStatus",
-            )
-        cleanupOutput = true
-        configOptions =
-            mapOf(
-                "useSpringBoot4" to "true",
-                "useJackson3" to "true",
-                "useTags" to "true",
-                "openApiNullable" to "false",
-                "documentationProvider" to "none",
-                "useBeanValidation" to "false",
-            )
-    }
-
-sourceSets.named("openapi") {
-    java.srcDir(generateContentClient.map { contentClient.get().dir("src/main/java") })
-}
+generatedClient(
+    "content-service",
+    apis = listOf("Internal"),
+    models =
+        listOf(
+            "TopicContext",
+            "LessonSummary",
+            "RelatedLessonsRequest",
+            "LessonExcerpt",
+            "LessonDuplicate",
+            "Problem",
+            "FieldError",
+            "CefrLevel",
+            "TopicCategory",
+            "LessonStatus",
+        ),
+)
 
 /** Downloads the word lists of the level estimator and keeps the parts that are used. */
 abstract class PackLexicon : DefaultTask() {

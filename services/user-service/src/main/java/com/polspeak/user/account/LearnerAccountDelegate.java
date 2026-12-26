@@ -1,19 +1,19 @@
 package com.polspeak.user.account;
 
-import com.polspeak.user.api.LearnerAccountsApi;
+import com.polspeak.user.api.LearnerAccountsApiDelegate;
 import com.polspeak.user.api.model.LearnerAccountDto;
 import com.polspeak.user.api.model.NewLearnerAccountDto;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.stereotype.Component;
 
-@RestController
-class LearnerAccountController implements LearnerAccountsApi {
+@Component
+class LearnerAccountDelegate implements LearnerAccountsApiDelegate {
 
   private final UserService users;
 
-  LearnerAccountController(UserService users) {
+  LearnerAccountDelegate(UserService users) {
     this.users = users;
   }
 

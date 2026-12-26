@@ -1,7 +1,8 @@
 import net.ltgt.gradle.errorprone.errorprone
 import org.openapitools.generator.gradle.plugin.tasks.GenerateTask
 
-// Generates the server interfaces and data classes of a service from its contracts/openapi.yaml.
+// Generates the controllers, their delegate interfaces and the data classes of a service from its
+// contracts/openapi.yaml. The service implements the delegates.
 plugins {
     id("polspeak.service-conventions")
     id("org.openapi.generator")
@@ -13,7 +14,7 @@ val generated = layout.buildDirectory.dir("generated/openapi")
 val generateApi =
     tasks.register<GenerateTask>("generateApi") {
         group = "build"
-        description = "Generates the server interface from contracts/openapi.yaml."
+        description = "Generates the server code from contracts/openapi.yaml."
         generatorName = "spring"
         library = "spring-boot"
         inputSpec = layout.projectDirectory.file("contracts/openapi.yaml")
@@ -23,15 +24,15 @@ val generateApi =
         modelNameSuffix = "Dto"
         generateApiTests = false
         generateModelTests = false
-        globalProperties = mapOf("apis" to "", "models" to "")
+        // The default methods of the generated interfaces use the class ApiUtil.
+        globalProperties = mapOf("apis" to "", "models" to "", "supportingFiles" to "ApiUtil.java")
         typeMappings = mapOf("OffsetDateTime" to "java.time.Instant")
         cleanupOutput = true
         configOptions =
             mapOf(
                 "useSpringBoot4" to "true",
                 "useJackson3" to "true",
-                "interfaceOnly" to "true",
-                "skipDefaultInterface" to "true",
+                "delegatePattern" to "true",
                 "useTags" to "true",
                 // A field sent as null differs from a field that was not sent.
                 "openApiNullable" to "true",

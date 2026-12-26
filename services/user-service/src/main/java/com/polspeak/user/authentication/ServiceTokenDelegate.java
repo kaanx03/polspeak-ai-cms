@@ -2,7 +2,7 @@ package com.polspeak.user.authentication;
 
 import com.polspeak.common.web.ProblemException;
 import com.polspeak.user.UserProperties;
-import com.polspeak.user.api.ServiceTokensApi;
+import com.polspeak.user.api.ServiceTokensApiDelegate;
 import com.polspeak.user.api.model.ServiceCredentialsDto;
 import com.polspeak.user.api.model.ServiceTokenDto;
 import java.nio.charset.StandardCharsets;
@@ -10,16 +10,16 @@ import java.security.MessageDigest;
 import java.util.Map;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.stereotype.Component;
 
 /** Gives other services a token of their own, so that internal addresses are never open. */
-@RestController
-class ServiceTokenController implements ServiceTokensApi {
+@Component
+class ServiceTokenDelegate implements ServiceTokensApiDelegate {
 
   private final Map<String, String> secrets;
   private final TokenService tokens;
 
-  ServiceTokenController(UserProperties properties, TokenService tokens) {
+  ServiceTokenDelegate(UserProperties properties, TokenService tokens) {
     this.secrets = properties.serviceAccounts();
     this.tokens = tokens;
   }

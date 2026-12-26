@@ -1,6 +1,6 @@
 package com.polspeak.ai.generation.api;
 
-import com.polspeak.ai.api.GenerationsApi;
+import com.polspeak.ai.api.GenerationsApiDelegate;
 import com.polspeak.ai.api.model.CefrLevelDto;
 import com.polspeak.ai.api.model.GenerationDto;
 import com.polspeak.ai.api.model.GenerationPageDto;
@@ -25,18 +25,18 @@ import org.jspecify.annotations.Nullable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.stereotype.Component;
 
-@RestController
+@Component
 @PreAuthorize("hasRole('TEACHER')")
-class GenerationController implements GenerationsApi {
+class GenerationDelegate implements GenerationsApiDelegate {
 
   private final RequestGenerationUseCase request;
   private final RetryGenerationUseCase retry;
   private final GetGenerationUseCase get;
   private final ListGenerationsUseCase list;
 
-  GenerationController(
+  GenerationDelegate(
       RequestGenerationUseCase request,
       RetryGenerationUseCase retry,
       GetGenerationUseCase get,
@@ -80,7 +80,7 @@ class GenerationController implements GenerationsApi {
             size);
     return ResponseEntity.ok(
         new GenerationPageDto(
-            found.map(GenerationController::toDto).getContent(),
+            found.map(GenerationDelegate::toDto).getContent(),
             page,
             size,
             found.getTotalElements()));

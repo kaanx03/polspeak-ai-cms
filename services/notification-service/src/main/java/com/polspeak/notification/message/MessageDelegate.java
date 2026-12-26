@@ -1,7 +1,7 @@
 package com.polspeak.notification.message;
 
 import com.polspeak.common.web.CurrentUser;
-import com.polspeak.notification.api.MessagesApi;
+import com.polspeak.notification.api.MessagesApiDelegate;
 import com.polspeak.notification.api.model.ConversationDto;
 import com.polspeak.notification.api.model.MessageDto;
 import com.polspeak.notification.api.model.MessageFileDto;
@@ -15,15 +15,15 @@ import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.stereotype.Component;
 
-@RestController
+@Component
 @PreAuthorize("hasAnyRole('TEACHER', 'STUDENT')")
-class MessageController implements MessagesApi {
+class MessageDelegate implements MessagesApiDelegate {
 
   private final MessageService messages;
 
-  MessageController(MessageService messages) {
+  MessageDelegate(MessageService messages) {
     this.messages = messages;
   }
 

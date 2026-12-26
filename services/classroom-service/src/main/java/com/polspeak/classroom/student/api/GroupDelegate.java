@@ -1,6 +1,6 @@
 package com.polspeak.classroom.student.api;
 
-import com.polspeak.classroom.api.GroupsApi;
+import com.polspeak.classroom.api.GroupsApiDelegate;
 import com.polspeak.classroom.api.model.GroupDto;
 import com.polspeak.classroom.api.model.GroupUpdateDto;
 import com.polspeak.classroom.api.model.NewGroupDto;
@@ -15,11 +15,11 @@ import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.stereotype.Component;
 
-@RestController
+@Component
 @PreAuthorize("hasRole('TEACHER')")
-class GroupController implements GroupsApi {
+class GroupDelegate implements GroupsApiDelegate {
 
   private final ListGroupsUseCase list;
   private final GetGroupUseCase get;
@@ -27,7 +27,7 @@ class GroupController implements GroupsApi {
   private final UpdateGroupUseCase update;
   private final DeleteGroupUseCase delete;
 
-  GroupController(
+  GroupDelegate(
       ListGroupsUseCase list,
       GetGroupUseCase get,
       CreateGroupUseCase create,

@@ -1,6 +1,6 @@
 package com.polspeak.classroom.assignment.api;
 
-import com.polspeak.classroom.api.AssignmentsApi;
+import com.polspeak.classroom.api.AssignmentsApiDelegate;
 import com.polspeak.classroom.api.model.AssignmentDto;
 import com.polspeak.classroom.api.model.NewAssignmentDto;
 import com.polspeak.classroom.assignment.application.AssignLessonUseCase;
@@ -12,16 +12,16 @@ import java.util.List;
 import java.util.UUID;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.stereotype.Component;
 
-@RestController
-class AssignmentController implements AssignmentsApi {
+@Component
+class AssignmentDelegate implements AssignmentsApiDelegate {
 
   private final ListAssignmentsUseCase list;
   private final AssignLessonUseCase assign;
   private final UnassignLessonUseCase unassign;
 
-  AssignmentController(
+  AssignmentDelegate(
       ListAssignmentsUseCase list, AssignLessonUseCase assign, UnassignLessonUseCase unassign) {
     this.list = list;
     this.assign = assign;
@@ -33,7 +33,7 @@ class AssignmentController implements AssignmentsApi {
   public ResponseEntity<List<AssignmentDto>> listAssignments(UUID studentId, UUID lessonId) {
     return ResponseEntity.ok(
         list.list(CurrentUser.get(), studentId, lessonId).stream()
-            .map(AssignmentController::dto)
+            .map(AssignmentDelegate::dto)
             .toList());
   }
 
