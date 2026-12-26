@@ -14,12 +14,12 @@ How a request becomes a checked draft. The provider is replaceable, see [ADR 001
 
 ## Steps of a generation job
 
-1. **Accept.** ai-service checks the input, reserves budget, saves the job and answers.
+1. **Accept.** ai-service checks the input, reserves budget for the first attempt, saves the job and answers.
 2. **Collect context.** A worker loads the topic and the teacher's most similar lessons from content-service, and packs as much as fits into a fixed size (A8).
 3. **Generate.** The provider returns a structure of modules, not free text.
 4. **Check.** The quality gate below decides.
 5. **Hand over.** `generation.completed` carries the lesson. content-service saves it as a draft once per job id, even if the event arrives twice.
-6. **Settle.** The budget is corrected to the tokens that were really used.
+6. **Settle.** After each attempt, the budget is corrected to the tokens that were really used.
 
 ## Quality gate
 
@@ -29,7 +29,7 @@ The checks run in this order and stop at the first failure, cheapest first.
 |---|---|
 | Structure | A gap-fill whose blanks and answers differ in number; a quiz without exactly one correct option; repeated options; a correct answer that is not among the options; repeated vocabulary |
 | Safety | HTML, links, and text that is not English |
-| Level (A3) | Text whose estimated level is more than one level away from the requested one |
+| Level (A3) | Text whose estimated level is more than one level away from the requested one, or that contains too many unknown words |
 | Similarity (A2) | A lesson that nearly repeats an existing one |
 
 When a check fails:
@@ -70,7 +70,7 @@ Only the text-based module types: section, text, fill in the blank, inline choic
 
 ## Budget
 
-Each teacher has a daily budget that refills steadily (A7). A request reserves its expected cost first, so parallel requests cannot overspend together. When the budget is used up, the answer is 429 with the time of renewal, and the provider is not called. Tokens and cost are stored for each attempt.
+Each teacher has a daily budget that refills steadily (A7). Each call to the provider reserves its largest possible cost first, so parallel requests cannot overspend together. If the budget ends between two attempts, the job fails with that reason. When the budget is used up, the answer is 429 with the time of renewal, and the provider is not called. Tokens and cost are stored for each attempt.
 
 ## Privacy
 

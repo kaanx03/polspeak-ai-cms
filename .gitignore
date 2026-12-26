@@ -43,3 +43,7 @@ Thumbs.db
 # Windows reserved names
 nul
 .jqwik-database
+
+# Downloaded data sets
+tools/level-estimator/data/
+__pycache__/

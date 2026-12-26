@@ -41,7 +41,6 @@ PolSpeak is a content management system for English lessons at CEFR levels A1–
 
 ## Open questions
 
-- Which levelled-text data sets have a suitable licence for level estimation? (Step 4)
 - How closely does the automatic level estimate match a teacher's judgement? (Step 25)
 
 ## Out of scope
