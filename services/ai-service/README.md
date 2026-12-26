@@ -26,7 +26,7 @@ A generation needs discovery-server, user-service (for the token of this service
 
 ## The fake provider
 
-`AI_PROVIDER` is `fake`, the only provider so far. It puts lessons together from a few fixed stories for each level and needs no key and no network. After several lessons for one topic it has nothing new, and the job fails because the lesson repeats an existing one. A marker in the note of a request breaks its answers on purpose. In the editor the marker goes in the source text.
+`AI_PROVIDER=fake` is the default. It puts lessons together from a few fixed stories for each level and needs no key and no network. After several lessons for one topic it has nothing new, and the job fails because the lesson repeats an existing one. A marker in the note of a request breaks its answers on purpose. In the editor the marker goes in the source text.
 
 | Marker | What happens |
 |---|---|
@@ -34,6 +34,21 @@ A generation needs discovery-server, user-service (for the token of this service
 | `[fake:always-broken]` | Every answer is broken, so the job fails |
 | `[fake:too-hard]` | Every answer is at C2, so the level check fails for easier levels |
 | `[fake:down]` | The provider is unavailable, so the job is deferred |
+
+## Real lessons with OpenRouter
+
+Create a key with a credit limit at [openrouter.ai](https://openrouter.ai/settings/keys) and set two lines in `.env`:
+
+```bash
+AI_PROVIDER=openrouter
+OPENROUTER_API_KEY=your-key
+```
+
+`docker compose up -d ai-service` starts the service with them. Without a key it stops with a message. Each call costs money, and the daily budget of a teacher limits it.
+
+`OPENROUTER_MODEL` chooses the model. It must be in the [list of models with structured outputs](https://openrouter.ai/models?supported_parameters=structured_outputs). After a change, check two more settings: the weights under `ai.budget` should have the same relation as the prices of input and output tokens, and models that always reason need `OPENROUTER_REASONING=low` instead of `none`.
+
+The tests use simulated answers and need no key.
 
 ## Level estimate
 
@@ -51,7 +66,10 @@ The build downloads three files, checks their SHA-256 and packs the parts that a
 |---|---|
 | `AI_DB_PASSWORD` | Password of the database user `ai` |
 | `AI_SERVICE_SECRET` | Secret of the service account |
-| `AI_PROVIDER` | `fake` |
+| `AI_PROVIDER` | `fake` or `openrouter` |
+| `OPENROUTER_API_KEY` | Key of OpenRouter, only for that provider |
+| `OPENROUTER_MODEL` | Model at OpenRouter, `anthropic/claude-haiku-5.5` if not set |
+| `OPENROUTER_REASONING` | How much the model reasons before it writes: `none`, `low` and more; `none` if not set |
 | `REDIS_HOST`, `REDIS_PORT`, `KAFKA_BOOTSTRAP_SERVERS` | Where Redis and Kafka are |
 | `EUREKA_URL` | Discovery server, which knows the other services |
 | `JWKS_URI` | Public key for checking tokens |

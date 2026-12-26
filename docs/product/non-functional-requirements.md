@@ -64,7 +64,7 @@ These describe the system rather than what its users do.
 | CR-09 | Requests have an id in the logs; tracing and metrics are missing, Step 23 |
 | CR-10 | The algorithms are written and tested; the measurements are missing, Step 25 |
 | CR-11 | Copies are prepared but not tested, Steps 21 and 24 |
-| CR-12 | The interface exists, but only the fake provider uses it, Step 11 |
+| CR-12 | Two adapters exist, but the one for real models is tested with simulated answers only, Step 11 |
 | CR-14 | Second API version, Step 24 |
 
 The design that meets these requirements is in [architecture](../architecture/overview.md).

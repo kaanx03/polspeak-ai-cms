@@ -34,6 +34,7 @@ x-needs: &needs
 services:
   postgres:
     image: postgres:18.7-alpine
+    restart: unless-stopped
     environment:
       POSTGRES_DB: polspeak
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run infra/create-env.sh first}
@@ -56,6 +57,7 @@ services:
 
   redis:
     image: redis:8.6-alpine
+    restart: unless-stopped
     command: ["redis-server", "--save", "", "--maxmemory", "64mb", "--maxmemory-policy", "volatile-lru"]
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
@@ -66,6 +68,7 @@ services:
 
   kafka:
     image: apache/kafka:4.4.0
+    restart: unless-stopped
     environment:
       KAFKA_NODE_ID: 1
       KAFKA_PROCESS_ROLES: broker,controller
@@ -170,6 +173,9 @@ services:
       AI_DB_PASSWORD: ${AI_DB_PASSWORD:?}
       AI_SERVICE_SECRET: ${AI_SERVICE_SECRET:?}
       AI_PROVIDER: ${AI_PROVIDER:-fake}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      OPENROUTER_MODEL: ${OPENROUTER_MODEL:-anthropic/claude-haiku-5.5}
+      OPENROUTER_REASONING: ${OPENROUTER_REASONING:-none}
       AI_BUDGET_DAILYUNITS: ${AI_BUDGET_DAILYUNITS:-200000}
       AI_JOBLIMIT_JOBS: ${AI_JOBLIMIT_JOBS:-10}
     depends_on: *needs

@@ -211,7 +211,7 @@ public class RunGenerationUseCase {
             e.outputTokens(),
             Duration.between(start, clock.instant()),
             UsageResult.UNUSABLE);
-        note(number, null, "The AI provider gave no usable lesson.");
+        note(number, null, String.valueOf(e.getMessage()));
         return false;
       }
       Duration duration = Duration.between(start, clock.instant());

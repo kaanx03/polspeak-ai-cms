@@ -15,6 +15,9 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
     implementation("org.springframework.boot:spring-boot-starter-data-redis")
     implementation("org.springframework.boot:spring-boot-starter-flyway")
+    implementation(libs.spring.ai.openai) {
+        exclude(group = "com.azure") // only for models at Azure
+    }
     implementation(libs.resilience4j.circuitbreaker)
     implementation(libs.resilience4j.timelimiter)
     runtimeOnly("org.flywaydb:flyway-database-postgresql")

@@ -8,6 +8,7 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
 @ConfigurationProperties("ai")
 public record AiProperties(
     @DefaultValue("fake") String provider,
+    @DefaultValue OpenRouter openrouter,
     @DefaultValue Budget budget,
     @DefaultValue JobLimit jobLimit,
     @DefaultValue Call call,
@@ -16,8 +17,35 @@ public record AiProperties(
     @DefaultValue Level level) {
 
   public AiProperties {
-    if (!"fake".equals(provider)) {
-      throw new IllegalStateException("ai.provider must be 'fake', but it is '" + provider + "'");
+    switch (provider) {
+      case "fake" -> {}
+      case "openrouter" -> {
+        if (openrouter.apiKey().isBlank()) {
+          throw new IllegalStateException(
+              "ai.provider is 'openrouter', but there is no key. Set OPENROUTER_API_KEY.");
+        }
+      }
+      default ->
+          throw new IllegalStateException(
+              "ai.provider must be 'fake' or 'openrouter', but it is '" + provider + "'");
+    }
+  }
+
+  /**
+   * How to reach OpenRouter.
+   *
+   * @param reasoningEffort how much the model thinks before it writes; empty sends no wish
+   */
+  public record OpenRouter(
+      @DefaultValue("https://openrouter.ai/api/v1") String baseUrl,
+      @DefaultValue("") String apiKey,
+      @DefaultValue("anthropic/claude-haiku-5.5") String model,
+      @DefaultValue("none") String reasoningEffort) {
+
+    /** Leaves out the key, so that it cannot reach a log. */
+    @Override
+    public String toString() {
+      return "OpenRouter[baseUrl=" + baseUrl + ", model=" + model + "]";
     }
   }
 

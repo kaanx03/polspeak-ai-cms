@@ -99,7 +99,7 @@ This is the counterpart of the lab's order module: assigning corresponds to plac
 
 ## What is missing
 
-- **FR-20 to FR-24, FR-28:** they work with the fake AI provider. A real one is part of Step 11.
+- **FR-20 to FR-24, FR-28:** they work with the fake AI provider. The adapter for real models is tested with simulated answers only, Step 11.
 - **FR-47, FR-64:** optional and not built.
 
 ## Acceptance criteria for the first usable version

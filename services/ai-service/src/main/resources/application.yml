@@ -51,10 +51,15 @@ polspeak:
     secret: ${AI_SERVICE_SECRET}
 
 ai:
-  provider: ${AI_PROVIDER:fake}
+  provider: ${AI_PROVIDER:fake} # fake or openrouter
+  openrouter:
+    base-url: https://openrouter.ai/api/v1
+    api-key: ${OPENROUTER_API_KEY:}
+    model: ${OPENROUTER_MODEL:anthropic/claude-haiku-5.5} # must support structured outputs
+    reasoning-effort: ${OPENROUTER_REASONING:none} # some models need low or more
   budget:
     daily-units: 200000 # capacity and daily refill are half of this
-    input-weight: 1
+    input-weight: 1 # how the prices of input and output tokens relate for the chosen model
     output-weight: 5
   job-limit:
     jobs: 10

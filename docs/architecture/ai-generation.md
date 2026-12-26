@@ -46,9 +46,7 @@ If content-service does not answer, the job continues without similar lessons, b
 flowchart LR
   J[Generation job] --> B[Budget] --> T[Timeout and<br/>circuit breaker] --> L[Cost log] --> M{{LessonModel}}
   M --> F[Fake]
-  M --> C[Claude]
-  M --> O[OpenAI]
-  M --> X[Ollama, local]
+  M --> O[OpenRouter] --> C[Models of Anthropic,<br/>OpenAI, Google and others]
 ```
 
 | Pattern | Use |
@@ -58,10 +56,13 @@ flowchart LR
 | Decorator | Budget, timeouts and cost logging wrap any provider without changing it |
 | Chain of responsibility | Each check of the quality gate is one link |
 
-- Only the adapter `fake` exists so far; the other three show where they will fit. `fake` is the default. It returns fixed lessons, including broken ones on request, so development, tests and demos need neither a key nor a network.
-- Provider, model and limits are settings.
+- `fake` is the default. It returns fixed lessons, including broken ones on request, so development, tests and demos need neither a key nor a network.
+- `openrouter` reaches the models of many providers with one key and one format. The model is a setting.
+- The answer has to follow a JSON schema with one part for each requested module. Only routes that support schemas and do not store the texts are allowed.
+- Provider, model and limits are settings. The weights of input and output tokens in the budget are settings too, because prices differ between models.
 - The number of parallel calls is limited by the number of queue workers.
-- When a provider refuses or cuts off an answer, the attempt counts as failed.
+- When a provider refuses or cuts off an answer, the attempt counts as failed. Its tokens still count for the budget, and the reason is shown to the teacher.
+- When a provider gives no answer, for example because of a rate limit, missing credit or an outage, the job waits and is tried again. The reason is in the log.
 
 ## What is generated
 

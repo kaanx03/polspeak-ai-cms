@@ -38,8 +38,8 @@ public record LessonPrompt(
     SIMPLIFY
   }
 
-  /** Room for the instructions that an adapter puts around the facts. */
-  private static final int INSTRUCTION_TOKENS = 600;
+  /** Room for the instructions and the JSON schema that an adapter puts around the facts. */
+  private static final int INSTRUCTION_TOKENS = 1_500;
 
   private static final int CHARACTERS_PER_TOKEN = 3;
 

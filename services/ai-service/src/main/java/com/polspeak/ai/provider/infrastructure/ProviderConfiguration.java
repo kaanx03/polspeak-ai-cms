@@ -3,6 +3,7 @@ package com.polspeak.ai.provider.infrastructure;
 import com.polspeak.ai.AiProperties;
 import com.polspeak.ai.budget.domain.TokenBuckets;
 import com.polspeak.ai.budget.domain.TokenCost;
+import com.polspeak.ai.provider.domain.LessonModel;
 import com.polspeak.ai.provider.domain.LessonModels;
 import java.time.Clock;
 import org.springframework.context.annotation.Bean;
@@ -15,8 +16,11 @@ class ProviderConfiguration {
 
   @Bean
   GuardedLessonModel guardedLessonModel(JsonMapper json, AiProperties properties) {
-    return new GuardedLessonModel(
-        new CostLoggingLessonModel(new FakeLessonModel(json)), properties.call().timeout());
+    LessonModel chosen =
+        "openrouter".equals(properties.provider())
+            ? new OpenRouterLessonModel(properties.openrouter(), properties.call().timeout(), json)
+            : new FakeLessonModel(json);
+    return new GuardedLessonModel(new CostLoggingLessonModel(chosen), properties.call().timeout());
   }
 
   @Bean
