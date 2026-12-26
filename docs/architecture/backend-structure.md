@@ -32,6 +32,7 @@ polspeak-ai-cms/
 │   └── common-events/          event envelope, outbox, "already handled" check
 ├── bruno/                      API requests, one folder per service
 ├── infra/                      starts the system, creates .env, and one database schema and user per service
+├── tools/level-estimator/      fits and measures the level estimate
 ├── frontend/
 └── docs/
 ```

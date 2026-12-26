@@ -13,10 +13,10 @@ The order in which PolSpeak is built, and what each step contributes to the two 
 | Track | Status | Next |
 |---|---|---|
 | Phase A: preparation (Steps 0–2) | ✅ done | |
-| Phase B: definition and design (Steps 3–5) | 2 of 3 | Step 4: algorithm note |
-| Lab, required concepts 1–6 | 2 of 6 | Step 9: discovery and gateway |
+| Phase B: definition and design (Steps 3–5) | ✅ done | |
+| Lab, required concepts 1–6 | ✅ 6 of 6 | |
 | Lab, voluntary concepts 7–17 | 0 of 11 | Steps 7–26 |
-| IT Project, evidence for W1–W15 | 3 of 15 | W3 |
+| IT Project, evidence for W1–W15 | 4 of 15 | W5 |
 | Reports, API collection, presentations | 0 of 5 | Written along the way, finished in Step 27 |
 
 ## Current state
@@ -44,14 +44,12 @@ IT: W1, W2
 - [x] [Concept](product/concept.md), [functional](product/functional-requirements.md) and [non-functional requirements](product/non-functional-requirements.md), acceptance criteria
 - [x] [User journeys](product/user-journeys.md), [use cases](product/use-cases.md) and [screens](product/screens.md)
 
-### Step 4: Algorithm note
+### Step 4: Algorithm note ✅
 
 IT: W3, algorithms
 
-- [ ] Complete [algorithms](architecture/algorithms.md): data structures, a worked example and a test case for each algorithm
-- [ ] Choose and cite the data sets for level estimation, check their licences, and define the split between training and test data
-
-*Done when* every algorithm has a complexity analysis and an example test case.
+- [x] [Algorithms](architecture/algorithms.md): data structures, cost, a worked example and test cases for each algorithm
+- [x] Data sets for level estimation with their licences, the split between training and test data, and first weights ([`tools/level-estimator`](../tools/level-estimator/README.md))
 
 ### Step 5: Architecture and decisions ✅
 
@@ -314,7 +312,7 @@ Lab: all deliverables · IT: W14, W15
 |---|---|---|---|
 | W1 | [Concept](product/concept.md) | 3 | ✅ |
 | W2 | [Requirements and acceptance criteria](product/functional-requirements.md) | 3 | ✅ |
-| W3 | [Algorithms](architecture/algorithms.md) | 4 | ⬜ |
+| W3 | [Algorithms](architecture/algorithms.md) | 4 | ✅ |
 | W4 | [Architecture](architecture/overview.md), [decision records](adr/README.md) | 5 | ✅ |
 | W5 | Skeleton, README, CI | 6 | ⬜ |
 | W6 | Sign-in, lesson, AI draft with level check | 7–13 | ⬜ |
