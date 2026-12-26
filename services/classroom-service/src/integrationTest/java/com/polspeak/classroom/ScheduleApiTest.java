@@ -77,22 +77,23 @@ class ScheduleApiTest extends ApiTest {
         read(post(LESSONS, teacher, lesson(id, "16:00", "17:00"))).get("id").asString();
     var entry =
         Map.of(
-            "student_id", id,
-            "lesson_id", lessonId,
-            "date", "2027-03-15",
-            "topic", "Travel",
-            "duration", 60);
+            "student_id",
+            id,
+            "lesson_id",
+            lessonId,
+            "date",
+            "2027-03-15",
+            "topic",
+            "Travel",
+            "duration",
+            60);
 
     assertThat(post("/api/v1/lesson-history", teacher, entry)).hasStatus(201);
     assertThat(post("/api/v1/lesson-history", teacher, entry)).hasStatus(409);
 
     assertThat(read(get(MARCH, teacher)).get(0).get("completed").asBoolean()).isTrue();
     assertThat(
-            send(
-                HttpMethod.DELETE,
-                "/api/v1/lesson-history?lesson_id=" + lessonId,
-                teacher,
-                null))
+            send(HttpMethod.DELETE, "/api/v1/lesson-history?lesson_id=" + lessonId, teacher, null))
         .hasStatus(204);
     assertThat(read(get("/api/v1/lesson-history", teacher))).isEmpty();
   }

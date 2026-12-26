@@ -11,6 +11,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
@@ -139,6 +140,9 @@ public class Homework {
   }
 
   public void changeDueDate(@Nullable LocalDate value) {
+    if (!Objects.equals(dueDate, value)) {
+      reminderSentAt = null; // the new date gets its own reminder
+    }
     dueDate = value;
   }
 

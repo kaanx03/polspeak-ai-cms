@@ -1,0 +1,23 @@
+description: A topic of the named teacher
+request:
+  method: GET
+  urlPath: /internal/topics/1c2d3e4f-5a6b-4c7d-8e9f-0a1b2c3d4e5f
+  queryParameters:
+    owner_id: 00000000-0000-4000-8000-000000000001
+  headers:
+    Authorization: Bearer service
+  matchers:
+    headers:
+      - key: Authorization
+        regex: "Bearer .+"
+response:
+  status: 200
+  headers:
+    Content-Type: application/json
+  body:
+    id: 1c2d3e4f-5a6b-4c7d-8e9f-0a1b2c3d4e5f
+    owner_id: 00000000-0000-4000-8000-000000000001
+    level: B1
+    category: GRAMMAR
+    title: Past simple
+    description: Regular and irregular verbs

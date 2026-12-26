@@ -16,8 +16,7 @@ public class DeleteHomeworkUseCase {
   private final HomeworkRepository homework;
   private final EventPublisher events;
 
-  DeleteHomeworkUseCase(
-      HomeworkAccess access, HomeworkRepository homework, EventPublisher events) {
+  DeleteHomeworkUseCase(HomeworkAccess access, HomeworkRepository homework, EventPublisher events) {
     this.access = access;
     this.homework = homework;
     this.events = events;

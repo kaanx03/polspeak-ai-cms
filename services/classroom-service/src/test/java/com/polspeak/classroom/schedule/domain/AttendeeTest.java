@@ -15,7 +15,6 @@ class AttendeeTest {
 
   @Test
   void aLessonIsForSomeone() {
-    assertThatThrownBy(() -> new Attendee(null, null))
-        .isInstanceOf(InvalidScheduleException.class);
+    assertThatThrownBy(() -> new Attendee(null, null)).isInstanceOf(InvalidScheduleException.class);
   }
 }

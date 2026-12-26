@@ -1,0 +1,24 @@
+description: Gives a service its token
+request:
+  method: POST
+  url: /internal/service-tokens
+  headers:
+    Content-Type: application/json
+  body:
+    service: classroom-service
+    secret: contract-secret
+response:
+  status: 200
+  headers:
+    Content-Type: application/json
+  body:
+    token: a.signed.token
+    expires_at: "2100-01-01T00:00:00Z"
+  matchers:
+    body:
+      - path: $.token
+        type: by_regex
+        value: "[^.]+\\.[^.]+\\.[^.]+"
+      - path: $.expires_at
+        type: by_regex
+        value: "\\d{4}-\\d{2}-\\d{2}T\\S+Z"

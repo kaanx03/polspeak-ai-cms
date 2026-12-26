@@ -30,6 +30,7 @@ shedlock-jdbc = { module = "net.javacrumbs.shedlock:shedlock-provider-jdbc-templ
 resilience4j-circuitbreaker = { module = "io.github.resilience4j:resilience4j-circuitbreaker", version.ref = "resilience4j" }
 resilience4j-timelimiter = { module = "io.github.resilience4j:resilience4j-timelimiter", version.ref = "resilience4j" }
 wiremock = { module = "org.wiremock:wiremock-standalone", version.ref = "wiremock" }
+jetty-ee10-bom = "org.eclipse.jetty.ee10:jetty-ee10-bom:12.1.16"
 stubborn-verifier = { module = "sh.stubborn:stubborn-contract-starter-verifier", version.ref = "stubborn-contract" }
 stubborn-stub-runner = { module = "sh.stubborn:stubborn-contract-starter-stub-runner", version.ref = "stubborn-contract" }
 common-web = { module = "com.polspeak:common-web", version.ref = "common-web" }

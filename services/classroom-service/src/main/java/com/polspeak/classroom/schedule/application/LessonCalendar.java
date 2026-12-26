@@ -67,10 +67,9 @@ class LessonCalendar {
         Stream.concat(
                 lessons.findByOwnerId(ownerId).stream().map(ScheduledLesson::plan),
                 profiles.of(ownStudents, ownGroups).stream())
-            .flatMap(
-                plan ->
-                    plan.times().between(from.minusDays(1), to.plusDays(1)).stream()
-                        .map(slot -> new Dated(plan, slot)))
+            .flatMap(plan ->
+                plan.times().between(from.minusDays(1), to.plusDays(1)).stream()
+                    .map(slot -> new Dated(plan, slot)))
             .sorted(
                 Comparator.comparing((Dated d) -> d.slot().date())
                     .thenComparing(d -> d.slot().startsAt())

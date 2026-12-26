@@ -1,4 +1,4 @@
-plugins { id("polspeak.api-conventions") }
+plugins { id("polspeak.contract-conventions") }
 
 version = "0.1.0"
 

@@ -1,0 +1,22 @@
+description: A published lesson of the named teacher
+request:
+  method: GET
+  urlPath: /internal/lessons/7a0f5a3e-2f0b-4c43-8a0e-5b6c7d8e9f01/summary
+  queryParameters:
+    owner_id: 00000000-0000-4000-8000-000000000001
+  headers:
+    Authorization: Bearer service
+  matchers:
+    headers:
+      - key: Authorization
+        regex: "Bearer .+"
+response:
+  status: 200
+  headers:
+    Content-Type: application/json
+  body:
+    id: 7a0f5a3e-2f0b-4c43-8a0e-5b6c7d8e9f01
+    owner_id: 00000000-0000-4000-8000-000000000001
+    level: B1
+    title: Past simple
+    status: PUBLISHED

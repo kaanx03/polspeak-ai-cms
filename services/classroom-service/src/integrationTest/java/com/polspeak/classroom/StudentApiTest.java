@@ -21,8 +21,7 @@ class StudentApiTest extends ApiTest {
 
     assertThat(post("/api/v1/students", null, student)).hasStatus(401);
     assertThat(post("/api/v1/students", Caller.admin(), student)).hasStatus(403);
-    assertThat(post("/api/v1/students", Caller.student(UUID.randomUUID()), student))
-        .hasStatus(403);
+    assertThat(post("/api/v1/students", Caller.student(UUID.randomUUID()), student)).hasStatus(403);
   }
 
   @Test
@@ -124,8 +123,7 @@ class StudentApiTest extends ApiTest {
     String id = createStudent(teacher, "Ada Example");
     send(HttpMethod.PATCH, "/api/v1/students/" + id, teacher, Map.of("group_id", groupId));
 
-    assertThat(send(HttpMethod.DELETE, "/api/v1/groups/" + groupId, teacher, null))
-        .hasStatus(204);
+    assertThat(send(HttpMethod.DELETE, "/api/v1/groups/" + groupId, teacher, null)).hasStatus(204);
 
     assertThat(read(get("/api/v1/students/" + id, teacher)).get("group_id").isNull()).isTrue();
   }

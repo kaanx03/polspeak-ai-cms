@@ -49,7 +49,7 @@ The requests with checks and error cases are in the [Bruno collection](../../bru
 ## Tests
 
 ```bash
-./gradlew publishContracts                                   # once: examples of the events of user-service
+./gradlew publishContracts                                   # once: examples of the events of other services
 ./gradlew -p services/notification-service test              # H2, nothing else needed
 ./gradlew -p services/notification-service integrationTest   # PostgreSQL and Kafka through Testcontainers
 ```

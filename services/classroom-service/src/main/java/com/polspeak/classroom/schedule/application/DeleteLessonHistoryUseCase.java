@@ -18,9 +18,7 @@ public class DeleteLessonHistoryUseCase {
   private final ProfilePlans profiles;
 
   DeleteLessonHistoryUseCase(
-      LessonHistoryRepository history,
-      ScheduledLessonRepository lessons,
-      ProfilePlans profiles) {
+      LessonHistoryRepository history, ScheduledLessonRepository lessons, ProfilePlans profiles) {
     this.history = history;
     this.lessons = lessons;
     this.profiles = profiles;

@@ -52,15 +52,13 @@ class ConflictDetectorTest {
                 span("B", "11:00", "14:00"),
                 span("C", "12:00", "13:00")));
 
-    assertThat(conflicts)
-        .containsExactlyInAnyOrder(pair("A", "B"), pair("A", "C"), pair("B", "C"));
+    assertThat(conflicts).containsExactlyInAnyOrder(pair("A", "B"), pair("A", "C"), pair("B", "C"));
   }
 
   @Test
   void equalLessonsConflictWithEachOther() {
     var conflicts =
-        ConflictDetector.find(
-            List.of(span("A", "10:00", "11:00"), span("A", "10:00", "11:00")));
+        ConflictDetector.find(List.of(span("A", "10:00", "11:00"), span("A", "10:00", "11:00")));
 
     assertThat(conflicts).containsExactly(pair("A", "A"));
   }

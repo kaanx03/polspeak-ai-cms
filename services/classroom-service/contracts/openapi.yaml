@@ -862,13 +862,13 @@ components:
       required: [name, url]
       properties:
         name: { type: string, minLength: 1, maxLength: 255 }
-        url: { type: string, minLength: 1, maxLength: 2000, pattern: '^(https?://|/)\S*$' }
+        url: { type: string, minLength: 1, maxLength: 2000, pattern: '^(https://\S+|/api/v1/media/\S+)$' }
     HomeworkLink:
       type: object
       required: [label, url]
       properties:
         label: { type: string, minLength: 1, maxLength: 200 }
-        url: { type: string, minLength: 1, maxLength: 2000, pattern: '^(https?://|/)\S*$' }
+        url: { type: string, minLength: 1, maxLength: 2000, pattern: '^(https://\S+|/api/v1/media/\S+)$' }
     Homework:
       type: object
       required: [id, student_id, title, type, status, teacher_files, teacher_links, student_files, created_at]

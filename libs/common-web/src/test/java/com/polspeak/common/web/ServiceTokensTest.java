@@ -9,6 +9,7 @@ import static org.springframework.test.web.client.response.MockRestResponseCreat
 
 import java.net.URI;
 import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
@@ -19,6 +20,8 @@ class ServiceTokensTest {
 
   private static final URI ADDRESS = URI.create("http://user-service/internal/service-tokens");
 
+  private static final Duration SECOND = Duration.ofSeconds(1);
+
   @Test
   void keepsATokenUntilOneMinuteBeforeItExpires() {
     RestClient.Builder builder = RestClient.builder();
@@ -26,7 +29,8 @@ class ServiceTokensTest {
     answer(server, "first", "2030-01-01T10:10:00Z");
     answer(server, "second", "2030-01-01T10:20:00Z");
     Clock clock = mock();
-    var account = new ServiceAccountProperties("ai-service", "test-secret", ADDRESS);
+    var account =
+        new ServiceAccountProperties("ai-service", "test-secret", ADDRESS, SECOND, SECOND, SECOND);
     var tokens = new ServiceTokens(builder.build(), account, clock);
 
     when(clock.instant()).thenReturn(Instant.parse("2030-01-01T10:00:00Z"));

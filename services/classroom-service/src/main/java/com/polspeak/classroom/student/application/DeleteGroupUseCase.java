@@ -39,11 +39,10 @@ public class DeleteGroupUseCase {
     data.forEach(area -> area.eraseGroup(group));
     students
         .findByOwnerIdAndGroupId(ownerId, groupId)
-        .forEach(
-            member -> {
-              member.moveToGroup(null);
-              member.touch(clock.instant());
-            });
+        .forEach(member -> {
+          member.moveToGroup(null);
+          member.touch(clock.instant());
+        });
     groups.delete(group);
   }
 }

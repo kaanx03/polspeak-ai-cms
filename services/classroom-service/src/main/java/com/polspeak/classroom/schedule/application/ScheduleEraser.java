@@ -35,8 +35,7 @@ class ScheduleEraser implements StudentData, GroupData {
     history.deleteAll(history.findByGroupId(group.getId()));
     var planned = lessons.findByGroupId(group.getId());
     planned.forEach(
-        lesson ->
-            announcements.publish("schedule.lesson-cancelled", group.getOwnerId(), lesson));
+        lesson -> announcements.publish("schedule.lesson-cancelled", group.getOwnerId(), lesson));
     lessons.deleteAll(planned);
   }
 }

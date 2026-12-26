@@ -42,11 +42,10 @@ public class GetScheduledLessonUseCase {
         lessons
             .findByIdAndOwnerId(lessonId, ownerId)
             .map(ScheduledLesson::plan)
-            .or(
-                () ->
-                    profiles.ofTeacher(ownerId).stream()
-                        .filter(p -> p.id().equals(lessonId))
-                        .findFirst())
+            .or(() ->
+                profiles.ofTeacher(ownerId).stream()
+                    .filter(p -> p.id().equals(lessonId))
+                    .findFirst())
             .filter(p -> self == null || ListScheduledLessonsUseCase.attends(self, p.attendee()))
             .orElseThrow(GetScheduledLessonUseCase::notFound);
     LocalDate day = date == null ? plan.times().first() : date;

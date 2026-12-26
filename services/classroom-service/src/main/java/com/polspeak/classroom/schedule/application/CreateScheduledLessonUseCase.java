@@ -43,8 +43,7 @@ public class CreateScheduledLessonUseCase {
 
   @Transactional
   public CalendarLesson create(UUID ownerId, NewScheduledLessonDto sent) {
-    var attendee =
-        new Attendee(sent.getStudentId().orElse(null), sent.getGroupId().orElse(null));
+    var attendee = new Attendee(sent.getStudentId().orElse(null), sent.getGroupId().orElse(null));
     requireOwn(ownerId, attendee);
     var lesson = new ScheduledLesson(UUID.randomUUID(), ownerId, attendee, clock.instant());
     lesson.describe(
@@ -55,9 +54,7 @@ public class CreateScheduledLessonUseCase {
             LocalTime.parse(sent.getStartTime()),
             LocalTime.parse(sent.getEndTime()),
             sent.getTimeZone(),
-            sent.getType() == null
-                ? LessonType.REGULAR
-                : LessonType.valueOf(sent.getType().name()),
+            sent.getType() == null ? LessonType.REGULAR : LessonType.valueOf(sent.getType().name()),
             sent.getRepeat() == null ? Repeat.NONE : Repeat.valueOf(sent.getRepeat().name()),
             sent.getRepeatUntil().orElse(null)),
         clock.instant());

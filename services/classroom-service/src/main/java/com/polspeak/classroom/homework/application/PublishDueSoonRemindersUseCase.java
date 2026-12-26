@@ -27,10 +27,9 @@ public class PublishDueSoonRemindersUseCase {
     LocalDate tomorrow = LocalDate.now(clock).plusDays(1);
     homework
         .findByStatusAndDueDateAndReminderSentAtIsNull(HomeworkStatus.PENDING, tomorrow)
-        .forEach(
-            task -> {
-              announcements.publish("homework.due-soon", task);
-              task.markReminderSent(clock.instant());
-            });
+        .forEach(task -> {
+          announcements.publish("homework.due-soon", task);
+          task.markReminderSent(clock.instant());
+        });
   }
 }

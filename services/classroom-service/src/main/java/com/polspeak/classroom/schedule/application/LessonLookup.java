@@ -22,12 +22,10 @@ class LessonLookup {
   ScheduledLesson changeable(UUID ownerId, UUID lessonId) {
     return lessons
         .findByIdAndOwnerId(lessonId, ownerId)
-        .orElseThrow(
-            () ->
-                profiles.ofTeacher(ownerId).stream().anyMatch(p -> p.id().equals(lessonId))
-                    ? new ProblemException(
-                        HttpStatus.CONFLICT,
-                        "Change the weekly time of the student or group instead.")
-                    : new ProblemException(HttpStatus.NOT_FOUND, "This lesson does not exist."));
+        .orElseThrow(() ->
+            profiles.ofTeacher(ownerId).stream().anyMatch(p -> p.id().equals(lessonId))
+                ? new ProblemException(
+                    HttpStatus.CONFLICT, "Change the weekly time of the student or group instead.")
+                : new ProblemException(HttpStatus.NOT_FOUND, "This lesson does not exist."));
   }
 }

@@ -45,8 +45,12 @@ public abstract class ApiTest {
       return teacher(UUID.randomUUID());
     }
 
+    public static Caller student(UUID id) {
+      return new Caller("STUDENT", id);
+    }
+
     static Caller student() {
-      return new Caller("STUDENT", UUID.randomUUID());
+      return student(UUID.randomUUID());
     }
 
     static Caller admin() {

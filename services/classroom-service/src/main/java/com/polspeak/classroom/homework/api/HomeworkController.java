@@ -62,8 +62,7 @@ class HomeworkController implements HomeworkApi {
 
   @Override
   @PreAuthorize("hasAnyRole('TEACHER', 'STUDENT')")
-  public ResponseEntity<List<HomeworkDto>> listHomework(
-      UUID studentId, HomeworkStatusDto status) {
+  public ResponseEntity<List<HomeworkDto>> listHomework(UUID studentId, HomeworkStatusDto status) {
     var wanted = status == null ? null : HomeworkStatus.valueOf(status.name());
     return ResponseEntity.ok(
         list.list(CurrentUser.get(), studentId, wanted).stream()
@@ -138,8 +137,6 @@ class HomeworkController implements HomeworkApi {
   }
 
   private static List<HomeworkFileDto> files(List<Attachment> files) {
-    return files.stream()
-        .map(f -> new HomeworkFileDto().name(f.name()).url(f.url()))
-        .toList();
+    return files.stream().map(f -> new HomeworkFileDto().name(f.name()).url(f.url())).toList();
   }
 }

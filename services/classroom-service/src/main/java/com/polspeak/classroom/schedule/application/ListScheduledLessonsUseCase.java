@@ -52,10 +52,7 @@ public class ListScheduledLessonsUseCase {
   }
 
   private void check(
-      CurrentUser user,
-      @Nullable Student self,
-      @Nullable UUID studentId,
-      @Nullable UUID groupId) {
+      CurrentUser user, @Nullable Student self, @Nullable UUID studentId, @Nullable UUID groupId) {
     if (self == null) {
       if (studentId != null) {
         access.ofTeacher(user.id(), studentId);
@@ -71,7 +68,6 @@ public class ListScheduledLessonsUseCase {
 
   static boolean attends(Student student, Attendee attendee) {
     return student.getId().equals(attendee.studentId())
-        || (attendee.groupId() != null
-            && Objects.equals(attendee.groupId(), student.getGroupId()));
+        || (attendee.groupId() != null && Objects.equals(attendee.groupId(), student.getGroupId()));
   }
 }

@@ -29,10 +29,9 @@ public class UnassignLessonUseCase {
     Student student = students.ofTeacher(ownerId, studentId);
     assignments
         .findByStudentIdAndLessonId(studentId, lessonId)
-        .ifPresent(
-            assignment -> {
-              assignments.delete(assignment);
-              announcements.publish("lesson.unassigned", assignment, student);
-            });
+        .ifPresent(assignment -> {
+          assignments.delete(assignment);
+          announcements.publish("lesson.unassigned", assignment, student);
+        });
   }
 }

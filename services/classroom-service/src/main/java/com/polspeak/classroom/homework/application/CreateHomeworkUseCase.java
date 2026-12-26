@@ -34,8 +34,7 @@ public class CreateHomeworkUseCase {
   @Transactional
   public Homework create(UUID ownerId, NewHomeworkDto sent) {
     if (students.findByIdAndOwnerId(sent.getStudentId(), ownerId).isEmpty()) {
-      throw new ProblemException(
-          HttpStatus.UNPROCESSABLE_CONTENT, "This student does not exist.");
+      throw new ProblemException(HttpStatus.UNPROCESSABLE_CONTENT, "This student does not exist.");
     }
     UUID lesson = sent.getLessonContentId().orElse(null);
     HomeworkType type =

@@ -63,17 +63,16 @@ class ConflictDetectorProperties {
     return times
         .list()
         .ofMaxSize(30)
-        .map(
-            list -> {
-              var spans = new ArrayList<ConflictDetector.Span<Integer>>();
-              for (long[] t : list) {
-                spans.add(
-                    new ConflictDetector.Span<>(
-                        spans.size(),
-                        Instant.ofEpochSecond(t[0] * 900),
-                        Instant.ofEpochSecond((t[0] + t[1]) * 900)));
-              }
-              return spans;
-            });
+        .map(list -> {
+          var spans = new ArrayList<ConflictDetector.Span<Integer>>();
+          for (long[] t : list) {
+            spans.add(
+                new ConflictDetector.Span<>(
+                    spans.size(),
+                    Instant.ofEpochSecond(t[0] * 900),
+                    Instant.ofEpochSecond((t[0] + t[1]) * 900)));
+          }
+          return spans;
+        });
   }
 }

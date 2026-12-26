@@ -29,13 +29,12 @@ class WeeklyRecurrenceProperties {
 
     assertThat(slots).hasSizeBetween(52, 53);
     assertThat(slots)
-        .allSatisfy(
-            slot -> {
-              var local = ZonedDateTime.ofInstant(slot.startsAt(), zone);
-              assertThat(local.toLocalDate()).isEqualTo(slot.date());
-              assertThat(local.getDayOfWeek()).isEqualTo(first.getDayOfWeek());
-              assertThat(local.toLocalTime()).isEqualTo(start);
-            });
+        .allSatisfy(slot -> {
+          var local = ZonedDateTime.ofInstant(slot.startsAt(), zone);
+          assertThat(local.toLocalDate()).isEqualTo(slot.date());
+          assertThat(local.getDayOfWeek()).isEqualTo(first.getDayOfWeek());
+          assertThat(local.toLocalTime()).isEqualTo(start);
+        });
   }
 
   @Provide

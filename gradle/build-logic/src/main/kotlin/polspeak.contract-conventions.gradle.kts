@@ -20,7 +20,10 @@ contracts {
     }
 }
 
-dependencies { "contractTestImplementation"(catalog.findLibrary("stubborn-verifier").get()) }
+dependencies {
+    "contractTestImplementation"(catalog.findLibrary("stubborn-verifier").get())
+    "contractTestImplementation"("org.springframework.security:spring-security-test")
+}
 
 // The generated tests are not our code; the strict checks do not apply to them.
 tasks.named<JavaCompile>("compileContractTestJava") {

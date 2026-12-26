@@ -1,4 +1,4 @@
-plugins { id("polspeak.api-conventions") }
+plugins { id("polspeak.contract-conventions") }
 
 version = "0.1.0"
 
@@ -7,7 +7,6 @@ dependencies {
     implementation(libs.common.events)
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
     implementation("org.springframework.boot:spring-boot-starter-flyway")
-    implementation("org.springframework.boot:spring-boot-starter-restclient")
     implementation(libs.shedlock.spring)
     implementation(libs.shedlock.jdbc)
     runtimeOnly("org.flywaydb:flyway-database-postgresql")
@@ -15,6 +14,8 @@ dependencies {
 
     testImplementation(libs.archunit)
     testImplementation(libs.jqwik)
+    testImplementation(libs.stubborn.stub.runner)
+    testImplementation(platform(libs.jetty.ee10.bom)) // the stubs need the same Jetty as Spring Boot
     testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
     testImplementation("org.springframework.security:spring-security-test")
     testImplementation("org.springframework.boot:spring-boot-testcontainers")

@@ -1,33 +1,22 @@
 package com.polspeak.classroom.student.infrastructure;
 
-import com.polspeak.classroom.ServiceAddresses;
 import com.polspeak.classroom.student.domain.LearnerAccounts;
-import com.polspeak.common.web.ServiceTokens;
-import java.net.http.HttpClient;
+import com.polspeak.common.web.ServiceCalls;
+import com.polspeak.common.web.ServiceUnavailableException;
 import java.util.UUID;
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
-import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.HttpClientErrorException;
-import org.springframework.web.client.RestClient;
 import tools.jackson.databind.PropertyNamingStrategies.SnakeCaseStrategy;
 import tools.jackson.databind.annotation.JsonNaming;
 
 @Component
 class UserServiceLearnerAccounts implements LearnerAccounts {
 
-  private final RestClient client;
-  private final ServiceTokens tokens;
+  private final ServiceCalls calls;
 
-  UserServiceLearnerAccounts(
-      RestClient.Builder builder, ServiceTokens tokens, ServiceAddresses addresses) {
-    var factory =
-        new JdkClientHttpRequestFactory(
-            HttpClient.newBuilder().connectTimeout(addresses.connectTimeout()).build());
-    factory.setReadTimeout(addresses.readTimeout());
-    this.client = builder.baseUrl(addresses.userUrl()).requestFactory(factory).build();
-    this.tokens = tokens;
+  UserServiceLearnerAccounts(ServiceCalls calls) {
+    this.calls = calls;
   }
 
   @JsonNaming(SnakeCaseStrategy.class)
@@ -38,36 +27,24 @@ class UserServiceLearnerAccounts implements LearnerAccounts {
 
   @Override
   public Account create(UUID learnerId, String email, String password, String displayName) {
-    String authorization = authorization();
     try {
       Response response =
-          client
-              .post()
-              .uri("/internal/learner-accounts")
-              .header(HttpHeaders.AUTHORIZATION, authorization)
-              .contentType(MediaType.APPLICATION_JSON)
-              .body(new Request(learnerId, email, password, displayName))
-              .retrieve()
-              .body(Response.class);
-      if (response == null) {
-        throw new IllegalStateException("The answer of user-service was empty");
-      }
+          calls.call(
+              "user-service",
+              client ->
+                  client
+                      .post()
+                      .uri("http://user-service/internal/learner-accounts")
+                      .contentType(MediaType.APPLICATION_JSON)
+                      .body(new Request(learnerId, email, password, displayName))
+                      .retrieve()
+                      .requiredBody(Response.class));
       return new Account(response.userId(), response.email());
     } catch (HttpClientErrorException.Conflict e) {
       throw new EmailInUseException();
-    } catch (HttpClientErrorException.BadRequest
-        | HttpClientErrorException.UnprocessableContent e) {
+    } catch (HttpClientErrorException e) {
       throw new RejectedException();
-    } catch (RuntimeException e) {
-      throw new UnavailableException(e);
-    }
-  }
-
-  /** Kept apart, so that a failure here is not taken for an answer to the request itself. */
-  private String authorization() {
-    try {
-      return tokens.bearer();
-    } catch (RuntimeException e) {
+    } catch (ServiceUnavailableException e) {
       throw new UnavailableException(e);
     }
   }

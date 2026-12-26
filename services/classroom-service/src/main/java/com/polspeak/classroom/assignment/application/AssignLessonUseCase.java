@@ -87,10 +87,9 @@ public class AssignLessonUseCase {
       return existing.get();
     }
     LessonAssignment assignment =
-        existing.orElseGet(
-            () ->
-                new LessonAssignment(
-                    UUID.randomUUID(), ownerId, studentId, lessonId, title, clock.instant()));
+        existing.orElseGet(() ->
+            new LessonAssignment(
+                UUID.randomUUID(), ownerId, studentId, lessonId, title, clock.instant()));
     assignment.renew(title, clock.instant());
     announcements.publish("lesson.assigned", assignment, student);
     return assignments.saveAndFlush(assignment);

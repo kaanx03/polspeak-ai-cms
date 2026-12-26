@@ -44,8 +44,7 @@ public class CreateLessonHistoryUseCase {
 
   @Transactional
   public LessonHistoryEntry create(UUID ownerId, NewLessonHistoryEntryDto sent) {
-    var attendee =
-        new Attendee(sent.getStudentId().orElse(null), sent.getGroupId().orElse(null));
+    var attendee = new Attendee(sent.getStudentId().orElse(null), sent.getGroupId().orElse(null));
     boolean known =
         attendee.studentId() != null
             ? students.findByIdAndOwnerId(attendee.id(), ownerId).isPresent()
@@ -86,10 +85,9 @@ public class CreateLessonHistoryUseCase {
         lessons
             .findByIdAndOwnerId(lessonId, ownerId)
             .map(l -> l.attendee().equals(attendee))
-            .orElseGet(
-                () ->
-                    profiles.ofTeacher(ownerId).stream()
-                        .anyMatch(p -> p.id().equals(lessonId) && p.attendee().equals(attendee)));
+            .orElseGet(() ->
+                profiles.ofTeacher(ownerId).stream()
+                    .anyMatch(p -> p.id().equals(lessonId) && p.attendee().equals(attendee)));
     if (!matches) {
       throw unprocessable("This scheduled lesson does not exist for this student or group.");
     }

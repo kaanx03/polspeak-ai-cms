@@ -17,12 +17,19 @@ class HomeworkTest {
 
   private final Homework homework =
       new Homework(
-          UUID.randomUUID(),
-          UUID.randomUUID(),
-          UUID.randomUUID(),
-          "Essay",
-          HomeworkType.FILE,
-          NOW);
+          UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(), "Essay", HomeworkType.FILE, NOW);
+
+  @Test
+  void aNewDueDateGetsItsOwnReminder() {
+    homework.changeDueDate(LocalDate.of(2027, 1, 11));
+    homework.markReminderSent(NOW);
+
+    homework.changeDueDate(LocalDate.of(2027, 1, 11));
+    assertThat(homework.getReminderSentAt()).isEqualTo(NOW);
+
+    homework.changeDueDate(LocalDate.of(2027, 1, 20));
+    assertThat(homework.getReminderSentAt()).isNull();
+  }
 
   @Test
   void isPendingAtFirst() {

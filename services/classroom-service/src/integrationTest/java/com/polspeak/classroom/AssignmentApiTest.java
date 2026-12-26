@@ -64,8 +64,7 @@ class AssignmentApiTest extends ApiTest {
         .when(content)
         .find(any(), any());
     assertThat(send(HttpMethod.PUT, ASSIGNMENTS, teacher, assignment(id))).hasStatus(503);
-    assertThat(send(HttpMethod.PUT, ASSIGNMENTS, Caller.teacher(), assignment(id)))
-        .hasStatus(404);
+    assertThat(send(HttpMethod.PUT, ASSIGNMENTS, Caller.teacher(), assignment(id))).hasStatus(404);
   }
 
   @Test

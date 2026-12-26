@@ -26,7 +26,7 @@ polspeak-ai-cms/
 │   ├── notification-service/
 │   └── ai-service/
 ├── libs/
-│   ├── common-web/             error format, token checking, request ids
+│   ├── common-web/             error format, tokens, request ids, calls to other services
 │   └── common-events/          event envelope, outbox, "already handled" check
 ├── bruno/                      API requests, one folder per service
 ├── infra/                      creates .env, and one database schema and user per service
@@ -144,6 +144,8 @@ See [ADR 0005](../adr/0005-contract-tests-between-services.md). Example: ai-serv
 5. The test of ai-service calls the stub with that client.
 
 If content-service renames a field, step 2 fails there before a caller breaks. Events are covered in the same way: `user-service/contracts/events/notification-service/` holds an example of `user.registered`, and notification-service handles exactly this example in its test.
+
+The stubs use the Jetty version of Spring Boot: a service that starts them adds the platform `jetty-ee10-bom` to its tests.
 
 ## Configuration
 

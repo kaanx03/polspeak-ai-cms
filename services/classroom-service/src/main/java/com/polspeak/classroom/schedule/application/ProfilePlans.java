@@ -22,8 +22,8 @@ import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Component;
 
 /**
- * The weekly lessons that come from the profiles of students and groups. Such a lesson has the id of
- * its student or group and starts on the day the profile was created.
+ * The weekly lessons that come from the profiles of students and groups. Such a lesson has the id
+ * of its student or group and starts on the day the profile was created.
  */
 @Component
 class ProfilePlans {

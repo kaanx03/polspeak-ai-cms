@@ -24,10 +24,10 @@ The order in which PolSpeak is built, and what each step contributes to the two 
 | Area | Today |
 |---|---|
 | Frontend | All teacher and student pages exist, see [screens](product/screens.md). They call the API at `/api/v1` and show empty pages until it exists. |
-| Backend | user-service, content-service (curriculum and lessons) and notification-service work through the gateway. The other services exist as first versions. |
+| Backend | user-service, content-service (curriculum and lessons), classroom-service and notification-service work through the gateway. ai-service exists as a first version. |
 | Infrastructure | PostgreSQL, Redis and Kafka in Docker Compose |
-| CI | Runs for every pull request. Fails for the services that are not finished. |
-| Tests | Unit tests of the libraries, start-up test of each service, tests of the gateway with Redis, API tests of user-service on H2 and on PostgreSQL with Redis, of content-service on PostgreSQL with Redis, and of notification-service on H2 and on PostgreSQL with Kafka. A contract test covers `user.registered`. Type check, lint and build of the frontend pass. |
+| CI | Runs for every pull request. Fails for ai-service, which is not finished. |
+| Tests | Unit tests of the libraries, start-up test of each service, tests of the gateway with Redis, API tests of user-service on H2 and on PostgreSQL with Redis, of content-service on PostgreSQL with Redis, of classroom-service on PostgreSQL, and of notification-service on H2 and on PostgreSQL with Kafka. Contract tests cover the direct calls to user-service and content-service and the events `user.registered`, `homework.assigned` and `learner.deleted`. Type check, lint and build of the frontend pass. |
 
 **Known gaps in the frontend**
 
@@ -146,15 +146,15 @@ Lab: 9 (first part), 11 · IT: W6, W7, A3, A7, innovation
 
 *Done when* a generated draft is saved in content-service and its teacher is notified, and AC-1 to AC-5 pass through the API.
 
-### Step 12: classroom-service
+### Step 12: classroom-service ✅
 
 Lab: 5 (orders) · IT: A6, functional completeness
 
-- [ ] Students, groups, topics covered, creating a login through user-service
-- [ ] Assigning and withdrawing lessons, with the access copy in content-service
-- [ ] Homework: assign, hand in, withdraw, grade, reminder before the due date
-- [ ] Schedule: single and weekly lessons, warning about overlaps, lesson history
-- [ ] Deleting a student in all services
+- [x] Students, groups, topics covered, creating a login through user-service
+- [x] Assigning and withdrawing lessons, with the access copy in content-service
+- [x] Homework: assign, hand in, withdraw, grade, reminder before the due date
+- [x] Schedule: single and weekly lessons, warning about overlaps, lesson history
+- [x] Deleting a student in all services
 - [ ] *(optional)* Lesson rating
 
 *Done when* assigning homework notifies the student, another student's homework cannot be opened, and AC-6 passes through the API.

@@ -1,6 +1,9 @@
 package com.polspeak.classroom;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.when;
 
 import com.polspeak.classroom.assignment.domain.LessonContent;
 import com.polspeak.classroom.student.domain.LearnerAccounts;
@@ -52,18 +55,18 @@ abstract class ApiTest {
   @MockitoBean protected LearnerAccounts accounts;
   @MockitoBean protected LessonContent content;
 
-  /** A token reads "ROLE:user-id". */
+  /** A token reads "ROLE.user-id". */
   @TestConfiguration
   static class Doubles {
 
     @Bean
     JwtDecoder jwtDecoder() {
       return token -> {
-        int colon = token.indexOf(':');
+        int dot = token.indexOf('.');
         return Jwt.withTokenValue(token)
             .header("alg", "none")
-            .subject(token.substring(colon + 1))
-            .claim("role", token.substring(0, colon))
+            .subject(token.substring(dot + 1))
+            .claim("role", token.substring(0, dot))
             .issuedAt(Instant.now())
             .expiresAt(Instant.now().plusSeconds(600))
             .build();
@@ -94,7 +97,7 @@ abstract class ApiTest {
   protected MvcTestResult send(HttpMethod method, String path, Caller caller, Object body) {
     var request = mvc.method(method).uri(path);
     if (caller != null) {
-      request.header(HttpHeaders.AUTHORIZATION, "Bearer " + caller.role() + ":" + caller.id());
+      request.header(HttpHeaders.AUTHORIZATION, "Bearer " + caller.role() + "." + caller.id());
     }
     if (body != null) {
       request.contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(body));
@@ -115,8 +118,7 @@ abstract class ApiTest {
   }
 
   protected String createStudent(Caller teacher, String name) {
-    MvcTestResult created =
-        post("/api/v1/students", teacher, Map.of("name", name, "level", "B1"));
+    MvcTestResult created = post("/api/v1/students", teacher, Map.of("name", name, "level", "B1"));
     assertThat(created).hasStatus(201);
     return read(created).get("id").asString();
   }
@@ -124,16 +126,10 @@ abstract class ApiTest {
   /** Creates the login of a student and returns the student as a caller. */
   protected Caller signIn(Caller teacher, String studentId) {
     UUID userId = UUID.randomUUID();
-    org.mockito.Mockito.when(
-            accounts.create(
-                org.mockito.ArgumentMatchers.eq(UUID.fromString(studentId)),
-                org.mockito.ArgumentMatchers.anyString(),
-                org.mockito.ArgumentMatchers.anyString(),
-                org.mockito.ArgumentMatchers.anyString()))
+    when(accounts.create(eq(UUID.fromString(studentId)), anyString(), anyString(), anyString()))
         .thenReturn(new LearnerAccounts.Account(userId, "learner@example.org"));
     var login = Map.of("email", "learner@example.org", "password", "invented-password");
-    assertThat(post("/api/v1/students/" + studentId + "/account", teacher, login))
-        .hasStatus(201);
+    assertThat(post("/api/v1/students/" + studentId + "/account", teacher, login)).hasStatus(201);
     return Caller.student(userId);
   }
 }

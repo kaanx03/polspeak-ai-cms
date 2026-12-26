@@ -11,8 +11,8 @@ import java.util.List;
 import org.jspecify.annotations.Nullable;
 
 /**
- * A lesson that repeats every week from its first date, at the same local time of its time zone.
- * A single lesson is a rule whose last date is its first one.
+ * A lesson that repeats every week from its first date, at the same local time of its time zone. A
+ * single lesson is a rule whose last date is its first one.
  *
  * @param until last possible date, or {@code null} for no end
  */

@@ -37,10 +37,8 @@ class HomeworkApiTest extends ApiTest {
     assertThat(post(homework + "/submission", student, answer)).hasStatusOk();
     assertThat(send(HttpMethod.PUT, homework + "/grade", teacher, Map.of("grade", "5")))
         .hasStatusOk();
-    assertThat(send(HttpMethod.DELETE, homework + "/submission", student, null))
-        .hasStatus(409);
-    assertThat(events.typesOf(teacher.id()))
-        .endsWith("homework.submitted", "homework.graded");
+    assertThat(send(HttpMethod.DELETE, homework + "/submission", student, null)).hasStatus(409);
+    assertThat(events.typesOf(teacher.id())).endsWith("homework.submitted", "homework.graded");
   }
 
   @Test
@@ -72,8 +70,6 @@ class HomeworkApiTest extends ApiTest {
     reminders.publish();
     reminders.publish();
 
-    assertThat(events.typesOf(teacher.id()))
-        .filteredOn("homework.due-soon"::equals)
-        .hasSize(1);
+    assertThat(events.typesOf(teacher.id())).filteredOn("homework.due-soon"::equals).hasSize(1);
   }
 }

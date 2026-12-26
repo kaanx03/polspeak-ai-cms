@@ -53,6 +53,7 @@ Who is assigned what comes from the events of classroom-service. If Redis is dow
 ```bash
 ./gradlew -p services/content-service test              # rules, nothing else needed
 ./gradlew -p services/content-service integrationTest   # PostgreSQL and Redis through Testcontainers
+./gradlew -p services/content-service contractTest     # answers to other services, as in contracts/http
 ```
 
 The same requests with checks and error cases are in the [Bruno collection](../../bruno/content-service). They need a `teacher_token` and a `student_token`.

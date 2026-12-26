@@ -8,8 +8,8 @@ import java.util.List;
 
 /**
  * Finds overlapping time spans with a sweep line: all starts and ends are sorted by time, and a
- * start conflicts with every span that is still open. At the same moment ends come before starts, so
- * spans that only touch do not conflict. O(n log n + number of conflicts).
+ * start conflicts with every span that is still open. At the same moment ends come before starts,
+ * so spans that only touch do not conflict. O(n log n + number of conflicts).
  */
 public final class ConflictDetector {
 

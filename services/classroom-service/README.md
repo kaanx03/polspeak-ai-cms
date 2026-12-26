@@ -11,7 +11,7 @@ Students, groups, schedule, homework and lesson assignments. The API is describe
 | Listens to | `polspeak.lesson-events` |
 | Calls | user-service (create a login), content-service (check a lesson) |
 
-Run it alone, from the root of the repository. PostgreSQL and Kafka have to run.
+Run it alone, from the root of the repository. PostgreSQL and Kafka have to run, and discovery-server for the calls to other services.
 
 ```bash
 ./gradlew publishLibraries                 # once, and after a change in libs/
@@ -24,8 +24,7 @@ Run it alone, from the root of the repository. PostgreSQL and Kafka have to run.
 |---|---|---|
 | `CLASSROOM_DB_PASSWORD` | Database password | required |
 | `CLASSROOM_SERVICE_SECRET` | Password of the service account for direct calls | required |
-| `USER_SERVICE_URL` | Address of user-service | `http://localhost:8081` |
-| `CONTENT_SERVICE_URL` | Address of content-service | `http://localhost:8082` |
+| `EUREKA_URL` | Discovery server, which knows the other services | `http://localhost:8761/eureka` |
 | `JWKS_URI` | Public key for checking tokens | from user-service |
 | `KAFKA_BOOTSTRAP_SERVERS` | Kafka | `localhost:9092` |
 
@@ -46,12 +45,18 @@ Run it alone, from the root of the repository. PostgreSQL and Kafka have to run.
 
 ## Reminders
 
-Once an hour, one copy of the service (ShedLock) publishes `homework.due-soon` for homework that is not handed in and due the next day (UTC). Each homework is announced once.
+Once an hour, one copy of the service (ShedLock) publishes `homework.due-soon` for homework that is not handed in and due the next day (UTC). Each homework is announced once for each due date.
+
+## Calls to other services
+
+user-service and content-service are found by name in Eureka. If one of them does not answer, only the action that needs it fails, with 503: creating a login or assigning a lesson.
 
 ## Tests
 
 ```bash
-./gradlew -p services/classroom-service test             # rules and algorithms
+./gradlew publishContracts                                # once, and after a change in a contract
+./gradlew -p services/classroom-service test             # rules, algorithms, calls to the stubs of other services
+./gradlew -p services/classroom-service contractTest     # events as described in contracts/events, needs Docker
 ./gradlew -p services/classroom-service integrationTest  # API with PostgreSQL, needs Docker
 ```
 

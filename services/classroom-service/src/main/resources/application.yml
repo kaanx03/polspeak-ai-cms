@@ -38,10 +38,4 @@ polspeak:
   service-account:
     name: classroom-service
     secret: ${CLASSROOM_SERVICE_SECRET}
-    token-url: ${USER_SERVICE_URL:http://localhost:8081}/internal/service-tokens
-  services:
-    user-url: ${USER_SERVICE_URL:http://localhost:8081}
-    content-url: ${CONTENT_SERVICE_URL:http://localhost:8082}
-    connect-timeout: 2s
-    read-timeout: 5s
   homework.reminder-cron: "0 0 * * * *"

@@ -22,9 +22,11 @@ import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
-/** Handles the events of user-service exactly as its published contract describes them. */
-@AutoConfigureStubRunner(ids = "com.polspeak:user-service", stubsMode = StubsMode.LOCAL)
-class UserEventsContractTest extends ApiTest {
+/** Handles the events of other services exactly as their published contracts describe them. */
+@AutoConfigureStubRunner(
+    ids = {"com.polspeak:user-service", "com.polspeak:classroom-service"},
+    stubsMode = StubsMode.LOCAL)
+class EventContractsTest extends ApiTest {
 
   /** The user of the example. */
   private static final UUID USER = UUID.fromString("0d9c7f5e-6a1b-4f5c-8a55-3f2b1c9d8e70");
@@ -39,6 +41,18 @@ class UserEventsContractTest extends ApiTest {
 
     assertThat(page.get("unread_count").asInt()).isEqualTo(1);
     assertThat(page.get("items").get(0).get("type").asString()).isEqualTo("USER_REGISTERED");
+  }
+
+  @Test
+  void homeworkIsAnnouncedUntilTheStudentIsDeleted() {
+    var student = Caller.student(USER);
+    assertThat(stubs.trigger("homework_assigned")).isTrue();
+
+    JsonNode page = read(get("/api/v1/notifications", student));
+    assertThat(page.get("items").get(0).get("type").asString()).isEqualTo("HOMEWORK_ASSIGNED");
+
+    assertThat(stubs.trigger("learner_deleted")).isTrue();
+    assertThat(read(get("/api/v1/notifications", student)).get("items")).isEmpty();
   }
 
   /** Hands the example of a contract to the handlers, as the receiver does with a real event. */

@@ -20,8 +20,7 @@ public class ListStudentsUseCase {
   }
 
   @Transactional(readOnly = true)
-  public List<Student> list(
-      UUID ownerId, @Nullable UUID groupId, @Nullable StudentStatus status) {
+  public List<Student> list(UUID ownerId, @Nullable UUID groupId, @Nullable StudentStatus status) {
     return students.findByOwnerId(ownerId).stream()
         .filter(s -> groupId == null || groupId.equals(s.getGroupId()))
         .filter(s -> status == null || status == s.getStatus())

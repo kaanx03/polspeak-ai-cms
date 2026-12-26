@@ -22,11 +22,10 @@ public class GetStudentByUserUseCase {
   public Student get(CurrentUser user, UUID userId) {
     return students
         .findByUserId(userId)
-        .filter(
-            s ->
-                StudentAccess.isStudent(user)
-                    ? userId.equals(user.id())
-                    : s.getOwnerId().equals(user.id()))
+        .filter(s ->
+            StudentAccess.isStudent(user)
+                ? userId.equals(user.id())
+                : s.getOwnerId().equals(user.id()))
         .orElseThrow(
             () -> new ProblemException(HttpStatus.NOT_FOUND, "This student does not exist."));
   }

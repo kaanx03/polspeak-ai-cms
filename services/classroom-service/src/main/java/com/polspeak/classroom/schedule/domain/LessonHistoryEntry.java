@@ -45,12 +45,7 @@ public class LessonHistoryEntry {
       @Nullable String notes) {}
 
   public LessonHistoryEntry(
-      UUID id,
-      UUID ownerId,
-      Attendee attendee,
-      @Nullable UUID lessonId,
-      Held held,
-      Instant now) {
+      UUID id, UUID ownerId, Attendee attendee, @Nullable UUID lessonId, Held held, Instant now) {
     if (held.startTime() != null
         && held.endTime() != null
         && !held.endTime().isAfter(held.startTime())) {

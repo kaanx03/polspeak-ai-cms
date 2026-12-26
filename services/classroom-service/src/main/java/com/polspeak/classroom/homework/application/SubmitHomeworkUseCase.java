@@ -15,8 +15,7 @@ public class SubmitHomeworkUseCase {
   private final HomeworkAnnouncements announcements;
   private final Clock clock;
 
-  SubmitHomeworkUseCase(
-      HomeworkAccess access, HomeworkAnnouncements announcements, Clock clock) {
+  SubmitHomeworkUseCase(HomeworkAccess access, HomeworkAnnouncements announcements, Clock clock) {
     this.access = access;
     this.announcements = announcements;
     this.clock = clock;
@@ -25,8 +24,7 @@ public class SubmitHomeworkUseCase {
   @Transactional
   public Homework submit(CurrentUser student, UUID homeworkId, SubmissionDto sent) {
     Homework task = access.visible(student, homeworkId);
-    task.submit(
-        Attachments.files(sent.getFiles()), sent.getNote().orElse(null), clock.instant());
+    task.submit(Attachments.files(sent.getFiles()), sent.getNote().orElse(null), clock.instant());
     announcements.publish("homework.submitted", task);
     return task;
   }
