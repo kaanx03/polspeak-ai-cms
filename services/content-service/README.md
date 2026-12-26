@@ -19,7 +19,7 @@ From the root of the repository:
 
 ```bash
 infra/create-env.sh                        # once: creates .env with random secrets
-docker compose up -d --wait postgres redis kafka
+docker compose -f compose.yaml -f compose.dev.yaml up -d --wait postgres redis kafka
 ./gradlew publishLibraries                 # once, and after a change in libs/
 ./gradlew -p services/content-service bootRun
 ```

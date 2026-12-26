@@ -53,12 +53,25 @@ jobs:
           name: reports-${{ matrix.name }}
           path: services/${{ matrix.name }}/build/reports
 
-  infrastructure:
+  # Starts everything from a clean clone with the documented command, then plays the browser tests.
+  system:
     runs-on: ubuntu-latest
+    env: { AI_BUDGET_DAILYUNITS: 2000000000, AI_JOBLIMIT_JOBS: 100 }
     steps:
       - uses: actions/checkout@v7
-      - run: ./infra/create-env.sh
-      - run: docker compose up --wait --wait-timeout 180
+      - run: ./infra/start.sh
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm, cache-dependency-path: e2e/package-lock.json }
+      - name: Browser tests
+        working-directory: e2e
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          export DEMO_PASSWORD="$(sed -n 's/^DEMO_PASSWORD=//p' ../.env)"
+          BASE_URL=http://localhost:8080 npm test
+      - name: Logs of the services
+        if: failure()
+        run: docker compose ps -a; docker compose logs --tail 150
 
   frontend:
     runs-on: ubuntu-latest

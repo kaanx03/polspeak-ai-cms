@@ -15,9 +15,11 @@ polspeak-ai-cms/
 ├── gradle/
 │   ├── libs.versions.toml      library versions in one place
 │   └── build-logic/            shared build rules: Java version, formatting, analysis, tests
-├── compose.yaml                the local system
+├── compose.yaml                the whole system in containers
+├── compose.dev.yaml            opens the databases to services outside Docker
 ├── .env.example                list of settings; infra/create-env.sh fills in the secrets
 ├── services/
+│   ├── Dockerfile              builds the image of each service
 │   ├── discovery-server/
 │   ├── api-gateway/
 │   ├── user-service/
@@ -29,7 +31,7 @@ polspeak-ai-cms/
 │   ├── common-web/             error format, tokens, request ids, calls to other services
 │   └── common-events/          event envelope, outbox, "already handled" check
 ├── bruno/                      API requests, one folder per service
-├── infra/                      creates .env, and one database schema and user per service
+├── infra/                      starts the system, creates .env, and one database schema and user per service
 ├── frontend/
 └── docs/
 ```
@@ -50,7 +52,6 @@ polspeak-ai-cms/
 ```
 content-service/
 ├── build.gradle.kts, settings.gradle.kts
-├── Dockerfile
 ├── README.md                   port, settings, how to run it alone
 ├── contracts/
 │   ├── openapi.yaml            the full REST API
@@ -131,7 +132,7 @@ New addresses:
 | user | `/auth/register`, `/users` and `/invite-codes` (administrator) |
 | content | `/lessons/{id}/versions`, `/lessons/{id}/archive` and `/restore`, `/curriculum/topics/next` and `/without-lesson`, `/search` |
 | notification | `/notifications`, and `/ws` for live delivery |
-| ai | `/ai/generations`, `/ai/blocks`, `/ai/rewrite`, `/ai/usage` |
+| ai | `/ai/generations`, `/ai/blocks`, `/ai/rewrite`, `/ai/level-estimate`, `/ai/usage` |
 
 ## Contract tests
 
@@ -166,7 +167,27 @@ Settings are checked at start-up, and a missing one stops the service with a cle
 | Infrastructure only | PostgreSQL, Redis, Kafka | Services started from the IDE | Writing code |
 | Everything | All parts | Only the browser | Checking the full path, demos |
 
+`infra/start.sh` starts everything. For the infrastructure only, `compose.dev.yaml` opens the ports of the databases:
+
+```bash
+docker compose -f compose.yaml -f compose.dev.yaml up -d --wait postgres redis kafka
+```
+
+Both ways use the same database. Uploaded files are separate: in Docker they are on the volume `content-files`, outside in the folder of content-service.
+
 The two are not mixed. On macOS and Windows, a service outside Docker cannot reach the container addresses that the discovery server hands out.
+
+## Containers
+
+| Topic | Choice |
+|---|---|
+| Image of a service | `services/Dockerfile`, one file for all, because the images differ only in the name of the service. The first stage builds all jars once, and Docker reuses it. A service that moves out takes a copy. |
+| Content | A Java runtime on Alpine Linux, with libraries and own code in separate layers |
+| Rights | A user without root rights, no Linux capabilities, no way to gain more rights |
+| Network | Only the gateway publishes a port, on this computer only. The parts find each other by name in the network of Compose. |
+| Order | A part starts when the parts it needs report healthy |
+| Memory | Every container has a limit, and the Java heap is 45% of it |
+| Secrets | Each container gets only the passwords it uses |
 
 ## Tests
 

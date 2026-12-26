@@ -191,7 +191,7 @@ export default function HomeworkPage() {
         <div className="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
 
           {/* Header */}
-          <div className="flex flex-col wide:flex-row wide:items-center wide:justify-between gap-3 mb-6 wide:mb-8">
+          <div className="flex flex-col wide:flex-row wide:items-center wide:justify-between gap-3 xl:pr-14 mb-6 wide:mb-8">
             <div>
               <h1 className="text-xl sm:text-2xl font-bold text-navy-dark">Homework</h1>
               <p className="text-text-muted text-xs sm:text-sm mt-1">Assign and track homework for your students</p>
@@ -455,6 +455,8 @@ export default function HomeworkPage() {
                                     <button
                                       key={star}
                                       type="button"
+                                      aria-label={`Grade ${star} of 5`}
+                                      aria-pressed={gradeInput === String(star)}
                                       onClick={() => setGradeInput(String(star))}
                                       className="transition-transform hover:scale-110"
                                     >
@@ -482,7 +484,7 @@ export default function HomeworkPage() {
                             ) : (
                               <div className="flex items-center gap-3">
                                 {hw.grade && (
-                                  <div className="flex items-center gap-1 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-1.5">
+                                  <div role="img" aria-label={`Grade: ${hw.grade} of 5`} className="flex items-center gap-1 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-1.5">
                                     {[1, 2, 3, 4, 5].map((star) => (
                                       <span key={star} className={`material-symbols-outlined text-lg ${parseInt(hw.grade!) >= star ? "text-amber-400" : "text-slate-300"}`}
                                         style={{ fontVariationSettings: "'FILL' 1" }}>

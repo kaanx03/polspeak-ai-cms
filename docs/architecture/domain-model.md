@@ -26,7 +26,7 @@ Events and the internal API call the profile a *learner* (`learner.deleted`), so
 | user | `users` | User, InviteCode |
 | content | `content` | CurriculumTopic, Lesson, LessonVersion, MediaFile, Folder, LessonAccess |
 | classroom | `classroom` | Student, Group, ScheduledLesson, LessonHistoryEntry, LessonAssignment, Homework |
-| notification | `notification` | Notification, Conversation, Message |
+| notification | `notification` | Notification, Message |
 | ai | `ai` | GenerationJob, GenerationAttempt, UsageRecord |
 
 A service refers to another service's objects only by id. When it needs some of that data all the time, it keeps a small copy that is updated by events. `LessonAccess` in content-service is such a copy: it answers "may this student open this lesson?" without asking classroom-service.
@@ -46,7 +46,7 @@ erDiagram
 ```
 
 - A **version** is never changed. Saving creates a new one.
-- **Modules** are stored together as one JSON document in the version, because they are always read and written together. Each of the 19 types has its own validation rules.
+- **Modules** are stored together as one JSON document in the lesson and in each version, because they are always read and written together. Each of the 19 types has its own validation rules.
 - **Origin** is `MANUAL` or `AI`. The first version of an AI lesson stays available, so the edit ratio can be calculated.
 
 ```mermaid
@@ -104,6 +104,6 @@ A job records its settings, attempts, check results, model, tokens and cost. Whe
 
 ## Communication
 
-- A teacher and a student share exactly one conversation.
+- A teacher and a student share exactly one conversation. It is the list of their messages and has no object of its own.
 - The sender of a message comes from the session, never from the request.
 - A notification belongs to one user, has a type and a link target, and is read or unread.

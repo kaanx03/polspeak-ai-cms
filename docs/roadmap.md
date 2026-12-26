@@ -216,13 +216,13 @@ IT: W9
 
 *Done when* `docs/testing.md` lists the findings and fixes.
 
-### Step 19: Containers and integrated review
+### Step 19: Containers and integrated review ✅
 
 Lab: 6 · IT: W10, bonus
 
-- [ ] A small image for each service and the frontend, run without root rights
-- [ ] All parts in Compose; only the gateway publishes a port
-- [ ] Architecture documents compared with the built system, and a status for each requirement
+- [x] A small image for each service and the frontend, run without root rights
+- [x] All parts in Compose; only the gateway publishes a port
+- [x] Architecture documents compared with the built system, and a status for each requirement
 
 *Done when* one command starts everything from a clean clone.
 

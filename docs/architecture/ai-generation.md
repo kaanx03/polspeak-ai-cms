@@ -58,7 +58,7 @@ flowchart LR
 | Decorator | Budget, timeouts and cost logging wrap any provider without changing it |
 | Chain of responsibility | Each check of the quality gate is one link |
 
-- The default is `fake`. It returns fixed lessons, including broken ones on request, so development, tests and demos need neither a key nor a network.
+- Only the adapter `fake` exists so far; the other three show where they will fit. `fake` is the default. It returns fixed lessons, including broken ones on request, so development, tests and demos need neither a key nor a network.
 - Provider, model and limits are settings.
 - The number of parallel calls is limited by the number of queue workers.
 - When a provider refuses or cuts off an answer, the attempt counts as failed.
@@ -77,4 +77,4 @@ A prompt contains the topic, level, exercise types, excerpts of the teacher's ow
 
 ## Later extensions
 
-These fit the same design without changing it: topic suggestions for levels without lessons (FR-63), practice homework (FR-64), and further providers or module types.
+These fit the same design without changing it: practice homework (FR-64), and further providers or module types.

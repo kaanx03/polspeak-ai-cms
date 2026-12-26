@@ -80,7 +80,7 @@ export default function StudentsPage() {
         {/* Header */}
         <div className="flex-shrink-0 bg-white border-b border-[#e2e8f0] px-3 md:px-6 py-4 md:py-5">
           <div className="max-w-7xl mx-auto">
-            <div className="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
+            <div className="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3 xl:pr-14">
               <div className="min-w-0 flex-1">
                 <h2 className="text-xl md:text-2xl lg:text-3xl font-bold text-[#1e293b] tracking-tight truncate">
                   Students
@@ -297,7 +297,7 @@ export default function StudentsPage() {
                                   {LEVEL_LABELS[group.level]}
                                 </span>
                                 <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium bg-blue-50 text-blue-700 border border-blue-100">
-                                  {groupStudents.length} students
+                                  {groupStudents.length} {groupStudents.length === 1 ? "student" : "students"}
                                 </span>
                               </div>
                             </div>

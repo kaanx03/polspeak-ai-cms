@@ -1,0 +1,19 @@
+# For the images of the services; the frontend has its own list.
+*
+!gradlew
+!settings.gradle.kts
+!build.gradle.kts
+!gradle
+!libs
+!services
+**/build
+**/.gradle
+**/.kotlin
+services/content-service/data
+**/src/test
+**/src/integrationTest
+**/src/contractTest
+**/.env*
+**/.DS_Store
+**/*.md
+services/Dockerfile

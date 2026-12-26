@@ -1,5 +1,35 @@
-# The local system. Passwords come from .env, see .env.example.
+# The whole system. infra/start.sh builds and starts it; passwords come from .env, see .env.example.
+# Only the gateway can be reached from outside. compose.dev.yaml opens the databases for development.
 name: polspeak
+
+x-service: &service
+  restart: unless-stopped
+  mem_limit: 384m
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
+x-java: &java
+  <<: *service
+  stop_grace_period: 35s
+
+x-check: &check
+  interval: 5s
+  timeout: 3s
+  retries: 5
+  start_period: 180s
+
+x-addresses: &addresses
+  EUREKA_URL: http://discovery-server:8761/eureka
+  JWKS_URI: http://user-service:8081/.well-known/jwks.json
+  POSTGRES_HOST: postgres
+  REDIS_HOST: redis
+  KAFKA_BOOTSTRAP_SERVERS: kafka:19092
+
+x-needs: &needs
+  postgres: { condition: service_healthy }
+  redis: { condition: service_healthy }
+  kafka: { condition: service_healthy }
+  discovery-server: { condition: service_healthy }
 
 services:
   postgres:
@@ -13,7 +43,6 @@ services:
       NOTIFICATION_DB_PASSWORD: ${NOTIFICATION_DB_PASSWORD:?}
       AI_DB_PASSWORD: ${AI_DB_PASSWORD:?}
     command: ["postgres", "-c", "shared_buffers=64MB", "-c", "max_connections=60"]
-    ports: ["127.0.0.1:${POSTGRES_PORT:-5432}:5432"]
     volumes:
       - postgres-data:/var/lib/postgresql
       - ./infra/postgres:/docker-entrypoint-initdb.d:ro
@@ -28,7 +57,6 @@ services:
   redis:
     image: redis:8.6-alpine
     command: ["redis-server", "--save", "", "--maxmemory", "64mb", "--maxmemory-policy", "volatile-lru"]
-    ports: ["127.0.0.1:${REDIS_PORT:-6379}:6379"]
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
@@ -54,7 +82,6 @@ services:
       KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
       KAFKA_LOG_DIRS: /var/lib/kafka/data
       KAFKA_HEAP_OPTS: -Xms256m -Xmx256m
-    ports: ["127.0.0.1:${KAFKA_PORT:-9092}:9092"]
     volumes: ["kafka-data:/var/lib/kafka/data"]
     healthcheck:
       test: ["CMD-SHELL", "nc -z localhost 9092"]
@@ -63,6 +90,121 @@ services:
       retries: 30
     mem_limit: 640m
 
+  discovery-server:
+    <<: *java
+    image: polspeak/discovery-server
+    build: { context: ., dockerfile: services/Dockerfile, args: { SERVICE: discovery-server } }
+    mem_limit: 288m
+    healthcheck:
+      <<: *check
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8761/actuator/health"]
+
+  user-service:
+    <<: *java
+    image: polspeak/user-service
+    build: { context: ., dockerfile: services/Dockerfile, args: { SERVICE: user-service } }
+    environment:
+      <<: *addresses
+      USER_DB_PASSWORD: ${USER_DB_PASSWORD:?}
+      JWT_PRIVATE_KEY: ${JWT_PRIVATE_KEY:?}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:?}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?}
+      CLASSROOM_SERVICE_SECRET: ${CLASSROOM_SERVICE_SECRET:?}
+      AI_SERVICE_SECRET: ${AI_SERVICE_SECRET:?}
+      DEMO_DATA: ${DEMO_DATA:-false}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:-}
+    depends_on: *needs
+    healthcheck:
+      <<: *check
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8081/actuator/health"]
+
+  content-service:
+    <<: *java
+    image: polspeak/content-service
+    build: { context: ., dockerfile: services/Dockerfile, args: { SERVICE: content-service } }
+    mem_limit: 448m
+    environment:
+      <<: *addresses
+      CONTENT_DB_PASSWORD: ${CONTENT_DB_PASSWORD:?}
+      DEMO_DATA: ${DEMO_DATA:-false}
+      FILES_FOLDER: /data/files
+    depends_on: *needs
+    volumes: ["content-files:/data"]
+    healthcheck:
+      <<: *check
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8082/actuator/health"]
+
+  classroom-service:
+    <<: *java
+    image: polspeak/classroom-service
+    build: { context: ., dockerfile: services/Dockerfile, args: { SERVICE: classroom-service } }
+    environment:
+      <<: *addresses
+      CLASSROOM_DB_PASSWORD: ${CLASSROOM_DB_PASSWORD:?}
+      CLASSROOM_SERVICE_SECRET: ${CLASSROOM_SERVICE_SECRET:?}
+    depends_on: *needs
+    healthcheck:
+      <<: *check
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8083/actuator/health"]
+
+  notification-service:
+    <<: *java
+    image: polspeak/notification-service
+    build: { context: ., dockerfile: services/Dockerfile, args: { SERVICE: notification-service } }
+    environment:
+      <<: *addresses
+      NOTIFICATION_DB_PASSWORD: ${NOTIFICATION_DB_PASSWORD:?}
+      ALLOWED_ORIGINS: http://localhost:${GATEWAY_PORT:-8080}
+    depends_on: *needs
+    healthcheck:
+      <<: *check
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8084/actuator/health"]
+
+  ai-service:
+    <<: *java
+    image: polspeak/ai-service
+    build: { context: ., dockerfile: services/Dockerfile, args: { SERVICE: ai-service } }
+    mem_limit: 448m
+    environment:
+      <<: *addresses
+      AI_DB_PASSWORD: ${AI_DB_PASSWORD:?}
+      AI_SERVICE_SECRET: ${AI_SERVICE_SECRET:?}
+      AI_PROVIDER: ${AI_PROVIDER:-fake}
+      AI_BUDGET_DAILYUNITS: ${AI_BUDGET_DAILYUNITS:-200000}
+      AI_JOBLIMIT_JOBS: ${AI_JOBLIMIT_JOBS:-10}
+    depends_on: *needs
+    healthcheck:
+      <<: *check
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8085/actuator/health"]
+
+  frontend:
+    <<: *service
+    image: polspeak/frontend
+    build: ./frontend
+    mem_limit: 192m
+    healthcheck:
+      <<: *check
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/login"]
+
+  api-gateway:
+    <<: *java
+    image: polspeak/api-gateway
+    build: { context: ., dockerfile: services/Dockerfile, args: { SERVICE: api-gateway } }
+    environment:
+      <<: *addresses
+      FRONTEND_URL: http://frontend:3000
+      ALLOWED_ORIGINS: http://localhost:${GATEWAY_PORT:-8080}
+    depends_on:
+      redis: { condition: service_healthy }
+      discovery-server: { condition: service_healthy }
+      user-service: { condition: service_healthy }
+      frontend: { condition: service_healthy }
+    ports: ["127.0.0.1:${GATEWAY_PORT:-8080}:8080"]
+    healthcheck:
+      <<: *check
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/actuator/health"]
+
 volumes:
   postgres-data:
   kafka-data:
+  content-files: # uploaded files, shared by all copies of content-service

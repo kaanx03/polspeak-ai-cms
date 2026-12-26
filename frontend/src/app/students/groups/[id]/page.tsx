@@ -94,7 +94,7 @@ export default function GroupDetailPage() {
         {/* Header */}
         <div className="flex-shrink-0 bg-white border-b border-[#e2e8f0] px-3 md:px-6 py-4 md:py-5">
           <div className="max-w-7xl mx-auto">
-            <div className="flex items-center gap-3 mb-4">
+            <div className="flex items-center gap-3 mb-4 pr-12">
               <button
                 onClick={() => router.push("/students")}
                 className="p-2 hover:bg-slate-100 rounded-lg transition-colors"
@@ -103,7 +103,7 @@ export default function GroupDetailPage() {
               </button>
               <div
                 style={{ backgroundColor: group.color }}
-                className="size-12 rounded-full flex items-center justify-center text-white flex-shrink-0"
+                className="hidden sm:flex size-12 rounded-full items-center justify-center text-white flex-shrink-0"
               >
                 <span className="material-symbols-outlined text-2xl">groups</span>
               </div>
@@ -119,19 +119,21 @@ export default function GroupDetailPage() {
                   </span>
                   <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium bg-blue-50 text-blue-700 border border-blue-100">
                     <span className="material-symbols-outlined text-[14px]">person</span>
-                    {students.length} students
+                    {students.length} {students.length === 1 ? "student" : "students"}
                   </span>
                 </div>
               </div>
               <div className="flex gap-2">
                 <button
                   onClick={() => setShowEditModal(true)}
+                  aria-label="Edit"
                   className="px-3 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg transition-colors flex items-center gap-1.5"
                 >
                   <span className="material-symbols-outlined text-[18px]">edit</span>
-                  Edit
+                  <span className="hidden sm:inline">Edit</span>
                 </button>
                 <button
+                  aria-label="Delete group"
                   onClick={() => setShowDeleteModal(true)}
                   className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
                 >
@@ -216,6 +218,7 @@ export default function GroupDetailPage() {
                               onClick={() => router.push(`/students/${student.id}`)}
                               className="p-2 text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors"
                               title="View details"
+                              aria-label={`Open ${student.name}`}
                             >
                               <span className="material-symbols-outlined text-[18px]">
                                 open_in_new
@@ -225,6 +228,7 @@ export default function GroupDetailPage() {
                               onClick={() => handleRemoveStudent(student.id)}
                               className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
                               title="Remove from group"
+                              aria-label={`Remove ${student.name} from the group`}
                             >
                               <span className="material-symbols-outlined text-[18px]">
                                 person_remove

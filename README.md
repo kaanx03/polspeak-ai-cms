@@ -9,6 +9,24 @@ It is a university project for two courses:
 
 **Documentation:** start at [docs](docs/README.md), or go to the [concept](docs/product/concept.md), [requirements](docs/product/functional-requirements.md), [architecture](docs/architecture/overview.md), [decision records](docs/adr/README.md) or [roadmap](docs/roadmap.md).
 
+## Run the whole system
+
+You need [Docker](https://www.docker.com) with about 4 GB of memory.
+
+```bash
+infra/start.sh
+```
+
+Open http://localhost:8080 and sign in as `teacher@polspeak.local` with the `DEMO_PASSWORD` from `.env`. The script creates `.env` with random secrets, builds the images and starts all parts. The first run downloads the build tools and libraries and takes several minutes.
+
+| Command | What it does |
+|---|---|
+| `docker compose ps` | Shows all parts and their health |
+| `docker compose logs -f content-service` | Follows the log of one service |
+| `docker compose down` | Stops everything and keeps the data |
+
+To change the port, set `GATEWAY_PORT` in `.env`. The sections below are for writing code.
+
 ## Run the frontend
 
 You need [Node.js](https://nodejs.org) 20.9 or newer, and the [backend](#run-the-backend) with the gateway.
@@ -42,7 +60,7 @@ You need a JDK 25 and [Docker](https://www.docker.com). Gradle is downloaded by 
 
 ```bash
 infra/create-env.sh                        # first time only: .env with random secrets
-docker compose up -d --wait                # PostgreSQL, Redis and Kafka
+docker compose -f compose.yaml -f compose.dev.yaml up -d --wait postgres redis kafka
 ./gradlew publishLibraries                 # first time, and after a change in libs/
 ./gradlew publishContracts                 # the same after a change in contracts/, needed by tests
 ./gradlew -p services/user-service bootRun
@@ -56,7 +74,6 @@ Each service has its own README with its port and settings. The [roadmap](docs/r
 | `./gradlew build` | Builds and tests all services and libraries |
 | `./gradlew -p services/user-service build` | The same for one service |
 | `./gradlew spotlessApply` | Formats the Java code |
-| `docker compose down` | Stops the infrastructure and keeps the data |
 
 A full build runs several Gradle workers. `--max-workers=2` reduces the memory it needs.
 
@@ -71,9 +88,9 @@ npx playwright install chromium            # first time; or set BROWSER_CHANNEL=
 npm test
 ```
 
-`BASE_URL` chooses another address than http://localhost:3000.
+`BASE_URL` chooses another address than http://localhost:3000, for example `BASE_URL=http://localhost:8080` for the system in containers.
 
-Wait 15 minutes before running them again. The outage test leaves a request that fails until then, and a teacher can request 10 drafts in 5 minutes. Many runs in one day use up the AI budget of the demonstration teacher. Start ai-service with a larger one, for example `AI_BUDGET_DAILYUNITS=2000000000`.
+Wait 15 minutes before running them again. The outage test leaves a request that fails until then, and a teacher can request 10 drafts in 5 minutes. Many runs in one day use up the AI budget of the demonstration teacher. Set larger limits in the environment before starting, for example `AI_BUDGET_DAILYUNITS=2000000000` and `AI_JOBLIMIT_JOBS=100`.
 
 ## Project layout
 
@@ -81,7 +98,7 @@ Wait 15 minutes before running them again. The outage test leaves a request that
 services/          one Spring Boot service per folder, each with its own build
 libs/              small technical libraries shared by the services
 gradle/            library versions and shared build rules
-infra/             set-up of the infrastructure containers
+infra/             start script and set-up of the infrastructure containers
 frontend/          Next.js 16 + React 19 + TypeScript + Tailwind CSS (all pages are done)
   src/app/         pages
   src/components/  shared components

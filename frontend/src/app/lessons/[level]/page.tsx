@@ -58,7 +58,11 @@ function LevelLessons({ level }: { level: CefrLevel }) {
     runAsync(loadLessons);
     runAsync(async () => {
       const all = await fetchGenerations(GENERATIONS.loaded);
-      setJobs(all.filter((job) => job.level === level).slice(0, GENERATIONS.shown));
+      const loaded = all.filter((job) => job.level === level);
+      // A request made while the list was loading stays at the top
+      setJobs((added) =>
+        [...added.filter(({ id }) => !loaded.some((job) => job.id === id)), ...loaded].slice(0, GENERATIONS.shown),
+      );
     });
   }, [loadLessons, level]);
 

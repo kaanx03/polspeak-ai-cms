@@ -53,6 +53,20 @@ test("messages, homework and schedule between a teacher and a student", async ({
     await teacher.goto("/teacher/homework");
     await teacher.getByText(`Essay ${run}`).click();
     await expect(teacher.getByText("My essay")).toBeVisible();
+
+    await teacher.getByRole("button", { name: "Add Grade" }).click();
+    await teacher.getByRole("button", { name: "Grade 4 of 5" }).click();
+    await teacher.getByRole("button", { name: "Save", exact: true }).click();
+    await expect(teacher.getByRole("img", { name: "Grade: 4 of 5" }).first()).toBeVisible();
+    await learner.reload();
+    await expect(learner.getByRole("img", { name: "Grade: 4 / 5" })).toBeVisible();
+    // Graded homework cannot be handed in again
+    await expect(learner.getByRole("button", { name: /submit/i })).toHaveCount(0);
+    await teacher.getByRole("button", { name: "Edit Grade" }).click();
+    await teacher.getByRole("button", { name: "Grade 5 of 5" }).click();
+    await teacher.getByRole("button", { name: "Save", exact: true }).click();
+    await learner.reload();
+    await expect(learner.getByRole("img", { name: "Grade: 5 / 5" })).toBeVisible();
   });
 
   await test.step("the weekly time in a profile appears in the schedule, and an overlap is marked", async () => {
@@ -82,5 +96,62 @@ test("messages, homework and schedule between a teacher and a student", async ({
     await expect(lesson).toBeHidden();
     await expect(weekly.getByRole("img", { name: /Overlaps with .*06:30/ })).toBeAttached();
   });
+});
 
+test("a teacher makes a group, moves a student in and out, and deletes it", async ({ page }) => {
+  const run = Date.now();
+  const name = `Group Student ${run}`;
+  await signInAsTeacher(page);
+  const student = (await callApi(page, "POST", "/students", { name, level: "B1" })).body;
+  let groupPath = "";
+  cleanUp = async () => {
+    if (groupPath) await callApi(page, "DELETE", groupPath);
+    await callApi(page, "DELETE", `/students/${student.id}`);
+  };
+
+  await page.goto("/students");
+  await page.getByRole("button", { name: "New Group" }).click();
+  const dialog = page.getByRole("dialog", { name: "New group" });
+  await dialog.getByLabel("Name").fill(`Evening ${run}`);
+  await dialog.getByRole("combobox", { name: "Level" }).selectOption("B1");
+  await dialog.getByRole("combobox", { name: "Day" }).selectOption("TUESDAY");
+  await dialog.getByLabel("Start time").fill("06:00");
+  await dialog.getByLabel("End time").fill("07:30");
+  await dialog.getByRole("button", { name: "Create group" }).click();
+  await expect(dialog).toBeHidden();
+  await page.getByRole("button", { name: /Groups \(/ }).click();
+  await page.getByRole("heading", { name: `Evening ${run}` }).click();
+  await expect(page).toHaveURL(/\/students\/groups\/[0-9a-f-]+$/);
+  groupPath = `/groups/${page.url().split("/").pop()}`;
+  await expect(page.getByText(/Every Tuesday, 06:00 – 07:30/)).toBeVisible();
+
+  await test.step("the student joins and leaves", async () => {
+    await page.getByRole("button", { name: "Add First Student" }).click();
+    const picker = page.getByRole("dialog", { name: "Add students to the group" });
+    await picker.getByLabel("Search").fill(name);
+    await picker.getByRole("checkbox", { name }).check();
+    await picker.getByRole("button", { name: "Add (1)" }).click();
+    await expect(page.getByRole("heading", { name })).toBeVisible();
+    await expect(page.getByText(/1 student$/)).toBeVisible();
+    await page.getByRole("button", { name: `Remove ${name} from the group` }).click();
+    await expect(page.getByText("No students in this group yet")).toBeVisible();
+  });
+
+  await test.step("changes are kept after a reload", async () => {
+    await page.getByRole("button", { name: "Edit" }).click();
+    const edit = page.getByRole("dialog", { name: "Edit group" });
+    await edit.getByLabel("Name").fill(`Night ${run}`);
+    await edit.getByLabel("Notes").fill("Bring the workbook");
+    await edit.getByRole("button", { name: "Save changes" }).click();
+    await expect(edit).toBeHidden();
+    await page.reload();
+    await expect(page.getByRole("heading", { name: `Night ${run}` })).toBeVisible();
+    await expect(page.getByText("Bring the workbook")).toBeVisible();
+  });
+
+  await page.getByRole("button", { name: "Delete group" }).click();
+  await page.getByRole("dialog", { name: "Delete group?" }).getByRole("button", { name: "Delete group" }).click();
+  await expect(page).toHaveURL(/\/students$/);
+  groupPath = "";
+  expect((await callApi(page, "GET", `/students/${student.id}`)).body.name).toBe(name);
 });

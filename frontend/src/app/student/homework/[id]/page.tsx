@@ -275,7 +275,7 @@ export default function HomeworkDetailPage() {
 
         {/* Grade */}
         {hw.grade && (
-          <div className="flex items-center gap-2 bg-emerald-50 border border-emerald-200 rounded-2xl px-4 py-3">
+          <div role="img" aria-label={`${t.grade} ${hw.grade} / 5`} className="flex items-center gap-2 bg-emerald-50 border border-emerald-200 rounded-2xl px-4 py-3">
             <span className="text-sm font-semibold text-emerald-700 mr-1">{t.grade}</span>
             {[1, 2, 3, 4, 5].map((star) => (
               <span key={star} className={`material-symbols-outlined text-2xl ${parseInt(hw.grade!) >= star ? "text-amber-400" : "text-slate-300"}`}

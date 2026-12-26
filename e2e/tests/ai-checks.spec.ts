@@ -5,7 +5,13 @@ import { callApi, requestDraft, signInAsTeacher } from "./helpers";
 test.beforeEach(({ page }) => signInAsTeacher(page));
 
 test("AC-3: a quiz with two correct options is not saved as it stands", async ({ page }) => {
-  const entry = await requestDraft(page, "[fake:two-correct]");
+  const marker = "[fake:two-correct]";
+  // The fake provider has few stories, and a draft left by a stopped run would count as a near-duplicate
+  const earlier = (await callApi(page, "GET", "/ai/generations?status=COMPLETED&size=100")).body;
+  for (const { note, lesson_id } of earlier.items) {
+    if (note === marker && lesson_id) await callApi(page, "DELETE", `/lessons/${lesson_id}`);
+  }
+  const entry = await requestDraft(page, marker);
   await entry.getByRole("link", { name: "Open draft" }).click();
   await page.waitForURL(/\/edit$/);
   const id = page.url().split("/").at(-2);
@@ -52,4 +58,21 @@ test("the editor suggests an easier exercise and shows the estimated level", asy
   await expect(suggestion).toBeHidden();
   await expect(page.getByRole("status").getByText("Saved", { exact: true })).toBeVisible();
   await callApi(page, "DELETE", `/lessons/${created.body.id}`);
+});
+
+test("a new request stays in the list when the earlier ones load slowly", async ({ page }) => {
+  let release = () => {};
+  const held = new Promise<void>((resolve) => (release = resolve));
+  await page.route(/\/api\/v1\/ai\/generations(\?.*)?$/, async (route) => {
+    if (route.request().method() === "GET") await held;
+    await route.continue();
+  });
+  const entry = await requestDraft(page);
+  await expect(entry).toBeVisible();
+  const loaded = page.waitForResponse((answer) => /generations(\?.*)?$/.test(answer.url()) && answer.request().method() === "GET");
+  release();
+  await (await loaded).finished();
+  await entry.getByRole("link", { name: "Open draft" }).click();
+  await page.waitForURL(/\/edit$/);
+  await callApi(page, "DELETE", `/lessons/${page.url().split("/").at(-2)}`);
 });

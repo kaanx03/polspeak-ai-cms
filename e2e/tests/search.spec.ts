@@ -3,7 +3,7 @@ import { callApi, signInAsTeacher } from "./helpers";
 
 test("a teacher finds a lesson by any form of a word in it", async ({ page }) => {
   await signInAsTeacher(page);
-  const word = `zorb${Date.now().toString(36).replace(/\d/g, "x")}`;
+  const word = `zorb${Date.now().toString(36).replace(/\d/g, "x")}omp`; // ends like a real verb
   const { body: lesson } = await callApi(page, "POST", "/lessons", {
     level: "B1",
     title: "Playwright search",
