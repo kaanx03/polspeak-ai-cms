@@ -35,6 +35,8 @@ class Outbox implements EventPublisher {
   private final String producer;
   private final String topic;
 
+  private final EventTrace trace;
+
   Outbox(
       JdbcClient db,
       TransactionTemplate transaction,
@@ -42,7 +44,8 @@ class Outbox implements EventPublisher {
       JsonMapper json,
       Clock clock,
       String producer,
-      String topic) {
+      String topic,
+      EventTrace trace) {
     this.db = db;
     this.transaction = transaction;
     this.kafka = kafka;
@@ -50,6 +53,7 @@ class Outbox implements EventPublisher {
     this.clock = clock;
     this.producer = producer;
     this.topic = topic;
+    this.trace = trace;
   }
 
   @Override
@@ -60,12 +64,13 @@ class Outbox implements EventPublisher {
     var event =
         new EventEnvelope<>(
             UUID.randomUUID(), type, 1, clock.instant(), producer, ownerId, payload);
-    db.sql("INSERT INTO outbox_events (event_key, envelope) VALUES (?, ?)")
-        .params(key.toString(), json.writeValueAsString(event))
+    db.sql("INSERT INTO outbox_events (event_key, envelope, trace_parent) VALUES (?, ?, ?)")
+        .params(key.toString(), json.writeValueAsString(event), trace.current())
         .update();
   }
 
-  private record Waiting(long position, String key, String envelope) {}
+  private record Waiting(
+      long position, String key, String envelope, @Nullable String traceParent) {}
 
   /** Sends waiting events in order. While Kafka is down they stay in the table. */
   @Scheduled(fixedDelayString = "${polspeak.events.send-interval:500ms}")
@@ -89,7 +94,7 @@ class Outbox implements EventPublisher {
     List<Waiting> waiting =
         db.sql(
                 """
-                SELECT position, event_key AS key, envelope
+                SELECT position, event_key AS key, envelope, trace_parent AS traceParent
                 FROM outbox_events ORDER BY position LIMIT ?
                 """)
             .param(BATCH)
@@ -97,7 +102,7 @@ class Outbox implements EventPublisher {
             .list();
     int sent = 0;
     for (Waiting event : waiting) {
-      if (!deliver(event)) {
+      if (!trace.continuing(event.traceParent(), () -> deliver(event))) {
         break; // a later event must not overtake this one
       }
       db.sql("DELETE FROM outbox_events WHERE position = ?").param(event.position()).update();

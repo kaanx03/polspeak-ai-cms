@@ -29,7 +29,8 @@ polspeak-ai-cms/
 │   └── ai-service/
 ├── libs/
 │   ├── common-web/             error format, tokens, request ids, calls to other services
-│   └── common-events/          event envelope, outbox, "already handled" check
+│   ├── common-events/          event envelope, outbox, "already handled" check
+│   └── common-telemetry/       traces, metrics and logs with OpenTelemetry, part of every service
 ├── bruno/                      API requests, one folder per service
 ├── infra/                      starts the system, creates .env, and one database schema and user per service
 ├── tools/level-estimator/      fits and measures the level estimate

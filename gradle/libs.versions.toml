@@ -18,6 +18,7 @@ stubborn-contract = "0.2.5"
 # Own libraries
 common-web = "0.1.0"
 common-events = "0.1.0"
+common-telemetry = "0.1.0"
 
 [libraries]
 spring-boot-bom = { module = "org.springframework.boot:spring-boot-dependencies", version.ref = "spring-boot" }
@@ -37,6 +38,8 @@ stubborn-verifier = { module = "sh.stubborn:stubborn-contract-starter-verifier",
 stubborn-stub-runner = { module = "sh.stubborn:stubborn-contract-starter-stub-runner", version.ref = "stubborn-contract" }
 common-web = { module = "com.polspeak:common-web", version.ref = "common-web" }
 common-events = { module = "com.polspeak:common-events", version.ref = "common-events" }
+common-telemetry = { module = "com.polspeak:common-telemetry", version.ref = "common-telemetry" }
+opentelemetry-logback-appender = { module = "io.opentelemetry.instrumentation:opentelemetry-logback-appender-1.0", version = "2.34.0-alpha" }
 # Gradle plugins used by build-logic
 plugin-spring-boot = { module = "org.springframework.boot:spring-boot-gradle-plugin", version.ref = "spring-boot" }
 plugin-errorprone = { module = "net.ltgt.errorprone:net.ltgt.errorprone.gradle.plugin", version.ref = "errorprone-plugin" }

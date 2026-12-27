@@ -36,7 +36,8 @@ There are three between services.
 - A called service does not call another one, so there are no chains and no circles.
 - Every call goes through `ServiceCalls` in `common-web`. It finds the called service by its name in Eureka and adds the token of the calling service, a timeout and a circuit breaker.
 - After repeated failures the called service is left alone for ten seconds, and callers get their answer at once. A refused request, such as 404 or 409, does not count as a failure.
-- A call is retried only if repeating it is safe. Reading is safe. Creating a login carries the student's id, so a repeat does not create a second one.
+- A call is retried only if repeating it is safe. A read without an answer is sent once more. Creating a login is not retried automatically; it carries the student's id, so the teacher can repeat it without creating a second one.
+- Time limits: 1 second to connect and 1.8 seconds for an answer, so that both attempts fit into the gateway's 4.5 seconds. Writing an exercise or rewriting one waits for the AI provider, and uploading a file waits until it is stored; the gateway gives these 30 seconds.
 - Every call is covered by a contract test.
 - Internal addresses start with `/internal/` and are not reachable through the gateway.
 

@@ -9,7 +9,9 @@ spring:
   cloud.gateway.server.webflux:
     httpclient:
       connect-timeout: 2000
-      response-timeout: 30s
+      # A service that hangs is given up on, so that the user gets a message within 5 seconds.
+      # Routes.java allows more time where an answer is slow by nature.
+      response-timeout: 4500ms
     # Pages that may open a WebSocket. Without this only the address of the gateway may.
     websocket.allowed-origins: ${ALLOWED_ORIGINS:http://localhost:3000,http://localhost:8080}
 

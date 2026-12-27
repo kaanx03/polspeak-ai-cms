@@ -1,5 +1,7 @@
 package com.polspeak.common.events;
 
+import io.micrometer.tracing.Tracer;
+import io.micrometer.tracing.propagation.Propagator;
 import java.time.Clock;
 import java.util.List;
 import java.util.Map;
@@ -72,7 +74,9 @@ public class EventsAutoConfiguration {
         JsonMapper json,
         ObjectProvider<Clock> clock,
         EventsProperties properties,
-        @Value("${spring.application.name}") String service) {
+        @Value("${spring.application.name}") String service,
+        ObjectProvider<Tracer> tracer,
+        ObjectProvider<Propagator> propagator) {
       return new Outbox(
           db,
           transaction,
@@ -80,7 +84,10 @@ public class EventsAutoConfiguration {
           json,
           clock.getIfAvailable(Clock::systemUTC),
           service,
-          properties.topic());
+          properties.topic(),
+          new EventTrace(
+              tracer.getIfAvailable(() -> Tracer.NOOP),
+              propagator.getIfAvailable(() -> Propagator.NOOP)));
     }
 
     /** While Kafka is down, sending gives up quickly, and the event stays in the outbox. */
@@ -178,6 +185,7 @@ public class EventsAutoConfiguration {
       var settings = new ContainerProperties(properties.listenTo().toArray(String[]::new));
       settings.setGroupId(group);
       settings.setAckMode(ContainerProperties.AckMode.RECORD);
+      settings.setObservationEnabled(true); // continues the trace that came with the event
       settings.setMessageListener(
           (MessageListener<String, String>) message -> action.accept(message.value()));
       return new ConcurrentMessageListenerContainer<>(consumers, settings);

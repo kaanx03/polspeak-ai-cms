@@ -9,6 +9,7 @@ val catalog = extensions.getByType<VersionCatalogsExtension>().named("libs")
 dependencies {
     implementation(platform(catalog.findLibrary("spring-cloud-bom").get()))
     implementation("org.springframework.boot:spring-boot-starter-actuator")
+    implementation(catalog.findLibrary("common-telemetry").get())
 }
 
 // The service is started from its jar; a second jar without dependencies is not needed.

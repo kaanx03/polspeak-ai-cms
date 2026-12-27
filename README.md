@@ -20,7 +20,17 @@ Open http://localhost:8080 and sign in as `teacher@polspeak.local` with the `DEM
 | `docker compose logs -f content-service` | Follows the log of one service |
 | `docker compose down` | Stops everything and keeps the data |
 
-To change the port, set `GATEWAY_PORT` in `.env`. The sections below are for writing code.
+To change the port, set `GATEWAY_PORT` in `.env`.
+
+### Traces, metrics and logs
+
+```bash
+infra/start.sh --telemetry
+```
+
+This also starts [Grafana](http://localhost:3001) (`grafana/otel-lgtm`, one container with about 1 GB of memory at most) and lets the services send OpenTelemetry data to it. The dashboard "PolSpeak" shows requests, response times, failures and memory. Traces and logs are under Explore, in the data sources Tempo and Loki; one trace follows a request from the gateway through direct calls and events to the listeners. Without the option nothing is sent. Stop it with `docker compose --profile telemetry down`.
+
+The sections below are for writing code.
 
 ## Run the frontend
 

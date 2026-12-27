@@ -11,7 +11,7 @@ tasks.register("publishLibraries") {
     group = "polspeak"
     description = "Publishes the shared libraries to the local Maven repository."
     dependsOn(
-        listOf("common-web", "common-events").map {
+        listOf("common-web", "common-events", "common-telemetry").map {
             gradle.includedBuild(it).task(":publishToMavenLocal")
         }
     )

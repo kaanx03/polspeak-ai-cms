@@ -1,0 +1,23 @@
+# Traces, metrics and logs of every service, sent with OpenTelemetry (OTLP). Off unless TELEMETRY is
+# true. A service reads this file in addition to its own application.yml.
+management:
+  tracing:
+    export.enabled: ${TELEMETRY:false}
+    sampling.probability: 1.0 # every request, because there is little traffic
+  logging.export.enabled: ${TELEMETRY:false}
+  otlp.metrics.export:
+    enabled: ${TELEMETRY:false}
+    url: ${OTLP_URL:http://localhost:4318}/v1/metrics
+    step: 10s
+  opentelemetry:
+    tracing.export.otlp.endpoint: ${OTLP_URL:http://localhost:4318}/v1/traces
+    logging.export.otlp.endpoint: ${OTLP_URL:http://localhost:4318}/v1/logs
+  metrics.distribution.percentiles-histogram.http.server.requests: true
+  # Frequent internal work that would hide the requests in the traces
+  observations.enable:
+    tasks.scheduled.execution: false
+    spring.security: false
+
+spring:
+  kafka.template.observation-enabled: true # events carry the trace on to their listeners
+  reactor.context-propagation: auto # the gateway keeps the trace across threads

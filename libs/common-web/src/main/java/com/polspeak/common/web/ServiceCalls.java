@@ -1,5 +1,6 @@
 package com.polspeak.common.web;
 
+import io.github.resilience4j.circuitbreaker.CallNotPermittedException;
 import io.github.resilience4j.circuitbreaker.CircuitBreaker;
 import io.github.resilience4j.circuitbreaker.CircuitBreakerConfig;
 import io.github.resilience4j.circuitbreaker.CircuitBreakerRegistry;
@@ -50,6 +51,21 @@ public class ServiceCalls {
         throw e;
       }
       throw new ServiceUnavailableException(service, e);
+    }
+  }
+
+  /**
+   * Like {@link #call}, for a request that can safely be sent twice, such as reading. Without an
+   * answer it is sent once more, possibly to another copy of the service.
+   */
+  public <T> T callRepeatably(String service, Function<RestClient, T> request) {
+    try {
+      return call(service, request);
+    } catch (ServiceUnavailableException e) {
+      if (e.getCause() instanceof CallNotPermittedException) {
+        throw e; // the breaker is open, so asking again is useless
+      }
+      return call(service, request);
     }
   }
 

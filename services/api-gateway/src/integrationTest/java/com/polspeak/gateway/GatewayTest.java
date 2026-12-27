@@ -9,6 +9,7 @@ import static com.github.tomakehurst.wiremock.client.WireMock.equalTo;
 import static com.github.tomakehurst.wiremock.client.WireMock.get;
 import static com.github.tomakehurst.wiremock.client.WireMock.getRequestedFor;
 import static com.github.tomakehurst.wiremock.client.WireMock.okJson;
+import static com.github.tomakehurst.wiremock.client.WireMock.post;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlEqualTo;
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -291,6 +292,18 @@ class GatewayTest {
         .exchange()
         .expectStatus()
         .isEqualTo(HttpStatus.GATEWAY_TIMEOUT);
+  }
+
+  @Test
+  void anUploadMayTakeLonger() throws Exception {
+    SERVICE.stubFor(post("/api/v1/media/files").willReturn(okJson("{}").withFixedDelay(1_000)));
+    client
+        .post()
+        .uri("/api/v1/media/files")
+        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token(0, Duration.ofHours(1)))
+        .exchange()
+        .expectStatus()
+        .isOk();
   }
 
   // Limits and request ids
