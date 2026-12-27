@@ -2,7 +2,7 @@
 //   ./gradlew -p services/user-service build
 rootProject.name = "polspeak"
 
-listOf("common-web", "common-events").forEach { includeBuild("libs/$it") }
+listOf("common-web", "common-events", "common-telemetry").forEach { includeBuild("libs/$it") }
 
 listOf(
         "discovery-server",

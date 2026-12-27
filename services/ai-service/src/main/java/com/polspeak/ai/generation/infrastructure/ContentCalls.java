@@ -27,7 +27,7 @@ class ContentCalls {
   <T> Optional<T> ask(Function<InternalApi, ResponseEntity<T>> question) {
     try {
       return Optional.of(
-          calls.call(
+          calls.callRepeatably(
               "content-service",
               client -> {
                 var named = client.mutate().baseUrl("http://content-service").build();

@@ -78,6 +78,10 @@ All services also use PostgreSQL, register with the discovery server and, where 
 7. **Copies are normal.** A service keeps no state that a second copy would miss.
 8. **Structure where it pays.** Services with many rules get a rich model, and simple ones stay simple.
 
+## Observability
+
+Every service can send traces, metrics and logs with OpenTelemetry, set up once in `libs/common-telemetry`. It is off unless `TELEMETRY` is true, so that the normal system needs no extra memory. An event is sent later than the request that caused it, so the outbox stores the trace with the event, and the listeners continue the same trace.
+
 ## Scaling
 
 Each business service can run in several copies. The gateway and the services find the copies through the discovery server and spread requests across them.

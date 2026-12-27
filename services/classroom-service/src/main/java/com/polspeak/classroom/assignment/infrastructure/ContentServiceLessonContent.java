@@ -26,7 +26,7 @@ class ContentServiceLessonContent implements LessonContent {
   public Optional<Summary> find(UUID lessonId, UUID ownerId) {
     try {
       LessonSummaryDto lesson =
-          calls.call(
+          calls.callRepeatably(
               "content-service",
               client ->
                   Objects.requireNonNull(

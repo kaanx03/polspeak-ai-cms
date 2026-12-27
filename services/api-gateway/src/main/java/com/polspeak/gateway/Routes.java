@@ -1,5 +1,7 @@
 package com.polspeak.gateway;
 
+import static org.springframework.cloud.gateway.support.RouteMetadataUtils.RESPONSE_TIMEOUT_ATTR;
+
 import java.net.ConnectException;
 import java.util.Map;
 import org.springframework.cloud.gateway.route.RouteLocator;
@@ -31,10 +33,29 @@ class Routes {
           "ai-service",
           paths("/ai"));
 
+  /** For answers that wait for the AI provider or for a large file to be stored. */
+  private static final int SLOW_ANSWER_MILLIS = 30_000;
+
   @Bean
   @SuppressWarnings("unchecked") // setExceptions takes an array of a generic type
   RouteLocator services(RouteLocatorBuilder builder, GatewayProperties properties) {
     var routes = builder.routes();
+    // Listed first, so that they win over the general route of their service.
+    routes
+        .route(
+            "ai-editor",
+            r ->
+                r.path("/api/v1/ai/blocks/**", "/api/v1/ai/rewrite/**")
+                    .metadata(RESPONSE_TIMEOUT_ATTR, SLOW_ANSWER_MILLIS)
+                    .uri("lb://ai-service"))
+        .route(
+            "uploads",
+            r ->
+                r.path("/api/v1/media/files")
+                    .and()
+                    .method(HttpMethod.POST)
+                    .metadata(RESPONSE_TIMEOUT_ATTR, SLOW_ANSWER_MILLIS)
+                    .uri("lb://content-service"));
     SERVICES.forEach((service, paths) ->
         routes.route(
             service,

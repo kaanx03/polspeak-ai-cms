@@ -18,6 +18,6 @@ public record ServiceAccountProperties(
     String name,
     String secret,
     @DefaultValue("http://user-service/internal/service-tokens") URI tokenUrl,
-    @DefaultValue("2s") Duration connectTimeout,
-    @DefaultValue("5s") Duration readTimeout,
+    @DefaultValue("1s") Duration connectTimeout,
+    @DefaultValue("1800ms") Duration readTimeout,
     @DefaultValue("10s") Duration pause) {}
