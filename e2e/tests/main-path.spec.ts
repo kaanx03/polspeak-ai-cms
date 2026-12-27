@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { callApi, requestDraft, signIn, signInAsTeacher, TEACHER } from "./helpers";
 
-/** Sign in, generate, edit, publish, assign and solve: AC-1 to AC-7 of the functional requirements. */
+/** Sign in, generate, edit, publish, assign and solve. */
 test.describe.serial("main path", () => {
   const run = Date.now();
   const student = { name: `Test Student ${run}`, email: `student-${run}@example.com`, password: `pass-${run}` };
@@ -24,7 +24,7 @@ test.describe.serial("main path", () => {
     if (studentId) await callApi(teacher, "DELETE", `/students/${studentId}`);
   });
 
-  test("AC-1: a wrong password is refused, the right one opens the dashboard", async () => {
+  test("a wrong password is refused, the right one opens the dashboard", async () => {
     await signIn(teacher, TEACHER.email, "wrong-password");
     const refusal = teacher.getByText(/incorrect|wrong|invalid/i);
     await expect(refusal).toBeVisible();
@@ -48,7 +48,7 @@ test.describe.serial("main path", () => {
     studentId = teacher.url().split("/").at(-1) ?? "";
   });
 
-  test("AC-2: a draft is generated with the requested exercises", async () => {
+  test("a draft is generated with the requested exercises", async () => {
     const entry = await requestDraft(teacher);
     await entry.getByRole("link", { name: "Open draft" }).click();
     await teacher.waitForURL(/\/edit$/);
@@ -60,7 +60,7 @@ test.describe.serial("main path", () => {
     }
   });
 
-  test("AC-5: a change is kept after a reload", async () => {
+  test("a change is kept after a reload", async () => {
     await teacher.getByLabel("Lesson title").fill(title);
     const question = teacher.getByLabel("Question", { exact: true }).first();
     await question.fill("Which answer is right?");
@@ -70,7 +70,7 @@ test.describe.serial("main path", () => {
     await expect(question).toHaveValue("Which answer is right?");
   });
 
-  test("AC-5: a blank without an answer is refused, and the message names the exercise", async () => {
+  test("a blank without an answer is refused, and the message names the exercise", async () => {
     const answer = teacher.getByLabel("Answer 1", { exact: true }).first();
     const before = await answer.inputValue();
     await answer.fill("");
@@ -82,18 +82,18 @@ test.describe.serial("main path", () => {
     await expect(gapFill.getByRole("alert")).toBeHidden();
   });
 
-  test("AC-6: a draft cannot be assigned", async () => {
+  test("a draft cannot be assigned", async () => {
     await expect(teacher.getByRole("button", { name: student.name })).toBeDisabled();
     const body = { lesson_content_id: lessonId, student_id: studentId };
     expect((await callApi(teacher, "PUT", "/assignments", body)).status).toBe(422);
   });
 
-  test("AC-5: the lesson is published", async () => {
+  test("the lesson is published", async () => {
     await teacher.getByRole("button", { name: "Publish", exact: true }).click();
     await expect(teacher.getByRole("button", { name: "Unpublish" })).toBeVisible();
   });
 
-  test("AC-6 and AC-1: a student sees no lesson that was not assigned, and no teacher pages", async () => {
+  test("a student sees no lesson that was not assigned, and no teacher pages", async () => {
     await signIn(learner, student.email, student.password);
     await expect(learner).toHaveURL(/\/student$/);
     expect((await callApi(learner, "GET", "/students")).status).toBe(403);
@@ -105,7 +105,7 @@ test.describe.serial("main path", () => {
     await learner.goto("/student");
   });
 
-  test("AC-6: an assigned lesson appears in the portal, with a notification", async () => {
+  test("an assigned lesson appears in the portal, with a notification", async () => {
     // The welcome message has been there since the account was created
     await expect(learner.getByRole("button", { name: "Notifications, 1 unread" })).toBeVisible();
     await editLesson();
@@ -122,7 +122,7 @@ test.describe.serial("main path", () => {
     }).toPass();
   });
 
-  test("AC-7: an answer is checked on the screen", async () => {
+  test("an answer is checked on the screen", async () => {
     await learner.getByRole("link", { name: "Start" }).click();
     await learner.waitForURL(/\/present$/);
     const lesson = (await callApi(learner, "GET", `/lessons/${lessonId}`)).body;

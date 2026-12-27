@@ -2,17 +2,17 @@
 
 The algorithms that are written in this project instead of taken from a library. Each section gives the problem, the method and its data structures, the cost compared with a simpler alternative, and an example that can be used as a test case.
 
-| # | Algorithm | Service | Used for | Requirement |
-|---|---|---|---|---|
-| [A1](#a1-search-inverted-index-and-bm25) | Inverted index, BM25, top-k heap | content | Search, similar lessons as context for the AI | FR-17, FR-26 |
-| [A2](#a2-near-duplicates-minhash-and-lsh) | MinHash and LSH | content | Drafts that repeat an existing lesson | FR-25 |
-| [A3](#a3-level-estimate-word-levels-and-sentence-length) | Lexical profile with a linear score | ai | CEFR level of a text | FR-24, FR-60 |
-| [A4](#a4-comparing-versions-myers-diff) | Myers diff | content | Version comparison, share of an AI draft that was kept | FR-16, FR-29 |
-| [A5](#a5-curriculum-order-kahn) | Kahn topological sort | content | Prerequisites, next topic | FR-15 |
-| [A6](#a6-schedule-conflicts-sweep-line) | Recurrence expansion and sweep line | classroom | Overlapping lessons | FR-46 |
-| [A7](#a7-ai-budget-token-bucket) | Weighted token bucket | ai | Daily AI budget | FR-27 |
-| [A8](#a8-context-packing-knapsack) | 0/1 knapsack | ai | Which excerpts fit into a prompt | FR-26 |
-| [A9](#a9-short-term-limits-sliding-window) | Sliding window | user, ai | Failed sign-ins, many AI jobs in a short time | FR-07 |
+| # | Algorithm | Service | Used for |
+|---|---|---|---|
+| [A1](#a1-search-inverted-index-and-bm25) | Inverted index, BM25, top-k heap | content | Search, similar lessons as context for the AI |
+| [A2](#a2-near-duplicates-minhash-and-lsh) | MinHash and LSH | content | Drafts that repeat an existing lesson |
+| [A3](#a3-level-estimate-word-levels-and-sentence-length) | Lexical profile with a linear score | ai | CEFR level of a text |
+| [A4](#a4-comparing-versions-myers-diff) | Myers diff | content | Version comparison, share of an AI draft that was kept |
+| [A5](#a5-curriculum-order-kahn) | Kahn topological sort | content | Prerequisites, next topic |
+| [A6](#a6-schedule-conflicts-sweep-line) | Recurrence expansion and sweep line | classroom | Overlapping lessons |
+| [A7](#a7-ai-budget-token-bucket) | Weighted token bucket | ai | Daily AI budget |
+| [A8](#a8-context-packing-knapsack) | 0/1 knapsack | ai | Which excerpts fit into a prompt |
+| [A9](#a9-short-term-limits-sliding-window) | Sliding window | user, ai | Failed sign-ins, many AI jobs in a short time |
 
 A6, A7 and A9 support the others and are simpler. Two-factor sign-in (TOTP, RFC 6238) is optional and would be tested with the vectors of the RFC.
 
@@ -21,7 +21,7 @@ A6, A7 and A9 support the others and are simpler. Two-factor sign-in (TOTP, RFC 
 - All numbers called *setting* below can be configured. The value given is the default.
 - An algorithm is a plain Java class without Spring, a database or a clock, in `domain` where a service has this package. Time is passed in and random seeds are fixed, so tests are repeatable.
 - Limits that all copies of a service share (A7 and A9) run as Redis scripts. Tests check that the scripts agree with the plain classes or follow the same rules.
-- Every algorithm has the example below as a unit test, its *always true* list as property tests, and a benchmark against the alternative (Step 25).
+- Every algorithm has the example below as a unit test, its *always true* list as property tests. Benchmarks against the alternatives are still to be done.
 
 **Splitting text into words.** A1, A2 and A4 use the same rule: lower case, typographic apostrophes replaced by `'`, and a word is a run of letters or digits that may contain `'`. A3 has its own rule, because it needs sentences and names.
 
@@ -81,7 +81,7 @@ Expected order: 1, 2, 3.
 - An index built in one go equals one built by updates in any order.
 - An empty query, or one of stop words only, returns nothing.
 
-**Quality measure (Step 25).** About 20 queries with hand-labelled results, P@5 and nDCG@10, compared with a plain substring search.
+**Quality measure (still to be done).** About 20 queries with hand-labelled results, P@5 and nDCG@10, compared with a plain substring search.
 
 ---
 
@@ -202,7 +202,7 @@ The first one lies on the border between A1 and A2 and is accepted for both.
 The Cambridge English Readability Dataset was not chosen, because its terms do not allow results or models to be published without approval.
 
 - No data set is stored in this repository. The build of ai-service downloads the word lists and the irregular forms from the fixed versions in [`tools/level-estimator`](../../tools/level-estimator/README.md) and compares their checksums. The other two are needed only for fitting and measuring.
-- The sources of the word lists are named in the [README of ai-service](../../services/ai-service/README.md) and in the report, as their terms ask.
+- The sources of the word lists are named in the [README of ai-service](../../services/ai-service/README.md), as their terms ask.
 
 ### Weights and split
 
@@ -210,7 +210,7 @@ The weights come from weighted least squares on CEFR-SP, which its authors alrea
 
 - CEFR-SP labels single sentences. Sentences of the same level are joined into passages of five, because one sentence is too short for a reliable estimate. The label is the average of both annotators, with halves rounded up.
 - Training: 1,433 passages. Development: 270 passages, used to choose features and limits.
-- **The test data stays unused until the final validation (Step 25).**
+- **The test data stays unused until the final validation.**
 
 Results on the development data, compared with a baseline of the same form that only uses word length and sentence length:
 
@@ -225,7 +225,7 @@ Results on the development data, compared with a baseline of the same form that 
 
 **Limits**
 
-- Joined sentences are more uniform than real texts, so accuracy on real lessons will be lower. Step 25 therefore also compares the estimate with a teacher's judgement.
+- Joined sentences are more uniform than real texts, so accuracy on real lessons will be lower. The estimate therefore also has to be compared with a teacher's judgement.
 - A1 and C2 are rare in the data (9 and 18 training passages).
 - On news articles the baseline orders the versions slightly better. The gain of A3 is in the level itself.
 - Grammar is not considered, and a word with several meanings always gets its easiest level.

@@ -16,7 +16,7 @@ Requests that change data also carry a CSRF token. Ended sessions are listed in 
 
 - **Token in the browser's local storage.** Simple, but any injected script can steal it.
 - **Server-side sessions.** Easy to end, but every request would need a lookup in a shared store.
-- **Keycloak.** Complete and proven, but heavy for three roles, and it would replace the user service that the lab asks for.
+- **Keycloak.** Complete and proven, but heavy for three roles, and it would replace user-service.
 
 ## Consequences
 

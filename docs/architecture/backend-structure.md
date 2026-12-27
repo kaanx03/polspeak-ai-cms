@@ -216,11 +216,11 @@ The two are not mixed. On macOS and Windows, a service outside Docker cannot rea
 | notification | WebSocket |
 | ai | Spring AI, Redis, Resilience4j |
 
-Services use blocking code on virtual threads. Only the gateway is reactive. Graded algorithms use no library.
+Services use blocking code on virtual threads. Only the gateway is reactive. The [algorithms](algorithms.md) of this project use no library.
 
 ## Designing a feature
 
-1. Name the requirement and use case. Add them if they are missing.
+1. Name the use case. Add it if it is missing.
 2. Decide which service owns the data.
 3. Decide how other services take part: direct call or event.
 4. Write or change the contract, then its examples.

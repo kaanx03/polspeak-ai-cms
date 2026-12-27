@@ -68,7 +68,7 @@ polspeak:
     demo-password: ${DEMO_PASSWORD:}
 
 ---
-# For the lab: in-memory H2 database, no other program needed.
+# Standalone: in-memory H2 database, no other program needed.
 eureka.client.enabled: false
 
 spring:

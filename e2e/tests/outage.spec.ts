@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { callApi, requestDraft, signInAsTeacher } from "./helpers";
 
 /** Runs last: the delayed request is repeated for 15 minutes, and its failures can pause the AI for all. */
-test("AC-4: when the AI provider is down, the teacher is told and can still edit by hand", async ({ page }) => {
+test("when the AI provider is down, the teacher is told and can still edit by hand", async ({ page }) => {
   await signInAsTeacher(page);
   const entry = await requestDraft(page, "[fake:down]");
   await expect(entry.getByRole("status")).toContainText("Delayed");

@@ -79,4 +79,4 @@ A prompt contains the topic, level, exercise types, excerpts of the teacher's ow
 
 ## Later extensions
 
-These fit the same design without changing it: practice homework (FR-64), and further providers or module types.
+These fit the same design without changing it: practice homework from a lesson, and further providers or module types.

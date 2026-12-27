@@ -16,7 +16,7 @@ The outbox is written in the project as a small shared library.
 
 ## Alternatives
 
-- **RabbitMQ.** The lab's suggestion, and simpler for plain queues. It does not normally keep messages after delivery, while Kafka can replay them, for example to several copies that each need every event.
+- **RabbitMQ.** Simpler for plain queues. It does not normally keep messages after delivery, while Kafka can replay them, for example to several copies that each need every event.
 - **Sending directly after saving.** Less code, but events can be lost.
 - **Reading the database log with Debezium.** No outbox task, but one more system to run.
 - **One topic per event type.** Easy to filter, but related events could arrive in the wrong order.

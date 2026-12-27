@@ -1,39 +1,39 @@
 # Use cases
 
-What each kind of user can do, step by step for the cases that have rules worth writing down. [User journeys](user-journeys.md) show how the cases follow each other, and [functional requirements](functional-requirements.md) (FR) give each rule an id and a priority.
+What each kind of user can do, step by step for the cases that have rules worth writing down. [User journeys](user-journeys.md) show how the cases follow each other.
 
 ## Overview
 
-| ID | Use case | Actor | Requirements |
-|---|---|---|---|
-| **Lessons** | | | |
-| UC-01 | Create a lesson | Teacher | FR-10 |
-| [UC-02](#uc-02-edit-a-lesson) | Edit a lesson | Teacher | FR-10, FR-12, FR-18 |
-| [UC-03](#uc-03-publish-or-archive-a-lesson) | Publish or archive a lesson | Teacher | FR-13 |
-| UC-04 | Present or solve a lesson | Teacher, student | FR-19 |
-| UC-05 | Compare two versions of a lesson | Teacher | FR-16, FR-29 |
-| UC-06 | Organise the curriculum and its prerequisites | Teacher | FR-14, FR-15 |
-| UC-07 | Manage files in the library | Teacher | FR-30 to FR-33 |
-| UC-08 | Search lessons | Teacher | FR-11, FR-17 |
-| **AI** | | | |
-| [UC-10](#uc-10-generate-a-lesson) | Generate a lesson | Teacher | FR-20 to FR-27 |
-| [UC-11](#uc-11-get-ai-help-in-the-editor) | Get AI help in the editor | Teacher | FR-28, FR-60, FR-61 |
-| UC-12 | Review generation requests and budget | Teacher | FR-27, FR-62 |
-| UC-13 | Generate practice homework from a lesson | Teacher | FR-64 |
-| **Classroom** | | | |
-| [UC-20](#uc-20-manage-a-student) | Manage a student | Teacher | FR-05, FR-40, FR-48 |
-| [UC-21](#uc-21-assign-a-lesson) | Assign a lesson | Teacher | FR-41 |
-| [UC-22](#uc-22-assign-and-grade-homework) | Assign and grade homework | Teacher | FR-42, FR-44 |
-| [UC-23](#uc-23-hand-in-homework) | Hand in homework | Student | FR-43 |
-| UC-24 | Plan lessons in the schedule | Teacher | FR-45, FR-46 |
-| UC-25 | See the dashboard | Teacher | FR-49 |
-| UC-26 | Rate a lesson | Student | FR-47 |
-| **Communication** | | | |
-| UC-30 | Read notifications | Teacher, student | FR-50 to FR-53 |
-| UC-31 | Exchange messages | Teacher, student | FR-54 |
-| **Accounts** | | | |
-| [UC-40](#uc-40-sign-in) | Sign in, sign out, change the password | Everyone | FR-03, FR-06, FR-07 |
-| UC-41 | Manage accounts | Administrator | FR-01, FR-02 |
+| ID | Use case | Actor |
+|---|---|---|
+| **Lessons** | | |
+| UC-01 | Create a lesson | Teacher |
+| [UC-02](#uc-02-edit-a-lesson) | Edit a lesson | Teacher |
+| [UC-03](#uc-03-publish-or-archive-a-lesson) | Publish or archive a lesson | Teacher |
+| UC-04 | Present or solve a lesson | Teacher, student |
+| UC-05 | Compare two versions of a lesson | Teacher |
+| UC-06 | Organise the curriculum and its prerequisites | Teacher |
+| UC-07 | Manage files in the library | Teacher |
+| UC-08 | Search lessons | Teacher |
+| **AI** | | |
+| [UC-10](#uc-10-generate-a-lesson) | Generate a lesson | Teacher |
+| [UC-11](#uc-11-get-ai-help-in-the-editor) | Get AI help in the editor | Teacher |
+| UC-12 | Review generation requests and budget | Teacher |
+| UC-13 | Generate practice homework from a lesson (optional, not built) | Teacher |
+| **Classroom** | | |
+| [UC-20](#uc-20-manage-a-student) | Manage a student | Teacher |
+| [UC-21](#uc-21-assign-a-lesson) | Assign a lesson | Teacher |
+| [UC-22](#uc-22-assign-and-grade-homework) | Assign and grade homework | Teacher |
+| [UC-23](#uc-23-hand-in-homework) | Hand in homework | Student |
+| UC-24 | Plan lessons in the schedule | Teacher |
+| UC-25 | See the dashboard | Teacher |
+| UC-26 | Rate a lesson (optional, not built) | Student |
+| **Communication** | | |
+| UC-30 | Read notifications | Teacher, student |
+| UC-31 | Exchange messages | Teacher, student |
+| **Accounts** | | |
+| [UC-40](#uc-40-sign-in) | Sign in, sign out, change the password | Everyone |
+| UC-41 | Manage accounts | Administrator |
 
 ## UC-02: Edit a lesson
 

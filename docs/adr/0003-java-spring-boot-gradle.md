@@ -4,7 +4,7 @@
 
 ## Situation
 
-The lab material uses Java 17, Spring Boot and Maven, and allows other stacks. Several components in it are no longer maintained, such as Hystrix.
+A common starting point for Spring microservices is Java 17 with Maven. Several components often used with it are no longer maintained, such as Hystrix.
 
 ## Decision
 
@@ -21,6 +21,6 @@ Services use blocking code on virtual threads.
 
 ## Consequences
 
-- The concepts of the lab stay the same, while some names and dependencies differ. The differences are listed in the [roadmap](../roadmap.md#differences-from-the-lab-sheet).
+- Some names and dependencies differ from older examples. Resilience4j takes the place of Hystrix.
 - Only a JDK is needed to build. Gradle is downloaded by the wrapper.
 - The gateway is the one reactive application, because its Redis rate limiter requires it.
