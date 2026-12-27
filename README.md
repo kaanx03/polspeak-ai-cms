@@ -2,12 +2,7 @@
 
 PolSpeak is a content management system for English teachers. Teachers create interactive, CEFR-levelled lessons (A1–C2) and manage students, groups, homework, schedules and messages. The core feature is AI-assisted lesson generation. It works with a built-in fake AI provider, so it needs no key.
 
-It is a university project for two courses:
-
-- **IT Project: Advanced Concepts of Algorithmics and Software Development.** Topic: *Custom CMS with AI-Driven Content Generation*.
-- **Programming Web Applications Based on Microservices.** A Spring Boot microservice backend.
-
-**Documentation:** start at [docs](docs/README.md), or go to the [concept](docs/product/concept.md), [requirements](docs/product/functional-requirements.md), [architecture](docs/architecture/overview.md), [decision records](docs/adr/README.md) or [roadmap](docs/roadmap.md).
+**Documentation:** start at [docs](docs/README.md), or go to the [concept](docs/product/concept.md), [use cases](docs/product/use-cases.md), [architecture](docs/architecture/overview.md) or [decision records](docs/adr/README.md).
 
 ## Run the whole system
 
@@ -67,7 +62,7 @@ docker compose -f compose.yaml -f compose.dev.yaml up -d --wait postgres redis k
 curl http://localhost:8081/actuator/health
 ```
 
-Each service has its own README with its port and settings. The [roadmap](docs/roadmap.md) shows which services are finished.
+Each service has its own README with its port and settings.
 
 | Command | What it does |
 |---|---|
@@ -104,11 +99,9 @@ frontend/          Next.js 16 + React 19 + TypeScript + Tailwind CSS (all pages 
   src/components/  shared components
   src/lib/api/     API client; its types are generated from the OpenAPI files of the services
 e2e/               browser tests with Playwright
-docs/product/      concept, user journeys, use cases, requirements
+docs/product/      concept, user journeys, use cases, screens
 docs/architecture/ how the system is built
 docs/adr/          decision records
-docs/courses/      course requirements and instructions
-docs/roadmap.md    order of work
 ```
 
 ## License

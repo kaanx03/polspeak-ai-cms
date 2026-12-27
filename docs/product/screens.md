@@ -35,18 +35,18 @@ Types with pictures, files or links are never generated, because a model would i
 
 ## New parts
 
-| Part | Where | Requirements |
-|---|---|---|
-| Generate with AI | Dialog on the lesson list and the dashboard | FR-20, FR-21, FR-27 |
-| Generation list | Panel on the lesson list | FR-61, FR-62 |
-| AI actions and estimated level | Lesson editor | FR-28, FR-60, FR-61 |
-| Version history | Side panel in the editor | FR-16, FR-29 |
-| Archive | Lesson list and editor | FR-13 |
-| Search | Lesson list and library | FR-17 |
-| Prerequisites and next topic | Curriculum and student profile | FR-15, FR-63 |
-| Notifications | Bell in the navigation, for teachers and students | FR-50 to FR-53 |
-| Overlap warning | Schedule | FR-46 |
-| Rating | End of a lesson in the student view | FR-47 |
+| Part | Where |
+|---|---|
+| Generate with AI | Dialog on the lesson list and the dashboard |
+| Generation list | Panel on the lesson list |
+| AI actions and estimated level | Lesson editor |
+| Version history | Side panel in the editor |
+| Archive | Lesson list and editor |
+| Search | Lesson list and library |
+| Prerequisites and next topic | Curriculum and student profile |
+| Notifications | Bell in the navigation, for teachers and students |
+| Overlap warning | Schedule |
+| Rating | End of a lesson in the student view (optional, not built) |
 
 ### Generate with AI
 

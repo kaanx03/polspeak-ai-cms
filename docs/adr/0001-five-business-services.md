@@ -15,7 +15,7 @@ Search and files belong to content-service. They work on lessons, change togethe
 ## Alternatives
 
 - **Separate search and media services.** Two more deployments and several more calls for each lesson, without a separate team or a different load to justify them.
-- **One application.** Simpler to run, but it does not meet the microservices requirements.
+- **One application.** Simpler to run, but its areas could not be developed, run or scaled on their own.
 
 ## Consequences
 

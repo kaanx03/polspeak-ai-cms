@@ -44,7 +44,7 @@ polspeak:
       polspeak.generation-events, polspeak.conversation-events
 
 ---
-# For the lab: in-memory H2 database, no other program needed. Events are not received.
+# Standalone: in-memory H2 database, no other program needed. Events are not received.
 eureka.client.enabled: false
 
 spring:

@@ -34,14 +34,14 @@ PolSpeak is a content management system for English lessons at CEFR levels A1–
 
 | Risk | Response |
 |---|---|
-| Scope is too large | *Must* requirements are built first; the others can be dropped |
+| Scope is too large | The main path is built first; optional features can be dropped |
 | AI output is wrong or at the wrong level | Automatic checks, then teacher review |
 | AI cost or outage | Usage budget, and a fake provider for tests and demos |
 | Personal data of students, who may be minors | Invented data only; no student data is sent to the AI provider |
 
 ## Open questions
 
-- How closely does the automatic level estimate match a teacher's judgement? (Step 25)
+- How closely does the automatic level estimate match a teacher's judgement?
 
 ## Out of scope
 

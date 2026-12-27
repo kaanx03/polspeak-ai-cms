@@ -1,10 +1,10 @@
 import { expect, test } from "@playwright/test";
 import { callApi, requestDraft, signInAsTeacher } from "./helpers";
 
-/** AC-3 of the functional requirements and the AI actions of the editor. A marker makes the fake AI provider misbehave. */
+/** The quality checks of generated drafts and the AI actions of the editor. A marker makes the fake AI provider misbehave. */
 test.beforeEach(({ page }) => signInAsTeacher(page));
 
-test("AC-3: a quiz with two correct options is not saved as it stands", async ({ page }) => {
+test("a quiz with two correct options is not saved as it stands", async ({ page }) => {
   const marker = "[fake:two-correct]";
   // The fake provider has few stories, and a draft left by a stopped run would count as a near-duplicate
   const earlier = (await callApi(page, "GET", "/ai/generations?status=COMPLETED&size=100")).body;
@@ -28,7 +28,7 @@ for (const [marker, reason] of [
   ["[fake:always-broken]", /./],
   ["[fake:too-hard]", /level|C2|hard/i],
 ] as const) {
-  test(`AC-3: after ${marker} there is no lesson, and the reason is shown`, async ({ page }) => {
+  test(`after ${marker} there is no lesson, and the reason is shown`, async ({ page }) => {
     const entry = await requestDraft(page, marker);
     await expect(entry.getByRole("button", { name: "Try again" })).toBeVisible();
     await expect(entry.getByRole("status")).toHaveText(reason);
